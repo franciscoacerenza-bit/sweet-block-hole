@@ -13,19 +13,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Backup and Extract
-        run: |
-          mkdir -p backup_kt
-          find . -maxdepth 8 -name "GameView.kt" -exec cp {} backup_kt/ \;
-          find . -maxdepth 8 -name "SoundEngine.kt" -exec cp {} backup_kt/ \;
-          ZIP_FILE=$(ls *.zip | head -n 1)
-          unzip -o "$ZIP_FILE"
-          TARGET_DIR=$(find app -name "MainActivity.kt" -exec dirname {} \; | head -n 1)
-          PKG_NAME=$(grep -m 1 "^package " "$TARGET_DIR/MainActivity.kt")
-          sed -i "1s|.*|$PKG_NAME|" backup_kt/GameView.kt
-          sed -i "1s|.*|$PKG_NAME|" backup_kt/SoundEngine.kt
-          cp backup_kt/GameView.kt "$TARGET_DIR/"
-          cp backup_kt/SoundEngine.kt "$TARGET_DIR/"
+      - name: Extract v3 project
+        run: unzip -o SweetBlockHole-CloudAPK-v3.zip
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
