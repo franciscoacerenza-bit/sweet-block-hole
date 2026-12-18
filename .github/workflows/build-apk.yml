@@ -13,8 +13,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-    
-      
+      - name: Backup custom Kotlin files
+        run: |
+          mkdir -p backup_kt
+          cp app/src/main/java/com/sweet/blockhole/GameView.kt backup_kt/
+          cp app/src/main/java/com/sweet/blockhole/SoundEngine.kt backup_kt/
+
+      - name: Extract base project zip
+        run: unzip -o SweetBlockHole-CloudAPK-v1.zip
+
+      - name: Restore updated Kotlin files
+        run: |
+          cp backup_kt/GameView.kt app/src/main/java/com/sweet/blockhole/
+          cp backup_kt/SoundEngine.kt app/src/main/java/com/sweet/blockhole/
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
