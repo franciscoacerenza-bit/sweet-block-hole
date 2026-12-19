@@ -52,6 +52,8 @@ jobs:
                   }
               }
               fun stopBgm() { bgmSession++ }
+              fun playSingleBark() { playBark() }
+
               fun playEat() { tone(620.0, 920.0, 0.09, 0.25) }
               fun playPlace() { tone(360.0, 520.0, 0.08, 0.25) }
               fun playClear(c: Int) { tone(523.25, 1046.50, 0.25, 0.30) }
