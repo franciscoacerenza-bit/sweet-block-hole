@@ -13,19 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Preserve updated Kotlin files and extract base
+      - name: Extract v4 and apply v5 patches
         run: |
-          mkdir -p backup_kt
-          find . -maxdepth 8 -name "GameView.kt" -exec cp {} backup_kt/ \;
-          find . -maxdepth 8 -name "SoundEngine.kt" -exec cp {} backup_kt/ \;
-          ZIP_FILE=$(ls *.zip | grep -E "v4|v3|v2|v1" | sort -r | head -n 1)
-          unzip -o "$ZIP_FILE"
-          TARGET_DIR=$(find app -name "MainActivity.kt" -exec dirname {} \; | head -n 1)
-          PKG_NAME=$(grep -m 1 "^package " "$TARGET_DIR/MainActivity.kt")
-          sed -i "1s|.*|$PKG_NAME|" backup_kt/GameView.kt
-          sed -i "1s|.*|$PKG_NAME|" backup_kt/SoundEngine.kt
-          cp backup_kt/GameView.kt "$TARGET_DIR/"
-          cp backup_kt/SoundEngine.kt "$TARGET_DIR/"
+          unzip -o SweetBlockHole-CloudAPK-v4.zip
+          GV="app/src/main/java/com/sweet/blockhole/GameView.kt"
+          sed -i 's/var filledCount: Int = [0-9]*/var filledCount: Int = 0/g' "$GV"
+          sed -i 's/TraySlot(tpl, flv, [0-9]*)/TraySlot(tpl, flv, 0)/g' "$GV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
