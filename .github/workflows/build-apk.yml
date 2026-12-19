@@ -15,18 +15,102 @@ jobs:
           unzip -o SweetBlockHole-CloudAPK-v4.zip
           mkdir -p app/src/main/assets
           python3 - << 'EOF'
-          se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
-          se = open(se_p).read()
-          se = se.replace("private var bgmRunning = false", "private var bgmRunning = false\n    var bgmMode = 0\n    @Volatile private var bgmSession = 0")
-          se = se.replace("fun startBgm() {", "fun startBgm() {\n        val mySession = ++bgmSession")
-          se = se.replace("while (bgmRunning)", "while (bgmRunning && mySession == bgmSession)")
-          se = se.replace("fun stopBgm() {", "fun stopBgm() {\n        bgmSession++")
-          se = se.replace("val notes = doubleArrayOf(", "val notes = if (bgmMode == 0) doubleArrayOf(783.99,659.25,587.33,523.25,587.33,659.25,783.99,1046.50,987.77,783.99,659.25,587.33,659.25,587.33,523.25,493.88) else doubleArrayOf(")
-          fn = """    fun playSparkleCrack(){if(muted)return;thread(isDaemon=true){val n=(sampleRate*0.08).toInt();val b=ShortArray(n);for(i in 0 until n){val t=i.toDouble()/sampleRate;val e=kotlin.math.exp(-t*45.0)*0.22;val a=kotlin.math.sin(2.0*kotlin.math.PI*120.0*t)*0.4+(kotlin.random.Random.nextDouble()*2.0-1.0)*0.85;b[i]=(a*e*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b)}}
-              fun playBark(){if(muted)return;thread(isDaemon=true){repeat(2){idx->val dur=0.17;val n=(sampleRate*dur).toInt();val b=ShortArray(n);val bp=if(idx==0)315.0 else 340.0;for(i in 0 until n){val t=i.toDouble()/sampleRate;val pr=t/dur;val f=bp*(1.0+0.32*kotlin.math.sin(pr*kotlin.math.PI)-0.22*pr);val env=kotlin.math.sin(pr*kotlin.math.PI)*0.40;val v=(kotlin.math.sin(2.0*kotlin.math.PI*f*t)+0.5*kotlin.math.sin(2.0*kotlin.math.PI*f*2.0*t))*0.5+kotlin.math.sin(2.0*kotlin.math.PI*820.0*t)*0.5+kotlin.math.sin(2.0*kotlin.math.PI*1580.0*t)*0.25;b[i]=(v*env*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b);try{Thread.sleep(160)}catch(_:Exception){}}}}
-              private fun playBuffer("""
-          se = se.replace("    private fun playBuffer(", fn)
-          open(se_p, "w").write(se)
+                    cat << 'EOF' > app/src/main/java/com/sweet/blockhole/SoundEngine.kt
+          package com.sweet.blockhole
+          import android.media.*
+          import kotlin.concurrent.thread
+          import kotlin.math.*
+          import kotlin.random.Random
+          class SoundEngine {
+              private val sampleRate = 22050
+              var muted = false
+              var bgmMode = 0
+              @Volatile private var bgmSession = 0
+              fun startBgm() {
+                  val s = ++bgmSession
+                  if (muted) return
+                  thread(isDaemon = true) {
+                      val n0 = doubleArrayOf(783.99,659.25,587.33,523.25,587.33,659.25,783.99,1046.50,987.77,783.99,659.25,587.33,659.25,587.33,523.25,493.88)
+                      val n1 = doubleArrayOf(523.25,659.25,783.99,659.25,587.33,739.99,880.00,739.99,659.25,783.99,987.77,783.99,523.25,659.25,783.99,1046.50)
+                      var idx = 0
+                      while (s == bgmSession && !muted) {
+                          val arr = if (bgmMode == 0) n0 else n1
+                          val freq = arr[idx % arr.size]
+                          idx++
+                          val dur = if (bgmMode == 0) 0.34 else 0.24
+                          val n = (sampleRate * dur).toInt()
+                          val b = ShortArray(n)
+                          for (i in 0 until n) {
+                              if (s != bgmSession) break
+                              val t = i.toDouble() / sampleRate
+                              val env = exp(-t * 5.5) * 0.14
+                              val w = sin(2.0 * PI * freq * t) + 0.3 * sin(2.0 * PI * freq * 2.0 * t)
+                              b[i] = (w * env * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                          }
+                          if (s == bgmSession) playBuffer(b)
+                          try { Thread.sleep(if (bgmMode == 0) 80 else 45) } catch (_: Exception) {}
+                      }
+                  }
+              }
+              fun stopBgm() { bgmSession++ }
+              fun playEat() { tone(620.0, 920.0, 0.09, 0.25) }
+              fun playPlace() { tone(360.0, 520.0, 0.08, 0.25) }
+              fun playClear(c: Int) { tone(523.25, 1046.50, 0.25, 0.30) }
+              fun playSparkleCrack() {
+                  if (muted) return
+                  thread(isDaemon = true) {
+                      val n = (sampleRate * 0.08).toInt(); val b = ShortArray(n)
+                      for (i in 0 until n) {
+                          val t = i.toDouble() / sampleRate; val e = exp(-t * 45.0) * 0.22
+                          val a = sin(2.0 * PI * 120.0 * t) * 0.4 + (Random.nextDouble() * 2.0 - 1.0) * 0.85
+                          b[i] = (a * e * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                      }
+                      playBuffer(b)
+                  }
+              }
+              fun playBark() {
+                  if (muted) return
+                  thread(isDaemon = true) {
+                      repeat(2) { idx ->
+                          val dur = 0.17; val n = (sampleRate * dur).toInt(); val b = ShortArray(n)
+                          val bp = if (idx == 0) 315.0 else 340.0
+                          for (i in 0 until n) {
+                              val t = i.toDouble() / sampleRate; val pr = t / dur
+                              val f = bp * (1.0 + 0.32 * sin(pr * PI) - 0.22 * pr)
+                              val env = sin(pr * PI) * 0.40
+                              val v = (sin(2.0 * PI * f * t) + 0.5 * sin(2.0 * PI * f * 2.0 * t)) * 0.5 + sin(2.0 * PI * 820.0 * t) * 0.5 + sin(2.0 * PI * 1580.0 * t) * 0.25
+                              b[i] = (v * env * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                          }
+                          playBuffer(b); try { Thread.sleep(160) } catch (_: Exception) {}
+                      }
+                  }
+              }
+              private fun tone(f1: Double, f2: Double, dur: Double, vol: Double) {
+                  if (muted) return
+                  thread(isDaemon = true) {
+                      val n = (sampleRate * dur).toInt(); val b = ShortArray(n)
+                      for (i in 0 until n) {
+                          val t = i.toDouble() / sampleRate; val f = f1 + (f2 - f1) * (t / dur)
+                          val env = sin(PI * (t / dur)) * vol
+                          b[i] = (sin(2.0 * PI * f * t) * env * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                      }
+                      playBuffer(b)
+                  }
+              }
+              private fun playBuffer(buf: ShortArray) {
+                  try {
+                      val at = AudioTrack.Builder()
+                          .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                          .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                          .setBufferSizeInBytes(buf.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
+                      at.write(buf, 0, buf.size); at.play()
+                      Thread.sleep((buf.size * 1000L / sampleRate) + 15)
+                      at.release()
+                  } catch (_: Exception) {}
+              }
+          }
+          EOF
+
 
           gv_p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           gv = open(gv_p).read()
