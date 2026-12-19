@@ -7,13 +7,13 @@ import android.view.View
 import kotlin.math.*
 import kotlin.random.Random
 
-enum class CakeFlavor(val primary: Int, val secondary: Int, val accent: Int) {
-    STRAWBERRY(Color.parseColor("#FF7EB3"), Color.parseColor("#FFF5F8"), Color.parseColor("#FF2E63")),
-    CHOCOLATE(Color.parseColor("#6B3E26"), Color.parseColor("#3E2012"), Color.parseColor("#E63946")),
-    CREAM(Color.parseColor("#FFF3D6"), Color.parseColor("#F5C97B"), Color.parseColor("#FF4D6D")),
-    MINT(Color.parseColor("#7AE582"), Color.parseColor("#E8FFF0"), Color.parseColor("#2EC4B6")),
-    BLUEBERRY(Color.parseColor("#A084E8"), Color.parseColor("#EDE4FF"), Color.parseColor("#4361EE")),
-    PEACH(Color.parseColor("#FFB570"), Color.parseColor("#FFF0E0"), Color.parseColor("#FF7B00"))
+enum class CakeFlavor(val primary: Int, val secondary: Int, val accent: Int, val sideColor: Int) {
+    STRAWBERRY(Color.parseColor("#FF7EB3"), Color.parseColor("#FFF5F8"), Color.parseColor("#FF2E63"), Color.parseColor("#D94E86")),
+    CHOCOLATE(Color.parseColor("#6B3E26"), Color.parseColor("#3E2012"), Color.parseColor("#E63946"), Color.parseColor("#472615")),
+    CREAM(Color.parseColor("#FFF3D6"), Color.parseColor("#F5C97B"), Color.parseColor("#FF4D6D"), Color.parseColor("#D9B26F")),
+    MINT(Color.parseColor("#7AE582"), Color.parseColor("#E8FFF0"), Color.parseColor("#2EC4B6"), Color.parseColor("#4EB857")),
+    BLUEBERRY(Color.parseColor("#A084E8"), Color.parseColor("#EDE4FF"), Color.parseColor("#4361EE"), Color.parseColor("#7357BD")),
+    PEACH(Color.parseColor("#FFB570"), Color.parseColor("#FFF0E0"), Color.parseColor("#FF7B00"), Color.parseColor("#D68842"))
 }
 
 data class PieceTemplate(val cells: List<Pair<Int, Int>>)
@@ -27,8 +27,8 @@ class TraySlot(
 }
 
 data class PitCake(
-    var x: Float,
-    var y: Float,
+    var nx: Float, // Coordenada normalizada 0..1 dentro de la arena
+    var ny: Float,
     var vx: Float,
     var vy: Float,
     val flavor: CakeFlavor,
@@ -47,7 +47,6 @@ data class Sparkle(
 
 class GameView(context: Context, private val sound: SoundEngine) : View(context) {
 
-    // Idiomas: 0 = ES, 1 = EN, 2 = PT, 3 = ZH
     private var lang = 0
     private val langNames = arrayOf("Castellano", "English", "Português", "中文")
     private val tPlay = arrayOf("JUGAR", "PLAY", "JOGAR", "开始游戏")
@@ -59,7 +58,7 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
     private val tGameOver = arrayOf("¡Sin espacio!", "No Moves Left!", "Sem Espaço!", "没有空间了！")
     private val tRetry = arrayOf("Reintentar", "Retry", "Tentar de Novo", "重试")
 
-    private var screenState = 0 // 0 = Inicio, 1 = Jugando, 2 = Nivel Completado, 3 = Game Over
+    private var screenState = 0 // 0=Inicio, 1=Jugando, 2=Nivel Superado, 3=Game Over
 
     private val gridCols = 8
     private val gridRows = 8
@@ -85,22 +84,26 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
     private var linesTarget = 3
     private var score = 0
     private var animTime = 0f
+    private var barkTimer = 0f
     private var lineFlashAlpha = 0f
     private var flashedRows = listOf<Int>()
     private var flashedCols = listOf<Int>()
 
-    // Agujero negro (mitad de tamaño + carita animé)
-    private var holeX = 0f
-    private var holeY = 0f
-    private val holeRadius = 38f
+    // Agujero negro (coordenadas normalizadas 0..1 dentro de la arena)
+    private var holeNx = 0.5f
+    private var holeNy = 0.5f
+    private val baseHoleRadius = 36f
+    private var holeRadius = 36f
     private var holeMouthOpen = 0f
+    private var isHoldingHole = false
+    private var zoom3D = 0f // 0f = vista 2D normal, 1f = pantalla completa 3D
 
     // Arrastrando ficha
     private var draggingSlotIndex = -1
     private var dragX = 0f
     private var dragY = 0f
 
-    // Áreas calculadas en pantalla
+    // Áreas en pantalla
     private var boardLeft = 0f
     private var boardTop = 0f
     private var cellSize = 0f
@@ -130,12 +133,14 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
         level = lvl
         linesCleared = 0
         linesTarget = 2 + lvl
+        holeRadius = baseHoleRadius
+        isHoldingHole = false
+        zoom3D = 0f
         for (r in 0 until gridRows) {
             for (c in 0 until gridCols) {
                 grid[r][c] = null
             }
         }
-        // Algunas tortas iniciales en niveles mayores
         val prefill = min(14, (lvl - 1) * 2)
         val flavors = CakeFlavor.values()
         repeat(prefill) {
@@ -145,47 +150,42 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
                 grid[r][c] = flavors[Random.nextInt(flavors.size)]
             }
         }
+        // Todas las ranuras empiezan vacías (filledCount = 0)
         for (i in 0 until 3) {
-            slots[i] = createRandomSlot()
+            slots[i] = createEmptySlot()
         }
         pitCakes.clear()
         sparkles.clear()
-        if (pitRect.width() > 0f) {
-            holeX = pitRect.centerX()
-            holeY = pitRect.centerY()
-            refillPit()
-        }
+        holeNx = 0.5f
+        holeNy = 0.5f
+        refillPit()
     }
 
-    private fun createRandomSlot(): TraySlot {
+    private fun createEmptySlot(): TraySlot {
         val tpl = shapes[Random.nextInt(shapes.size)]
         val flv = CakeFlavor.values()[Random.nextInt(CakeFlavor.values().size)]
         return TraySlot(tpl, flv, 0)
     }
 
     private fun refillPit() {
-        if (pitRect.width() <= 0f) return
-        // Máximo 8 pasteles en el pozo inferior para maniobrar cómodamente
         while (pitCakes.size < 8) {
-            // Priorizar sabores que pidan las ranuras activas
             val neededFlavors = slots.filterNotNull().filter { !it.isReady }.map { it.flavor }
-            val flavor = if (neededFlavors.isNotEmpty() && Random.nextFloat() < 0.75f) {
+            val flavor = if (neededFlavors.isNotEmpty() && Random.nextFloat() < 0.78f) {
                 neededFlavors[Random.nextInt(neededFlavors.size)]
             } else {
                 CakeFlavor.values()[Random.nextInt(CakeFlavor.values().size)]
             }
-            val margin = 46f
-            var px = pitRect.left + margin + Random.nextFloat() * max(10f, pitRect.width() - margin * 2)
-            var py = pitRect.top + margin + Random.nextFloat() * max(10f, pitRect.height() - margin * 2)
-            if (hypot(px - holeX, py - holeY) < holeRadius * 2.2f) {
-                px = if (holeX < pitRect.centerX()) pitRect.right - margin else pitRect.left + margin
+            var nx = 0.12f + Random.nextFloat() * 0.76f
+            var ny = 0.14f + Random.nextFloat() * 0.72f
+            if (hypot(nx - holeNx, ny - holeNy) < 0.25f) {
+                nx = if (holeNx < 0.5f) 0.82f else 0.18f
             }
             pitCakes.add(
                 PitCake(
-                    x = px,
-                    y = py,
-                    vx = (Random.nextFloat() - 0.5f) * 28f,
-                    vy = (Random.nextFloat() - 0.5f) * 28f,
+                    nx = nx,
+                    ny = ny,
+                    vx = (Random.nextFloat() - 0.5f) * 0.08f,
+                    vy = (Random.nextFloat() - 0.5f) * 0.08f,
                     flavor = flavor
                 )
             )
@@ -221,13 +221,8 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
 
         val pitTop = trayTop + trayH + hf * 0.022f
         pitRect.set(wf * 0.06f, pitTop, wf * 0.94f, hf - 28f)
-        if (holeX == 0f) {
-            holeX = pitRect.centerX()
-            holeY = pitRect.centerY()
-        }
         if (pitCakes.isEmpty()) refillPit()
 
-        // Botones pantalla de inicio
         val btnW = wf * 0.38f
         val btnH = 86f
         val startY = hf * 0.54f
@@ -251,7 +246,6 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
 
         updateSimulation(dt)
 
-        // Fondo rosa pastel degradado suave
         val bgGrad = LinearGradient(
             0f, 0f, 0f, height.toFloat(),
             Color.parseColor("#FFD6E7"),
@@ -265,7 +259,12 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
         if (screenState == 0) {
             drawStartScreen(canvas)
         } else {
-            drawGameplay(canvas)
+            if (zoom3D < 0.98f) {
+                drawGameplay2D(canvas)
+            }
+            if (zoom3D > 0.02f) {
+                drawFullScreen3DPit(canvas, zoom3D)
+            }
             if (screenState == 2) {
                 drawLevelCompleteOverlay(canvas)
             } else if (screenState == 3) {
@@ -278,11 +277,36 @@ class GameView(context: Context, private val sound: SoundEngine) : View(context)
     }
 
     private fun updateSimulation(dt: Float) {
-        if (lineFlashAlpha > 0f) {
-            lineFlashAlpha = max(0f, lineFlashAlpha - dt * 2.2f)
-        }
-        if (holeMouthOpen > 0f) {
-            holeMouthOpen = max(0f, holeMouthOpen - dt * 3.5f)
-        }
+        val targetZoom = if (isHoldingHole && screenState == 1) 1f else 0f
+        zoom3D += (targetZoom - zoom3D) * min(1f, dt * 11f)
 
-        // Actualizar partículas / corazones
+        if (lineFlashAlpha > 0f) lineFlashAlpha = max(0f, lineFlashAlpha - dt * 2.2f)
+        MotionEvent.ACTION_CANCEL) && screenState == 1) {
+if (isHoldingHole) {
+isHoldingHole = false
+return true
+}
+if (draggingSlotIndex in 0..2) {
+val slot = slots[draggingSlotIndex]
+if (slot != null) {
+val pos = getDropGridPos(slot)
+if (pos != null && canPlace(slot.template, pos.first, pos.second)) {
+for ((dc, dr) in slot.template.cells) {
+grid[pos.second + dr][pos.first + dc] = slot.flavor
+}
+sound.playPlace()
+slots[draggingSlotIndex] = createEmptySlot()
+refillPit()
+checkAndClearLines()
+if (screenState == 1 && !checkAnyMovePossible()) {
+screenState = 3
+}
+}
+}
+draggingSlotIndex = -1
+return true
+}
+}
+return true
+}
+}
