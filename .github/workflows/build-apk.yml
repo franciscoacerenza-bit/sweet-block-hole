@@ -10,24 +10,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Step 1 - Unzip and Audio
+      - name: Step 1 - Unzip Assets and Audio
         run: |
           unzip -o SweetBlockHole-CloudAPK-v4.zip
+          mkdir -p app/src/main/assets/fonts
+          curl -L -s "https://githubusercontent.com" -o app/src/main/assets/fonts/fredoka.ttf || true
           python3 - << 'EOF'
-          p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
-          s = open(p).read()
-          s = s.replace("private var bgmRunning = false", "private var bgmRunning = false\n    var bgmMode = 0")
-          s = s.replace("val notes = doubleArrayOf(", "val notes = if (bgmMode == 0) doubleArrayOf(783.99,659.25,587.33,523.25,587.33,659.25,783.99,1046.50,987.77,783.99,659.25,587.33,659.25,587.33,523.25,493.88) else doubleArrayOf(")
-          funcs = """    fun playSparkleCrack(){if(muted)return;thread(isDaemon=true){val n=(sampleRate*0.08).toInt();val b=ShortArray(n);for(i in 0 until n){val t=i.toDouble()/sampleRate;val e=kotlin.math.exp(-t*45.0)*0.22;val a=kotlin.math.sin(2.0*kotlin.math.PI*120.0*t)*0.4+(kotlin.random.Random.nextDouble()*2.0-1.0)*0.85;b[i]=(a*e*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b)}}        
-          fun playBark(){if(muted)return;thread(isDaemon=true){repeat(2){idx->val dur=0.17;val n=(sampleRate*dur).toInt();val b=ShortArray(n);val bp=if(idx==0)315.0 else 340.0;for(i in 0 until n){val t=i.toDouble()/sampleRate;val pr=t/dur;val f=bp*(1.0+0.32*kotlin.math.sin(pr*kotlin.math.PI)-0.22*pr);val env=kotlin.math.sin(pr*kotlin.math.PI)*0.40;val v=(kotlin.math.sin(2.0*kotlin.math.PI*f*t)+0.5*kotlin.math.sin(2.0*kotlin.math.PI*f*2.0*t))*0.5+kotlin.math.sin(2.0*kotlin.math.PI*820.0*t)*0.5+kotlin.math.sin(2.0*kotlin.math.PI*1580.0*t)*0.25;b[i]=(v*env*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b);try{Thread.sleep(160)}catch(_:Exception){}}}}
-
+          ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
+          ma = open(ma_p).read()
+          ma = ma.replace("super.onCreate(savedInstanceState)", "super.onCreate(savedInstanceState)\n        window.statusBarColor = android.graphics.Color.BLACK\n        window.navigationBarColor = android.graphics.Color.BLACK")
+          open(ma_p, "w").write(ma)
+          se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
+          se = open(se_p).read()
+          se = se.replace("private var bgmRunning = false", "private var bgmRunning = false\n    var bgmMode = 0")
+          se = se.replace("val notes = doubleArrayOf(", "val notes = if (bgmMode == 0) doubleArrayOf(783.99,659.25,587.33,523.25,587.33,659.25,783.99,1046.50,987.77,783.99,659.25,587.33,659.25,587.33,523.25,493.88) else doubleArrayOf(")
+          fn = """    fun playSparkleCrack(){if(muted)return;thread(isDaemon=true){val n=(sampleRate*0.08).toInt();val b=ShortArray(n);for(i in 0 until n){val t=i.toDouble()/sampleRate;val e=kotlin.math.exp(-t*45.0)*0.22;val a=kotlin.math.sin(2.0*kotlin.math.PI*120.0*t)*0.4+(kotlin.random.Random.nextDouble()*2.0-1.0)*0.85;b[i]=(a*e*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b)}}
+              fun playBark(){if(muted)return;thread(isDaemon=true){repeat(2){idx->val dur=0.17;val n=(sampleRate*dur).toInt();val b=ShortArray(n);val bp=if(idx==0)315.0 else 340.0;for(i in 0 until n){val t=i.toDouble()/sampleRate;val pr=t/dur;val f=bp*(1.0+0.32*kotlin.math.sin(pr*kotlin.math.PI)-0.22*pr);val env=kotlin.math.sin(pr*kotlin.math.PI)*0.40;val v=(kotlin.math.sin(2.0*kotlin.math.PI*f*t)+0.5*kotlin.math.sin(2.0*kotlin.math.PI*f*2.0*t))*0.5+kotlin.math.sin(2.0*kotlin.math.PI*820.0*t)*0.5+kotlin.math.sin(2.0*kotlin.math.PI*1580.0*t)*0.25;b[i]=(v*env*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b);try{Thread.sleep(160)}catch(_:Exception){}}}}
               private fun playBuffer("""
-          s = s.replace("    private fun playBuffer(", funcs)
-          open(p, "w").write(s)
+          se = se.replace("    private fun playBuffer(", fn)
+          open(se_p, "w").write(se)
           EOF
-
-
-      - name: Step 2 - Game Logic and English Default
+      - name: Step 2 - Logic and Font Setup
         run: |
           python3 - << 'EOF'
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
@@ -41,7 +44,7 @@ jobs:
           g = g.replace('arrayOf("Siguiente Nivel", "Next Level", "Próximo Nível", "下一关")', 'arrayOf("Next Level", "Siguiente Nivel", "Próximo Nível", "下一关")')
           g = g.replace('arrayOf("¡Sin espacio!", "No Moves Left!", "Sem Espaço!", "没有空间了！")', 'arrayOf("No Moves Left!", "¡Sin espacio!", "Sem Espaço!", "没有空间了！")')
           g = g.replace('arrayOf("Reintentar", "Retry", "Tentar de Novo", "重试")', 'arrayOf("Retry", "Reintentar", "Tentar de Novo", "重试")')
-          g = g.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f\n    private var splashTimer = 0f\n    private var introBarkTimer = 1.2f\n    private var sparkSoundTimer = 0.2f")
+          g = g.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f\n    private var splashTimer = 0f\n    private var introBarkTimer = 1.2f\n    private var sparkSoundTimer = 0.2f\n    private val kawaiiFont: Typeface = try { Typeface.createFromAsset(context.assets, \"fonts/fredoka.ttf\") } catch (_: Exception) { Typeface.create(\"sans-serif-rounded\", Typeface.BOLD) }")
           g = g.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           g = g.replace("sound.startBgm()", "sound.bgmMode = 1\n        sound.startBgm()")
           g = g.replace("if (pitRect.contains(x, y)) {", "if (pitRect.contains(x, y)) {\n                    holdingHole = true")
@@ -50,98 +53,103 @@ jobs:
           g = g.replace("if (holeMouthOpen > 0f)", "splashTimer += dt; if (splashTimer < 5.0f) { sparkSoundTimer -= dt; if (sparkSoundTimer <= 0f) { sound.playSparkleCrack(); sparkSoundTimer = 0.32f } } else if (screenState == 0) { sound.bgmMode = 0; sound.startBgm(); introBarkTimer -= dt; if (introBarkTimer <= 0f) { sound.playBark(); introBarkTimer = 2.5f } }; val tz = if (holdingHole && screenState == 1) 1f else 0f; zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f); if (holeMouthOpen > 0f)")
           open(p, "w").write(g)
           EOF
-
-
-      - name: Step 3 - Visuals Splash Portada and 3D
+      - name: Step 3A - Portada y Perrita
         run: |
           python3 - << 'EOF'
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           g = open(p).read()
           ns = """private fun drawStartScreen(canvas: Canvas) {
                   val wf = width.toFloat(); val hf = height.toFloat()
-                  paint.shader = LinearGradient(0f, 0f, 0f, hf, Color.parseColor("#FFA6C9"), Color.parseColor("#FF5C97"), Shader.TileMode.CLAMP)
+                  paint.shader = LinearGradient(0f, 0f, 0f, hf, Color.parseColor("#FFA8CC"), Color.parseColor("#FF5E99"), Shader.TileMode.CLAMP)
                   canvas.drawRect(0f, 0f, wf, hf, paint); paint.shader = null
-                  val cx = wf * 0.5f; val cy = hf * 0.25f
-                  val rayA = (32 + kotlin.math.sin(animTime * 2.2f) * 18).toInt().coerceIn(12, 60)
+                  val cx = wf * 0.5f; val cy = hf * 0.245f
+                  val rayA = (34 + kotlin.math.sin(animTime * 2.2f) * 18).toInt().coerceIn(14, 62)
                   paint.style = Paint.Style.FILL; paint.color = Color.argb(rayA, 255, 255, 255)
                   for (i in 0 until 12) {
-                      val a1 = (i * 2.0 * kotlin.math.PI / 12) + animTime * 0.10; val a2 = a1 + (kotlin.math.PI / 12) * 0.95
+                      val a1 = (i * 2.0 * kotlin.math.PI / 12) + animTime * 0.08; val a2 = a1 + (kotlin.math.PI / 12) * 0.96
                       val ray = Path().apply { moveTo(cx, cy); lineTo(cx + kotlin.math.cos(a1).toFloat() * hf, cy + kotlin.math.sin(a1).toFloat() * hf); lineTo(cx + kotlin.math.cos(a2).toFloat() * hf, cy + kotlin.math.sin(a2).toFloat() * hf); close() }
                       canvas.drawPath(ray, paint)
                   }
-                  paint.color = Color.argb(240, 255, 245, 250); val sw = wf / 7f; canvas.drawRect(0f, 0f, wf, 32f, paint)
-                  for (i in 0 until 7) canvas.drawCircle(i * sw + sw * 0.5f, 32f, sw * 0.52f, paint)
+                  paint.color = Color.argb(245, 255, 248, 252); val sw = wf / 7f; canvas.drawRect(0f, 0f, wf, 30f, paint)
+                  for (i in 0 until 7) canvas.drawCircle(i * sw + sw * 0.5f, 30f, sw * 0.53f, paint)
                   for (i in 0 until 16) {
                       val sx = ((i * 73 + 29) % 100) / 100f * wf; val sy = ((i * 53 + 17) % 88) / 100f * hf + kotlin.math.sin(animTime * 1.5f + i) * 8f
-                      val starA = (120 + kotlin.math.sin(animTime * 3.8f + i * 1.7f) * 110).toInt().coerceIn(25, 235)
-                      paint.color = Color.argb(starA, 255, 234, 112); val sr = 11f + (i % 3) * 4f
+                      val starA = (130 + kotlin.math.sin(animTime * 3.8f + i * 1.7f) * 110).toInt().coerceIn(30, 245)
+                      paint.color = Color.argb(starA, 255, 236, 110); val sr = 12f + (i % 3) * 4.5f
                       val star = Path().apply { moveTo(sx, sy - sr); lineTo(sx + sr * 0.28f, sy - sr * 0.28f); lineTo(sx + sr, sy); lineTo(sx + sr * 0.28f, sy + sr * 0.28f); lineTo(sx, sy + sr); lineTo(sx - sr * 0.28f, sy + sr * 0.28f); lineTo(sx - sr, sy); lineTo(sx - sr * 0.28f, sy - sr * 0.28f); close() }
                       canvas.drawPath(star, paint)
                   }
-                  drawQueenPuppy(canvas, cx, cy, wf * 0.21f, introBarkTimer > 2.05f)
-                  val flavors = CakeFlavor.values()
+                  drawQueenPuppy(canvas, cx, cy, wf * 0.235f, introBarkTimer > 2.05f)
                   for (i in 0 until 4) {
                       val ang = animTime * 0.85f + i * (kotlin.math.PI.toFloat() * 0.5f)
-                      drawKawaiiCake(canvas, cx + kotlin.math.cos(ang) * wf * 0.34f, cy + kotlin.math.sin(ang) * wf * 0.16f, 38f, flavors[i])
+                      drawHeroTreat(canvas, cx + kotlin.math.cos(ang) * wf * 0.35f, cy + kotlin.math.sin(ang) * wf * 0.16f, 34f, i)
                   }
-                  // Titulo bien ubicado arriba de los botones sin superponerse
-                  paint.textAlign = Paint.Align.CENTER; paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); paint.textSize = wf * 0.095f
-                  val ty1 = hf * 0.435f; val ty2 = ty1 + wf * 0.095f
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.strokeJoin = Paint.Join.ROUND; paint.color = Color.WHITE
+                  paint.textAlign = Paint.Align.CENTER; paint.typeface = kawaiiFont; paint.textSize = wf * 0.118f
+                  val ty1 = hf * 0.445f; val ty2 = ty1 + wf * 0.112f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 18f; paint.strokeJoin = Paint.Join.ROUND; paint.color = Color.WHITE
                   canvas.drawText("Sweet Block", cx, ty1, paint); canvas.drawText("Hole", cx, ty2, paint)
-                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#D81B60")
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#E11D62")
                   canvas.drawText("Sweet Block", cx, ty1, paint); canvas.drawText("Hole", cx, ty2, paint)
-                  val pills = intArrayOf(Color.parseColor("#FFF394"), Color.parseColor("#FFCCAC"), Color.parseColor("#AEECEF"), Color.parseColor("#E2C6FF"))
+                  val pills = intArrayOf(Color.parseColor("#FFF28C"), Color.parseColor("#FFCAA8"), Color.parseColor("#AEECEF"), Color.parseColor("#E3C7FF"))
                   for (i in 0 until 4) {
-                      val r = langBtnRects[i]
+                      val r = RectF(langBtnRects[i]).apply { inset(-6f, -4f) }
                       paint.style = Paint.Style.FILL; paint.color = pills[i]; canvas.drawRoundRect(r, r.height() * 0.5f, r.height() * 0.5f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawRoundRect(r, r.height() * 0.5f, r.height() * 0.5f, paint)
-                      if (lang == i) { paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(r.left + 28f, r.centerY(), 10f, paint) }
-                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#4A153B"); paint.textSize = 28f
-                      canvas.drawText(langNames[i], r.centerX() + (if (lang == i) 8f else 0f), r.centerY() + 10f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.WHITE; canvas.drawRoundRect(r, r.height() * 0.5f, r.height() * 0.5f, paint)
+                      if (lang == i) { paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(r.left + 30f, r.centerY(), 11f, paint) }
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#4A153B"); paint.textSize = 33f
+                      canvas.drawText(langNames[i], r.centerX() + (if (lang == i) 8f else 0f), r.centerY() + 11f, paint)
                   }
-                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#1ED760"); canvas.drawRoundRect(playBtnRect, playBtnRect.height() * 0.5f, playBtnRect.height() * 0.5f, paint)
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.WHITE; canvas.drawRoundRect(playBtnRect, playBtnRect.height() * 0.5f, playBtnRect.height() * 0.5f, paint)
-                  paint.style = Paint.Style.FILL; paint.color = Color.WHITE; paint.textSize = 36f
-                  canvas.drawText("▶  " + tPlay[lang], playBtnRect.centerX(), playBtnRect.centerY() + 12f, paint)
+                  val pr = RectF(playBtnRect).apply { inset(-10f, -6f) }
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#1ED760"); canvas.drawRoundRect(pr, pr.height() * 0.5f, pr.height() * 0.5f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.WHITE; canvas.drawRoundRect(pr, pr.height() * 0.5f, pr.height() * 0.5f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.WHITE; paint.textSize = 44f
+                  canvas.drawText("▶  " + tPlay[lang], pr.centerX(), pr.centerY() + 14f, paint)
+              }
+              private fun drawHeroTreat(canvas: Canvas, x: Float, y: Float, r: Float, kind: Int) {
+                  paint.style = Paint.Style.FILL; paint.color = Color.WHITE; canvas.drawCircle(x, y, r * 1.15f, paint)
+                  if (kind == 0) { paint.color = Color.parseColor("#FF7EB3"); canvas.drawArc(RectF(x-r*0.85f, y-r*0.2f, x+r*0.85f, y+r*0.9f), 0f, 180f, true, paint); paint.color = Color.parseColor("#FFF0F5"); canvas.drawOval(RectF(x-r*0.85f, y-r*0.55f, x+r*0.85f, y+r*0.15f), paint); paint.color = Color.parseColor("#FF2E63"); canvas.drawCircle(x, y-r*0.62f, r*0.24f, paint) }
+                  else if (kind == 1) { paint.color = Color.parseColor("#F5C97B"); canvas.drawCircle(x, y, r*0.85f, paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawCircle(x, y-r*0.06f, r*0.76f, paint); paint.color = Color.WHITE; canvas.drawCircle(x, y, r*0.28f, paint) }
+                  else if (kind == 2) { paint.color = Color.parseColor("#B892FF"); canvas.drawOval(RectF(x-r*0.85f, y-r*0.55f, x+r*0.85f, y-r*0.05f), paint); canvas.drawOval(RectF(x-r*0.85f, y+r*0.05f, x+r*0.85f, y+r*0.55f), paint); paint.color = Color.parseColor("#FFF0F8"); canvas.drawRect(RectF(x-r*0.8f, y-r*0.08f, x+r*0.8f, y+r*0.08f), paint) }
+                  else { val tri = Path().apply { moveTo(x-r*0.8f, y+r*0.55f); lineTo(x+r*0.8f, y+r*0.55f); lineTo(x, y-r*0.75f); close() }; paint.color = Color.parseColor("#FFE0B5"); canvas.drawPath(tri, paint); paint.color = Color.parseColor("#FF4D8D"); canvas.drawCircle(x, y-r*0.1f, r*0.28f, paint) }
               }
               private fun drawQueenPuppy(canvas: Canvas, x: Float, y: Float, size: Float, smiling: Boolean) {
                   val wag = kotlin.math.sin(animTime * 12f) * size * 0.14f; val cy = y - (if (smiling) 6f else 0f)
-                  // Colita
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = size * 0.10f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#5C3A21")
                   canvas.drawLine(x + size * 0.26f, cy + size * 0.45f, x + size * 0.48f + wag, cy + size * 0.25f, paint)
-                  // Cuerpo sentado + patitas delanteras con lineas
                   paint.style = Paint.Style.FILL; paint.color = Color.WHITE; canvas.drawOval(RectF(x - size * 0.30f, cy + size * 0.08f, x + size * 0.30f, cy + size * 0.60f), paint)
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawOval(RectF(x - size * 0.30f, cy + size * 0.08f, x + size * 0.30f, cy + size * 0.60f), paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawOval(RectF(x - size * 0.30f, cy + size * 0.08f, x + size * 0.30f, cy + size * 0.60f), paint)
                   canvas.drawLine(x - size * 0.12f, cy + size * 0.34f, x - size * 0.12f, cy + size * 0.58f, paint)
                   canvas.drawLine(x + size * 0.12f, cy + size * 0.34f, x + size * 0.12f, cy + size * 0.58f, paint)
-                  // Orejas marron claro
                   paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#B57B4C")
                   canvas.save(); canvas.rotate(-20f, x - size * 0.36f, cy - size * 0.32f); canvas.drawOval(RectF(x - size * 0.56f, cy - size * 0.35f, x - size * 0.28f, cy + size * 0.06f), paint); canvas.restore()
                   canvas.save(); canvas.rotate(20f, x + size * 0.36f, cy - size * 0.32f); canvas.drawOval(RectF(x + size * 0.28f, cy - size * 0.35f, x + size * 0.56f, cy + size * 0.06f), paint); canvas.restore()
-                  // Cabeza blanca + contorno
                   paint.color = Color.WHITE; canvas.drawCircle(x, cy - size * 0.24f, size * 0.40f, paint)
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawCircle(x, cy - size * 0.24f, size * 0.40f, paint)
-                  // Collar rosa + cascabel dorado encima del cuello
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawCircle(x, cy - size * 0.24f, size * 0.40f, paint)
                   paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF4D8D"); canvas.drawRoundRect(RectF(x - size * 0.23f, cy + size * 0.11f, x + size * 0.23f, cy + size * 0.21f), 10f, 10f, paint)
                   paint.color = Color.parseColor("#FFD166"); canvas.drawCircle(x, cy + size * 0.21f, size * 0.075f, paint)
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.parseColor("#5C3A21"); canvas.drawCircle(x, cy + size * 0.21f, size * 0.075f, paint)
-                  // Mancha marron alrededor del ojo derecho
                   paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#B57B4C"); canvas.drawCircle(x + size * 0.16f, cy - size * 0.25f, size * 0.16f, paint)
-                  paint.color = Color.parseColor("#3D2314"); canvas.drawCircle(x - size * 0.16f, cy - size * 0.25f, size * 0.075f, paint); canvas.drawCircle(x + size * 0.16f, cy - size * 0.25f, size * 0.075f, paint)
-                  paint.color = Color.WHITE; canvas.drawCircle(x - size * 0.18f, cy - size * 0.27f, size * 0.03f, paint); canvas.drawCircle(x + size * 0.14f, cy - size * 0.27f, size * 0.03f, paint)
-                  paint.color = Color.argb(150, 255, 117, 160); canvas.drawCircle(x - size * 0.24f, cy - size * 0.15f, size * 0.058f, paint); canvas.drawCircle(x + size * 0.24f, cy - size * 0.15f, size * 0.058f, paint)
-                  paint.color = Color.parseColor("#4A2C18"); canvas.drawOval(RectF(x - size * 0.05f, cy - size * 0.17f, x + size * 0.05f, cy - size * 0.10f), paint)
-                  if (smiling) { paint.color = Color.parseColor("#FF5C8A"); canvas.drawOval(RectF(x - size * 0.08f, cy - size * 0.09f, x + size * 0.08f, cy + size * 0.04f), paint) }
-                  val crY = cy - size * 0.60f
-                  val crown = Path().apply { moveTo(x - size * 0.21f, crY); lineTo(x - size * 0.24f, crY - size * 0.21f); lineTo(x - size * 0.10f, crY - size * 0.09f); lineTo(x, crY - size * 0.27f); lineTo(x + size * 0.10f, crY - size * 0.09f); lineTo(x + size * 0.24f, crY - size * 0.21f); lineTo(x + size * 0.21f, crY); close() }
-                  paint.color = Color.parseColor("#FFD166"); canvas.drawPath(crown, paint)
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawPath(crown, paint)
-                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(x, crY - size * 0.08f, size * 0.035f, paint)
-              }"""
+                  paint.color = Color.parseColor("#3D2314"); canvas.drawCircle(x - size * 0.16f, cy - size * 0.25f, size * 0.08f, paint); canvas.drawCircle(x + size * 0.16f, cy - size * 0.25f, size * 0.08f, paint)
+                  paint.color = Color.WHITE; canvas.drawCircle(x - size * 0.18f, cy - size * 0.27f, size * 0.034f, paint); canvas.drawCircle(x + size * 0.14f, cy - size * 0.27f, size * 0.034f, paint)
+                  paint.color = Color.argb(165, 255, 117, 160); canvas.drawCircle(x - size * 0.24f, cy - size * 0.15f, size * 0.062f, paint); canvas.drawCircle(x + size * 0.24f, cy - size * 0.15f, size * 0.062f, paint)
+                  paint.color = Color.parseColor("#4A2C18"); canvas.drawOval(RectF(x - size * 0.05f, cy - size * 0.17f, x + size * 0.05f, cy - size * 0.10f), paint) 
+          if (smiling) { paint.color = Color.parseColor("#FF5C8A"); canvas.drawOval(RectF(x - size * 0.08f, cy - size * 0.09f, x + size * 0.08f, cy + size * 0.04f), paint) }
+          val crY = cy - size * 0.60f
+          val crown = Path().apply { moveTo(x - size * 0.21f, crY); lineTo(x - size * 0.24f, crY - size * 0.21f); lineTo(x - size * 0.10f, crY - size * 0.09f); lineTo(x, crY - size * 0.27f); lineTo(x + size * 0.10f, crY - size * 0.09f); lineTo(x + size * 0.24f, crY - size * 0.21f); lineTo(x + size * 0.21f, crY); close() }
+          paint.color = Color.parseColor("#FFD166"); canvas.drawPath(crown, paint)
+          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#5C3A21"); canvas.drawPath(crown, paint)
+          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(x, crY - size * 0.08f, size * 0.035f, paint)
+          }"""
           s_i = g.index("private fun drawStartScreen(canvas: Canvas) {")
           e_i = g.index("private fun drawGameplay(canvas: Canvas) {")
           g = g[:s_i] + ns + "\n    " + g[e_i:]
+          open(p, "w").write(g)
+          EOF
+      - name: Step 3B - FranSoft Neon Splash and 3D
+        run: |
+          python3 - << 'EOF'
+          p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
+          g = open(p).read()
           ov = """
                   if (zoom3D > 0.05f && screenState == 1) {
                       val wf = width.toFloat(); val hf = height.toFloat()
@@ -169,24 +177,25 @@ jobs:
                       paint.style = Paint.Style.FILL; paint.color = Color.argb(blackA, 0, 0, 0); canvas.drawRect(0f, 0f, wf, hf, paint)
                       if (splashTimer < 5.5f) {
                           val logoA = if (splashTimer < 4.8f) 255 else ((1f - (splashTimer - 4.8f) / 0.7f) * 255).toInt().coerceIn(0, 255)
-                          val cx = wf * 0.5f; val cy = hf * 0.38f; val rL = wf * 0.135f
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.argb(logoA, 0, 240, 255)
-                          canvas.drawCircle(cx, cy, rL, paint); paint.strokeWidth = 2f; canvas.drawCircle(cx, cy, rL * 0.87f, paint)
-                          val brainL = Path().apply { moveTo(cx - rL*0.06f, cy - rL*0.48f); cubicTo(cx - rL*0.58f, cy - rL*0.52f, cx - rL*0.64f, cy + rL*0.48f, cx - rL*0.06f, cy + rL*0.48f); close() }
-                          val brainR = Path().apply { moveTo(cx + rL*0.06f, cy - rL*0.48f); cubicTo(cx + rL*0.58f, cy - rL*0.52f, cx + rL*0.64f, cy + rL*0.48f, cx + rL*0.06f, cy + rL*0.48f); close() }
-                          paint.strokeWidth = 3f; canvas.drawPath(brainL, paint); canvas.drawPath(brainR, paint)
-                          canvas.drawLine(cx - rL*0.44f, cy - rL*0.18f, cx - rL*0.22f, cy - rL*0.18f, paint)
-                          canvas.drawLine(cx - rL*0.46f, cy + rL*0.14f, cx - rL*0.20f, cy + rL*0.14f, paint)
-                          canvas.drawLine(cx + rL*0.44f, cy - rL*0.18f, cx + rL*0.22f, cy - rL*0.18f, paint)
-                          canvas.drawLine(cx + rL*0.46f, cy + rL*0.14f, cx + rL*0.20f, cy + rL*0.14f, paint)
+                          val cx = wf * 0.5f; val cy = hf * 0.37f; val rL = wf * 0.145f
+                          paint.maskFilter = BlurMaskFilter(18f, BlurMaskFilter.Blur.NORMAL)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(logoA, 0, 240, 255)
+                          canvas.drawCircle(cx, cy, rL, paint)
+                          paint.maskFilter = null
+                          paint.strokeWidth = 4f; canvas.drawCircle(cx, cy, rL, paint); paint.strokeWidth = 2f; canvas.drawCircle(cx, cy, rL * 0.87f, paint)
+                          val bL = Path().apply { moveTo(cx-rL*0.07f, cy-rL*0.52f); cubicTo(cx-rL*0.55f, cy-rL*0.58f, cx-rL*0.68f, cy-rL*0.18f, cx-rL*0.52f, cy); cubicTo(cx-rL*0.66f, cy+rL*0.22f, cx-rL*0.48f, cy+rL*0.54f, cx-rL*0.07f, cy+rL*0.50f); close() }
+                          val bR = Path().apply { moveTo(cx+rL*0.07f, cy-rL*0.52f); cubicTo(cx+rL*0.55f, cy-rL*0.58f, cx+rL*0.68f, cy-rL*0.18f, cx+rL*0.52f, cy); cubicTo(cx+rL*0.66f, cy+rL*0.22f, cx+rL*0.48f, cy+rL*0.54f, cx+rL*0.07f, cy+rL*0.50f); close() }
+                          paint.strokeWidth = 3.2f; canvas.drawPath(bL, paint); canvas.drawPath(bR, paint)
+                          canvas.drawLine(cx-rL*0.42f, cy-rL*0.20f, cx-rL*0.22f, cy-rL*0.20f, paint); canvas.drawLine(cx-rL*0.44f, cy+rL*0.16f, cx-rL*0.20f, cy+rL*0.16f, paint)
+                          canvas.drawLine(cx+rL*0.42f, cy-rL*0.20f, cx+rL*0.22f, cy-rL*0.20f, paint); canvas.drawLine(cx+rL*0.44f, cy+rL*0.16f, cx+rL*0.20f, cy+rL*0.16f, paint)
                           paint.style = Paint.Style.FILL
-                          canvas.drawCircle(cx - rL*0.22f, cy - rL*0.18f, 4.5f, paint); canvas.drawCircle(cx - rL*0.20f, cy + rL*0.14f, 4.5f, paint)
-                          canvas.drawCircle(cx + rL*0.22f, cy - rL*0.18f, 4.5f, paint); canvas.drawCircle(cx + rL*0.20f, cy + rL*0.14f, 4.5f, paint)
+                          canvas.drawCircle(cx-rL*0.22f, cy-rL*0.20f, 4.5f, paint); canvas.drawCircle(cx-rL*0.20f, cy+rL*0.16f, 4.5f, paint)
+                          canvas.drawCircle(cx+rL*0.22f, cy-rL*0.20f, 4.5f, paint); canvas.drawCircle(cx+rL*0.20f, cy+rL*0.16f, 4.5f, paint)
                           val bolt = Path().apply { moveTo(cx + rL * 0.14f, cy - rL * 1.18f); lineTo(cx - rL * 0.18f, cy + rL * 0.05f); lineTo(cx + rL * 0.04f, cy + rL * 0.05f); lineTo(cx - rL * 0.14f, cy + rL * 1.18f); lineTo(cx + rL * 0.18f, cy - rL * 0.05f); lineTo(cx - rL * 0.04f, cy - rL * 0.05f); close() }
                           canvas.drawPath(bolt, paint)
                           for (k in 0 until 8) { val sa = animTime * 7f + k * 0.9f; val sr = rL * (0.60f + (kotlin.math.sin(sa * 2.3f) * 0.35f)); canvas.drawCircle(cx + kotlin.math.cos(sa) * sr, cy + kotlin.math.sin(sa) * sr, 3.8f, paint) }
-                          paint.textAlign = Paint.Align.CENTER; paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); paint.textSize = wf * 0.125f
-                          canvas.drawText("FranSoft", cx, cy + rL * 1.85f, paint)
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); paint.textSize = wf * 0.135f
+                          canvas.drawText("FranSoft", cx, cy + rL * 1.90f, paint)
                           val loadA = ((0.35f + 0.65f * kotlin.math.abs(kotlin.math.sin(animTime * 4f))) * logoA).toInt().coerceIn(0, 255)
                           paint.typeface = Typeface.DEFAULT; paint.textSize = 30f; paint.color = Color.argb(loadA, 255, 255, 255)
                           canvas.drawText("l o a d i n g", cx, hf * 0.78f, paint)
@@ -196,11 +205,7 @@ jobs:
           open(p, "w").write(g)
           EOF
 
-
-
-
-
-      - name: Setup JDK 17       
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
