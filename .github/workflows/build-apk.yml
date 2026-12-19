@@ -14,8 +14,7 @@ jobs:
         run: |
           unzip -o SweetBlockHole-CloudAPK-v4.zip
           mkdir -p app/src/main/assets
-          python3 - << 'EOF'
-                    cat << 'EOF' > app/src/main/java/com/sweet/blockhole/SoundEngine.kt
+          cat << 'EOF' > app/src/main/java/com/sweet/blockhole/SoundEngine.kt
           package com.sweet.blockhole
           import android.media.*
           import kotlin.concurrent.thread
@@ -111,7 +110,7 @@ jobs:
           }
           EOF
 
-
+          python3 - << 'EOF'
           gv_p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           gv = open(gv_p).read()
           gv = gv.replace('arrayOf("Castellano", "English", "Português", "中文")', 'arrayOf("English", "Castellano", "Português", "中文")')
