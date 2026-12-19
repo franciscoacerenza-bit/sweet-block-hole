@@ -9,85 +9,58 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Extract v4 and apply v6 aesthetics
+
+      - name: Step 1 - Unzip and Audio
         run: |
           unzip -o SweetBlockHole-CloudAPK-v4.zip
-          echo "c2VfcGF0aCA9ICJhcHAvc3JjL21haW4vamF2YS9jb20vc3dlZXQvYmxvY2tob2xlL1NvdW5kRW5naW5lLmt0IgpzZSA9IG9wZW4oc2VfcGF0aCkucmVhZCgpCnNlID0gc2UucmVwbGFjZSgicHJpdmF0ZSB2YXIgYmdtUnVubmluZyA9IGZhbHNlIiwgInByaXZhdGUgdmFyIGJnbVJ1bm5pbmcgPSBmYWxzZVxuICAgIHZhciBiZ21Nb2RlID0gMCIpCnNlID0gc2UucmVwbGFjZSgidmFsIGJhc2VQaXRjaCA9IGlmIChiYXJrSWR4ID09IDApIDQxMC4wIGVsc2UgNDQ1LjAiLCAidmFsIGJhc2VQaXRjaCA9IGlmIChiYXJrSWR4ID09IDApIDMxNS4wIGVsc2UgMzQwLjAiKQpzZSA9IHNlLnJlcGxhY2UoInZhbCBub3RlcyA9IGRvdWJsZUFycmF5T2YoIiwgInZhbCBub3RlcyA9IGlmIChiZ21Nb2RlID09IDApIGRvdWJsZUFycmF5T2YoNzgzLjk5LDY1OS4yNSw1ODcuMzMsNTIzLjI1LDU4Ny4zMyw2NTkuMjUsNzgzLjk5LDEwNDYuNTAsOTg3Ljc3LDc4My45OSw2NTkuMjUsNTg3LjMzLDY1OS4yNSw1ODcuMzMsNTIzLjI1LDQ5My44OCkgZWxzZSBkb3VibGVBcnJheU9mKCIpCnNlID0gc2UucmVwbGFjZSgiICAgIHByaXZhdGUgZnVuIHBsYXlCdWZmZXIoIiwgIiAgICBmdW4gcGxheVNwYXJrbGVDcmFjaygpe2lmKG11dGVkKXJldHVybjt0aHJlYWQoaXNEYWVtb249dHJ1ZSl7dmFsIG49KHNhbXBsZVJhdGUqMC4wOCkudG9JbnQoKTt2YWwgYj1TaG9ydEFycmF5KG4pO2ZvcihpIGluIDAgdW50aWwgbil7dmFsIHQ9aS50b0RvdWJsZSgpL3NhbXBsZVJhdGU7dmFsIGU9a290bGluLm1hdGguZXhwKC10KjQ1LjApKjAuMjI7dmFsIGE9a290bGluLm1hdGguc2luKDIuMCprb3RsaW4ubWF0aC5QSSoxMjAuMCp0KSowLjQrKGtvdGxpbi5yYW5kb20uUmFuZG9tLm5leHREb3VibGUoKSoyLjAtMS4wKSowLjg1O2JbaV09KGEqZSpTaG9ydC5NQVhfVkFMVUUpLnRvSW50KCkuY29lcmNlSW4oLTMyNzY3LDMyNzY3KS50b1Nob3J0KCl9O3BsYXlCdWZmZXIoYil9fVxuICAgIHByaXZhdGUgZnVuIHBsYXlCdWZmZXIoIikKb3BlbihzZV9wYXRoLCAidyIpLndyaXRlKHNlKQo=" | base64 -d > p1.py
-          python3 p1.py
-          cat << 'EOF' | tr -d ' \n' | base64 -d > p2.py
-
-          Z3ZfcGF0aCA9ICJhcHAvc3JjL21haW4vamF2YS9jb20vc3dlZXQvYmxvY2tob2xlL0dhbWVWaWV3
-          Lmt0IgpndiA9IG9wZW4oZ3ZfcGF0aCkucmVhZCgpCmd2ID0gZ3YucmVwbGFjZSgnYXJyYXlPZigi
-          Q2FzdGVsbGFubyIsICJFbmdsaXNoIiwgIlBvcnR1Z3XDqnMiLCAi5Lit5paHIiknLCAnYXJyYXlP
-          ZigiRW5nbGlzaCIsICJDYXN0ZWxsYW5vIiwgIlBvcnR1Z3XDqnMiLCAi5Lit5paHIiknKQpndiA9
-          IGd2LnJlcGxhY2UoJ2FycmF5T2YoIkpVR0FSIiwgIlBMQVkiLCAiSk9HQVIiLCAi5byA5aeL5ri4
-          5oiPIiknLCAnYXJyYXlPZigiUExBWSIsICJKVUdBUiIsICJKT0dBUiIsICLlvIDlp4vmurjmiI8i
-          KScpCmd2ID0gZ3YucmVwbGFjZSgnYXJyYXlPZigiTml2ZWwiLCAiTGV2ZWwiLCAiTsOtdmVsIiwg
-          IuWFs+WNoSIpJywgJ2FycmF5T2YoIkxldmVsIiwgIk5pdmVsIiwgIk7DrXZlbCIsICLlhLPlyaEi
-          KScpCmd2ID0gZ3YucmVwbGFjZSgnYXJyYXlPZigiTMOtbmVhcyIsICJMaW5lcyIsICJMaW5oYXMi
-          LCAi5raI6Zmk6KGMIiknLCAnYXJyYXlPZigiTGluZXMiLCAiTMOtbmVhcyIsICJMaW5oYXMiLCAi
-          5raI6Zmk6KGMiKScpCmd2ID0gZ3YucmVwbGFjZSgnYXJyYXlPZigiUHVudG9zIiwgIlNjb3JlIiwg
-          IlBvbnRvcyIsICLliIbmlbAiKScsICdhcnJheU9mKCJTY29yZSIsICJQdW50b3MiLCAiUG9udG9z
-          IiwgIuWIhuaVsCIpJykKZ3YgPSBndi5yZXBsYWNlKCdhcnJheU9mKCLCoU5pdmVsIFN1cGVyYWRv
-          ISIsICJMZXZlbCBDbGVhciEiLCAiTsOtdmVsIENvbmNsdcOtZG8hIiwgIuWFs+WNoeWujOaIkO+8
-          gSIpJywgJ2FycmF5T2YoIkxldmVsIENsZWFyISIsICLCoU5pdmVsIFN1cGVyYWRvISIsICJOw612
-          ZWwgQ29uY2x1w61kbyEiLCAi5YWz5Y2h5a6M5oiQ77yBIiknKQpndiA9IGd2LnJlcGxhY2UoJ2Fy
-          cmF5T2YoIlNpZ3VpZW50ZSBOaXZlbCIsICJOZXh0IExldmVsIiwgIlByw7N4aW1vIE7DrXZlbCIs
-          ICLkuIvlkIDlhbMiKScsICdhcnJheU9mKCJOZXh0IExldmVsIiwgIlNpZ3VpZW50ZSBOaXZlbCIs
-          ICJQcsOzeGltbyBOw612ZWwiLCAi5LiL5LiA5YWzIiknKQpndiA9IGd2LnJlcGxhY2UoJ2FycmF5
-          T2YoIsKhU2luIGVzcGFjaW8hIiwgIk5vIE1vdmVzIExlZnQhIiwgIlNlbSBFc3Bhw6dvISIsICLm
-          sqHmnInnqbrpl7TkuobvvIEiKScsICdhcnJheU9mKCJObyBNb3ZlcyBMZWZ0ISIsICLCoVNpbiBl
-          c3BhY2lvISIsICJTZW0gRXNwYcOnbyEiLCAi5rKh5pyJ56m66Ze05LqG77yBIiknKQpndiA9IGd2
-          LnJlcGxhY2UoJ2FycmF5T2YoIlJlaW50ZW50YXIiLCAiUmV0cnkiLCAiVGVudGFyIGRlIE5vdm8i
-          LCAi6YeN6K+VIiknLCAnYXJyYXlPZigiUmV0cnkiLCAiUmVpbnRlbnRhciIsICJUZW50YXIgZGUg
-          Tm92byIsICLph43or5UiKScpCmd2ID0gZ3YucmVwbGFjZSgicHJpdmF0ZSB2YXIgaG9sZU1vdXRo
-          T3BlbiA9IDBmIiwgInByaXZhdGUgdmFyIGhvbGVNb3V0aE9wZW4gPSAwZlxuICAgIHByaXZhdGUg
-          dmFyIGhvbGRpbmdIb2xlID0gZmFsc2VcbiAgICBwcml2YXRlIHZhciB6b29tM0QgPSAwZlxuICAg
-          IHByaXZhdGUgdmFyIHNwbGFzaFRpbWVyID0gMGZcbiAgICBwcml2YXRlIHZhciBpbnRyb0JhcmtU
-          aW1lciA9IDEuMmZcbiAgICBwcml2YXRlIHZhciBzcGFya1NvdW5kVGltZXIgPSAwLjJmIikKZ3Yg
-          PSBndi5yZXBsYWNlKCJ2YXIgZmlsbGVkQ291bnQ6IEludCA9IDEiLCAidmFyIGZpbGxlZENvdW50
-          OiBJbnQgPSAwIikKZ3YgPSBndi5yZXBsYWNlKCJzb3VuZC5zdGFydEJnbSgpIiwgInNvdW5kLmJn
-          bU1vZGUgPSAxXG4gICAgICAgIHNvdW5kLnN0YXJ0QmdtKCkiKQpndiA9IGd2LnJlcGxhY2UoImlm
-          IChwaXRSZWN0LmNvbnRhaW5zKHgsIHkpKSB7IiwgImlmIChwaXRSZWN0LmNvbnRhaW5zKHgsIHkp
-          KSB7XG4gICAgICAgICAgICAgICAgICAgIGhvbGRpbmdIb2xlID0gdHJ1ZSIpCmd2ID0gZ3YucmVw
-          bGFjZSgiaWYgKHkgPj0gcGl0UmVjdC50b3AgLSA0MGYpIHsiLCAiaWYgKGhvbGRpbmdIb2xlIHx8
-          IHkgPj0gcGl0UmVjdC50b3AgLSA0MGYpIHtcbiAgICAgICAgICAgICAgICBpZiAoaG9sZGluZ0hv
-          bGUpIHtcbiAgICAgICAgICAgICAgICAgICAgdmFsIG54ID0gKCh4IC0gd2lkdGggKiAwLjA4Zikg
-          LyAod2lkdGggKiAwLjg0ZikpLmNvZXJjZUluKDAuMDVmLCAwLjk1ZilcbiAgICAgICAgICAgICAg
-          ICAgICAgdmFsIG55ID0gKCh5IC0gaGVpZ2h0ICogMC4xNGYpIC8gKGhlaWdodCAqIDAuNzZmKSku
-          Y29lcmNlSW4oMC4wNWYsIDAuOTVmKVxuICAgICAgICAgICAgICAgICAgICBob2xlWCA9IHBpdFJl
-          Y3QubGVmdCArIG54ICogcGl0UmVjdC53aWR0aCgpXG4gICAgICAgICAgICAgICAgICAgIGhvbGVZ
-          ID0gcGl0UmVjdC50b3AgKyBueSAqIHBpdFJlY3QuaGVpZ2h0KClcbiAgICAgICAgICAgICAgICAg
-          ICAgcmV0dXJuIHRydWVcbiAgICAgICAgICAgICAgICB9IikKZ3YgPSBndi5yZXBsYWNlKCJlbHNl
-          IGlmIChldmVudC5hY3Rpb24gPT0gTW90aW9uRXZlbnQuQUNUSU9OX1VQICYmIHNjcmVlblN0YXRl
-          ID09IDEpIHsiLCAiZWxzZSBpZiAoKGV2ZW50LmFjdGlvbiA9PSBNb3Rpb25FdmVudC5BQ1RJT05f
-          VVAgfHwgZXZlbnQuYWN0aW9uID09IE1vdGlvbkV2ZW50LkFDVElPTl9DQU5DRUwpICYmIHNjcmVl
-          blN0YXRlID09IDEpIHtcbiAgICAgICAgICAgIGlmIChob2xkaW5nSG9sZSkgeyBob2xkaW5nSG9s
-          ZSA9IGZhbHNlOyByZXR1cm4gdHJ1ZSB9IikKZ3YgPSBndi5yZXBsYWNlKCJpZiAoaG9sZU1vdXRo
-          T3BlbiA+IDBmKSIsICJzcGxhc2hUaW1lciArPSBkdDsgaWYgKHNwbGFzaFRpbWVyIDwgNS4wZikg
-          eyBzcGFya1NvdW5kVGltZXIgLT0gZHQ7IGlmIChzcGFya1NvdW5kVGltZXIgPD0gMGYpIHsgc291
-          bmQucGxheVNwYXJrbGVDcmFjaygpOyBzcGFya1NvdW5kVGltZXIgPSAwLjMyZiB9IH0gZWxzZSBp
-          ZiAoc2NyZWVuU3RhdGUgPT0gMCkgeyBzb3VuZC5iZ21Nb2RlID0gMDsgc291bmQuc3RhcnRCZ20o
-          KTsgaW50cm9CYXJrVGltZXIgLT0gZHQ7IGlmIChpbnRyb0JhcmtUaW1lciA8PSAwZikgeyBzb3Vu
-          ZC5wbGF5QmFyaygpOyBpbnRyb0JhcmtUaW1lciA9IDIuNWYgfSB9OyB2YWwgdHogPSBpZiAoaG9s
-          ZGluZ0hvbGUgJiYgc2NyZWVuU3RhdGUgPT0gMSkgMWYgZWxzZSAwZjsgem9vbTNEICs9ICh0eiAt
-          IHpvb20zRCkgKiBrb3RsaW4ubWF0aC5taW4oMWYsIGR0ICogMTFmKTsgaWYgKGhvbGVNb3V0aE9w
-          ZW4gPiAwZikiKQpvcGVuKGd2X3BhdGgsICJ3Iikud3JpdGUoZ3YpCg==
+          python3 - << 'EOF'
+          p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
+          s = open(p).read()
+          s = s.replace("private var bgmRunning = false", "private var bgmRunning = false\n    var bgmMode = 0")
+          s = s.replace("val basePitch = if (barkIdx == 0) 410.0 else 445.0", "val basePitch = if (barkIdx == 0) 315.0 else 340.0")
+          s = s.replace("val notes = doubleArrayOf(", "val notes = if (bgmMode == 0) doubleArrayOf(783.99,659.25,587.33,523.25,587.33,659.25,783.99,1046.50,987.77,783.99,659.25,587.33,659.25,587.33,523.25,493.88) else doubleArrayOf(")
+          s = s.replace("    private fun playBuffer(", "    fun playSparkleCrack(){if(muted)return;thread(isDaemon=true){val n=(sampleRate*0.08).toInt();val b=ShortArray(n);for(i in 0 until n){val t=i.toDouble()/sampleRate;val e=kotlin.math.exp(-t*45.0)*0.22;val a=kotlin.math.sin(2.0*kotlin.math.PI*120.0*t)*0.4+(kotlin.random.Random.nextDouble()*2.0-1.0)*0.85;b[i]=(a*e*Short.MAX_VALUE).toInt().coerceIn(-32767,32767).toShort()};playBuffer(b)}}\n    private fun playBuffer(")
+          open(p, "w").write(s)
           EOF
-          python3 p2.py
 
+      - name: Step 2 - Game Logic and English Default
+        run: |
+          python3 - << 'EOF'
+          p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
+          g = open(p).read()
+          g = g.replace('arrayOf("Castellano", "English", "Português", "中文")', 'arrayOf("English", "Castellano", "Português", "中文")')
+          g = g.replace('arrayOf("JUGAR", "PLAY", "JOGAR", "开始游戏")', 'arrayOf("PLAY", "JUGAR", "JOGAR", "开始游戏")')
+          g = g.replace('arrayOf("Nivel", "Level", "Nível", "关卡")', 'arrayOf("Level", "Nivel", "Nível", "关卡")')
+          g = g.replace('arrayOf("Líneas", "Lines", "Linhas", "消除行")', 'arrayOf("Lines", "Líneas", "Linhas", "消除行")')
+          g = g.replace('arrayOf("Puntos", "Score", "Pontos", "分数")', 'arrayOf("Score", "Puntos", "Pontos", "分数")')
+          g = g.replace('arrayOf("¡Nivel Superado!", "Level Clear!", "Nível Concluído!", "关卡完成！")', 'arrayOf("Level Clear!", "¡Nivel Superado!", "Nível Concluído!", "关卡完成！")')
+          g = g.replace('arrayOf("Siguiente Nivel", "Next Level", "Próximo Nível", "下一关")', 'arrayOf("Next Level", "Siguiente Nivel", "Próximo Nível", "下一关")')
+          g = g.replace('arrayOf("¡Sin espacio!", "No Moves Left!", "Sem Espaço!", "没有空间了！")', 'arrayOf("No Moves Left!", "¡Sin espacio!", "Sem Espaço!", "没有空间了！")')
+          g = g.replace('arrayOf("Reintentar", "Retry", "Tentar de Novo", "重试")', 'arrayOf("Retry", "Reintentar", "Tentar de Novo", "重试")')
+          g = g.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f\n    private var splashTimer = 0f\n    private var introBarkTimer = 1.2f\n    private var sparkSoundTimer = 0.2f")
+          g = g.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
+          g = g.replace("sound.startBgm()", "sound.bgmMode = 1\n        sound.startBgm()")
+          g = g.replace("if (pitRect.contains(x, y)) {", "if (pitRect.contains(x, y)) {\n                    holdingHole = true")
+          g = g.replace("if (y >= pitRect.top - 40f) {", "if (holdingHole || y >= pitRect.top - 40f) {\n                if (holdingHole) {\n                    val nx = ((x - width * 0.08f) / (width * 0.84f)).coerceIn(0.05f, 0.95f)\n                    val ny = ((y - height * 0.14f) / (height * 0.76f)).coerceIn(0.05f, 0.95f)\n                    holeX = pitRect.left + nx * pitRect.width()\n                    holeY = pitRect.top + ny * pitRect.height()\n                    return true\n                }")
+          g = g.replace("else if (event.action == MotionEvent.ACTION_UP && screenState == 1) {", "else if ((event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) && screenState == 1) {\n            if (holdingHole) { holdingHole = false; return true }")
+          g = g.replace("if (holeMouthOpen > 0f)", "splashTimer += dt; if (splashTimer < 5.0f) { sparkSoundTimer -= dt; if (sparkSoundTimer <= 0f) { sound.playSparkleCrack(); sparkSoundTimer = 0.32f } } else if (screenState == 0) { sound.bgmMode = 0; sound.startBgm(); introBarkTimer -= dt; if (introBarkTimer <= 0f) { sound.playBark(); introBarkTimer = 2.5f } }; val tz = if (holdingHole && screenState == 1) 1f else 0f; zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f); if (holeMouthOpen > 0f)")
+          open(p, "w").write(g)
+          EOF
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
       - name: Build Debug APK
         run: gradle assembleDebug
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
