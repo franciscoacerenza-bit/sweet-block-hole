@@ -10,7 +10,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Step 1 - Unzip and Setup Audio + Web Intro
+      - name: Step 1 - Unzip and Setup Audio + GameView
         run: |
           unzip -o SweetBlockHole-CloudAPK-v4.zip
           mkdir -p app/src/main/assets
@@ -36,7 +36,7 @@ jobs:
           gv = gv.replace('arrayOf("Siguiente Nivel", "Next Level", "Próximo Nível", "下一关")', 'arrayOf("Next Level", "Siguiente Nivel", "Próximo Nível", "下一关")')
           gv = gv.replace('arrayOf("¡Sin espacio!", "No Moves Left!", "Sem Espaço!", "没有空间了！")', 'arrayOf("No Moves Left!", "¡Sin espacio!", "Sem Espaço!", "没有空间了！")')
           gv = gv.replace('arrayOf("Reintentar", "Retry", "Tentar de Novo", "重试")', 'arrayOf("Retry", "Reintentar", "Tentar de Novo", "重试")')
-          gv = gv.replace("private var screenState = 0", "var screenState = 0\n    var lang = 0\n    fun launchFromIntro(selLang: Int) { lang = selLang; sound.bgmMode = 1; sound.startBgm(); startNewGame() }")
+          gv = gv.replace("private var screenState = 0", "var screenState = 0\n    var lang = 0\n    fun launchFromIntro(selLang: Int) { lang = selLang; sound.stopBgm(); sound.bgmMode = 1; sound.startBgm(); startNewGame() }")
           gv = gv.replace("private var lang = 0", "")
           gv = gv.replace("private fun startNewGame()", "fun startNewGame()")
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
@@ -69,8 +69,7 @@ jobs:
           gv = gv.replace("        drawSparkles(canvas)", ov3d)
           open(gv_p, "w").write(gv)
           EOF
-
-      - name: Step 2A - MainActivity WebView
+      - name: Step 2A - MainActivity
         run: |
           cat << 'EOF' > app/src/main/java/com/sweet/blockhole/MainActivity.kt
           package com.sweet.blockhole
@@ -81,12 +80,10 @@ jobs:
           import android.webkit.WebView
           import android.widget.FrameLayout
           import androidx.appcompat.app.AppCompatActivity
-
           class MainActivity : AppCompatActivity() {
               private lateinit var soundEngine: SoundEngine
               private lateinit var gameView: GameView
               private lateinit var introWeb: WebView
-
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   window.statusBarColor = Color.BLACK
@@ -106,6 +103,8 @@ jobs:
                           @JavascriptInterface fun bark() { soundEngine.playBark() }
                           @JavascriptInterface fun playGame(langIdx: Int) {
                               runOnUiThread {
+                                  introWeb.stopLoading()
+                                  introWeb.loadUrl("about:blank")
                                   introWeb.visibility = View.GONE
                                   gameView.launchFromIntro(langIdx)
                               }
@@ -120,7 +119,7 @@ jobs:
               override fun onResume() { super.onResume(); if (gameView.screenState == 1) soundEngine.startBgm() }
           }
           EOF
-      - name: Step 2B-1 - Intro HTML Parte 1
+      - name: Step 2B - Intro HTML Styles
         run: |
           cat << 'EOF' > app/src/main/assets/intro.html
           <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -129,8 +128,7 @@ jobs:
           *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
           html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Fredoka',sans-serif}
           #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .7s ease}
-          .logo-wrap{display:flex;flex-direction:column;align-items:center;margin-top:-40px}
-          .brand{font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:38px;color:#00F0FF;text-shadow:0 0 18px rgba(0,240,255,.85);margin-top:14px;letter-spacing:.5px}
+          .brand{font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:38px;color:#00F0FF;text-shadow:0 0 18px rgba(0,240,255,.85);margin-top:14px}
           .loading{position:absolute;bottom:14%;color:#fff;font-family:monospace;font-size:18px;letter-spacing:3px;animation:blink 1.1s infinite ease-in-out}
           @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
           #blackout{position:fixed;inset:0;background:#000;z-index:15;pointer-events:none;opacity:1;transition:opacity .7s ease}
@@ -139,38 +137,24 @@ jobs:
           @keyframes pulseRay{0%{opacity:.55;transform:translate(-50%,-50%) rotate(0deg)}100%{opacity:1;transform:translate(-50%,-50%) rotate(8deg)}}
           .awning{position:absolute;top:0;left:0;right:0;height:28px;background:radial-gradient(circle at 50% 0,#fff6fa 26px,transparent 27px);background-size:52px 52px;background-position:0 -24px}
           .hero{position:relative;width:260px;height:210px;display:flex;align-items:center;justify-content:center;margin-top:8px;z-index:2}
-          .orbit{position:absolute;inset:0;animation:spin 14s linear infinite}
-          @keyframes spin{to{transform:rotate(360deg)}}
-          .treat{position:absolute;width:44px;height:44px;animation:cspin 14s linear infinite}
-          @keyframes cspin{to{transform:rotate(-360deg)}}
-          .title{position:relative;z-index:2;text-align:center;font-size:44px;line-height:1.02;color:#D81B60;-webkit-text-stroke:8px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(160,20,75,.25))}
+          .orbit{position:absolute;inset:0;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+          .treat{position:absolute;width:44px;height:44px;animation:cspin 14s linear infinite}@keyframes cspin{to{transform:rotate(-360deg)}}
+          .title{position:relative;z-index:2;text-align:center;font-size:44px;line-height:1.02;color:#D81B60;-webkit-text-stroke:8px #fff;paint-order:stroke fill}
           .langs{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:340px}
-          .pill{height:52px;border-radius:26px;border:3.5px solid #fff;font-family:'Fredoka',sans-serif;font-size:18px;font-weight:700;color:#4A153B;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+          .pill{height:52px;border-radius:26px;border:3.5px solid #fff;font-family:'Fredoka',sans-serif;font-size:18px;font-weight:700;color:#4A153B;display:flex;align-items:center;justify-content:center;gap:8px}
           .p0{background:#FFF07C;box-shadow:0 5px 0 #E0B822}.p1{background:#FFC8A2;box-shadow:0 5px 0 #D98245}.p2{background:#AEECEF;box-shadow:0 5px 0 #38B2C4}.p3{background:#E5C6FF;box-shadow:0 5px 0 #9B66D9}
           .dot{width:11px;height:11px;border-radius:50%;background:#E11D62;display:none}.pill.active .dot{display:inline-block}
-          .play-btn{position:relative;z-index:2;width:82%;max-width:290px;height:64px;border-radius:32px;border:4px solid #fff;background:linear-gradient(180deg,#2EE872,#12B850);box-shadow:0 6px 0 #0B7A35;color:#fff;font-family:'Fredoka',sans-serif;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
-          .star{position:absolute;color:#FFE866;font-size:18px;animation:twinkle 2.2s infinite alternate;z-index:1}
-          @keyframes twinkle{0%{opacity:.25;transform:scale(.8)}100%{opacity:1;transform:scale(1.15)}}
+          .play-btn{position:relative;z-index:2;width:82%;max-width:290px;height:64px;border-radius:32px;border:4px solid #fff;background:linear-gradient(180deg,#2EE872,#12B850);box-shadow:0 6px 0 #0B7A35;color:#fff;font-family:'Fredoka',sans-serif;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+          .star{position:absolute;color:#FFE866;font-size:18px;animation:twinkle 2.2s infinite alternate;z-index:1}@keyframes twinkle{0%{opacity:.25;transform:scale(.8)}100%{opacity:1;transform:scale(1.15)}}
           </style></head><body>
           EOF
-      - name: Step 2B-2 - Intro HTML Parte 2 y Build
+      - name: Step 2C - Intro Body y Build
         run: |
-          cat << 'EOF' >> app/src/main/assets/intro.html
-          <div id="splash"><div class="logo-wrap">
-          <svg width="110" height="110" viewBox="0 0 120 120"><defs><filter id="g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-          <g filter="url(#g)" stroke="#00F0FF" fill="none">
-          <circle cx="60" cy="60" r="46" stroke-width="2.5"/><circle cx="60" cy="60" r="40" stroke-width="1.3"/>
-          <path d="M56 34 C38 32,32 50,39 60 C32 70,40 86,56 85 Z" stroke-width="2.2"/><path d="M64 34 C82 32,88 50,81 60 C88 70,80 86,64 85 Z" stroke-width="2.2"/>
-          <path d="M40 48 H50 M38 60 H52 M41 72 H50 M80 48 H70 M82 60 H68 M79 72 H70" stroke-width="1.8"/>
-          <circle cx="50" cy="48" r="2.2" fill="#00F0FF"/><circle cx="52" cy="60" r="2.2" fill="#00F0FF"/><circle cx="50" cy="72" r="2.2" fill="#00F0FF"/>
-          <circle cx="70" cy="48" r="2.2" fill="#00F0FF"/><circle cx="68" cy="60" r="2.2" fill="#00F0FF"/><circle cx="70" cy="72" r="2.2" fill="#00F0FF"/>
-          <polygon points="65,8 50,62 61,62 55,112 70,58 59,58" fill="#00F0FF" stroke="none"/>
-          <circle id="sp1" cx="44" cy="26" r="2" fill="#00F0FF"/><circle id="sp2" cx="78" cy="30" r="2" fill="#00F0FF"/><circle id="sp3" cx="42" cy="92" r="2" fill="#00F0FF"/><circle id="sp4" cx="77" cy="88" r="2" fill="#00F0FF"/>
-          </g></svg>
-          <div class="brand">FranSoft</div></div><div class="loading">loading</div></div>
+          python3 - << 'EOF'
+          html = '''<div id="splash"><svg width="110" height="110" viewBox="0 0 120 120"><g stroke="#00F0FF" fill="none"><circle cx="60" cy="60" r="46" stroke-width="2.5"/><circle cx="60" cy="60" r="40" stroke-width="1.3"/><path d="M56 34 C38 32,32 50,39 60 C32 70,40 86,56 85 Z" stroke-width="2.2"/><path d="M64 34 C82 32,88 50,81 60 C88 70,80 86,64 85 Z" stroke-width="2.2"/><polygon points="65,8 50,62 61,62 55,112 70,58 59,58" fill="#00F0FF" stroke="none"/><circle id="sp1" cx="44" cy="26" r="2" fill="#00F0FF"/><circle id="sp2" cx="78" cy="30" r="2" fill="#00F0FF"/></g></svg><div class="brand">FranSoft</div><div class="loading">loading</div></div>
           <div id="blackout"></div>
           <div id="home"><div class="awning"></div><div class="rays"></div>
-          <div class="star" style="top:12%;left:14%">✦</div><div class="star" style="top:18%;right:16%;animation-delay:.7s">✦</div><div class="star" style="top:42%;left:10%;animation-delay:1.2s">✦</div><div class="star" style="top:45%;right:11%;animation-delay:.4s">✦</div><div class="star" style="bottom:18%;left:15%;animation-delay:.9s">✦</div><div class="star" style="bottom:14%;right:14%;animation-delay:1.5s">✦</div>
+          <div class="star" style="top:12%;left:14%">✦</div><div class="star" style="top:18%;right:16%;animation-delay:.7s">✦</div><div class="star" style="top:42%;left:10%;animation-delay:1.2s">✦</div><div class="star" style="top:45%;right:11%;animation-delay:.4s">✦</div>
           <div class="hero"><div class="orbit">
           <svg class="treat" style="top:4px;left:42px" viewBox="0 0 50 50"><circle cx="25" cy="25" r="18" fill="#F5C97B" stroke="#5C3A21" stroke-width="2.5"/><circle cx="25" cy="23" r="15" fill="#FF85B3"/><circle cx="25" cy="25" r="6" fill="#FFB5D4" stroke="#5C3A21" stroke-width="2"/></svg>
           <svg class="treat" style="top:95px;left:0" viewBox="0 0 50 50"><path d="M12 26 L38 26 L34 44 L16 44 Z" fill="#5CE1E6" stroke="#5C3A21" stroke-width="2.5"/><ellipse cx="25" cy="24" rx="15" ry="8" fill="#FF85B3" stroke="#5C3A21" stroke-width="2.5"/><circle cx="25" cy="14" r="5" fill="#D81B60" stroke="#5C3A21" stroke-width="2"/></svg>
@@ -200,15 +184,16 @@ jobs:
           <button class="play-btn" onclick="go()"><span>▶</span><span id="ptxt">PLAY</span></button>
           </div>
           <script>
-          let cur=0;const labels=["PLAY","JUGAR","JOGAR","开始游戏"];
+          let cur=0,barkInt=null;const labels=["PLAY","JUGAR","JOGAR","开始游戏"];
           function sel(i,el){cur=i;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('ptxt').textContent=labels[i];}
-          function go(){if(window.AndroidBridge)AndroidBridge.playGame(cur);}
-          let spInt=setInterval(()=>{if(window.AndroidBridge)AndroidBridge.spark();['sp1','sp2','sp3','sp4'].forEach(id=>{let e=document.getElementById(id);if(e)e.setAttribute('opacity',Math.random()>.4?'1':'0.1');});},320);
+          function go(){if(barkInt)clearInterval(barkInt);if(window.AndroidBridge)AndroidBridge.playGame(cur);}
+          let spInt=setInterval(()=>{if(window.AndroidBridge)AndroidBridge.spark();['sp1','sp2'].forEach(id=>{let e=document.getElementById(id);if(e)e.setAttribute('opacity',Math.random()>.4?'1':'0.1');});},320);
           setTimeout(()=>{clearInterval(spInt);document.getElementById('splash').style.opacity='0';},4800);
           setTimeout(()=>{document.getElementById('splash').style.display='none';document.getElementById('blackout').style.opacity='0';if(window.AndroidBridge)AndroidBridge.startMenuMusic();
-          setInterval(()=>{let p=document.getElementById('puppy'),s=document.getElementById('smile');p.style.transform='translateY(-6px)';s.setAttribute('opacity','1');if(window.AndroidBridge)AndroidBridge.bark();setTimeout(()=>{p.style.transform='translateY(0)';s.setAttribute('opacity','0');},420);},2500);
+          barkInt=setInterval(()=>{let p=document.getElementById('puppy'),s=document.getElementById('smile');p.style.transform='translateY(-6px)';s.setAttribute('opacity','1');if(window.AndroidBridge)AndroidBridge.bark();setTimeout(()=>{p.style.transform='translateY(0)';s.setAttribute('opacity','0');},420);},2500);
           },5600);
-          </script></body></html>
+          </script></body></html>'''
+          open("app/src/main/assets/intro.html", "a").write(html)
           EOF
 
       - name: Set up JDK 17
@@ -216,15 +201,12 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
       - name: Build Debug APK
         run: gradle assembleDebug
-
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
