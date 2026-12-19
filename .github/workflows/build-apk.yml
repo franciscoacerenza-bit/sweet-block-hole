@@ -200,8 +200,43 @@ jobs:
           gv = gv.replace("        drawSparkles(canvas)", ov3d)
           gv = gv.replace("private var lineFlashAlpha = 0f", "private var lineFlashAlpha = 0f\n    private var kissTimer = 0f")
           gv = gv.replace("if (lineFlashAlpha > 0f) lineFlashAlpha = max(0f, lineFlashAlpha - dt * 2.2f)", "if (lineFlashAlpha > 0f) lineFlashAlpha = max(0f, lineFlashAlpha - dt * 2.2f)\n        if (kissTimer > 0f) kissTimer = max(0f, kissTimer - dt)")
-          gv = gv.replace("sound.playClear(total)", "sound.playClear(total)\n            sound.playKiss()\n            kissTimer = 0.85f\n            sparkles.add(Sparkle(width * 0.80f, boardTop - 48f, -155f, -55f, 1.05f, Color.parseColor(\"#FF2E7E\"), true))")
+          gv = gv.replace("sound.playClear(total)", "sound.playClear(total); sound.playKiss(); kissTimer = 1.0f; repeat(3){ k -> sparkles.add(Sparkle(boardLeft + cellSize * 7.2f, boardTop - width * 0.06f, -150f - k * 45f, -35f - k * 25f, 1.2f, Color.parseColor(\"#FF2E7E\"), true)) }")
           puppy_2d = """
+                  if (screenState == 1 && zoom3D < 0.2f) {
+                      val sz = width * 0.095f; val px = boardLeft + cellSize * 7.45f; val py = boardTop - sz * 0.56f; val kissing = kissTimer > 0.15f
+                      val ink = Color.parseColor("#5C3A21"); val cream = Color.parseColor("#FFF5E4"); val tan = Color.parseColor("#B57B4C")
+                      val cy = py - (if (kissing) kotlin.math.sin(kissTimer * 18f) * 6f else 0f)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = sz * 0.10f; paint.strokeCap = Paint.Cap.ROUND; paint.color = ink
+                      canvas.drawLine(px + sz * 0.24f, cy + sz * 0.36f, px + sz * 0.46f, cy + sz * 0.16f, paint)
+                      paint.strokeWidth = sz * 0.055f; paint.color = cream
+                      canvas.drawLine(px + sz * 0.24f, cy + sz * 0.36f, px + sz * 0.46f, cy + sz * 0.16f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = cream; canvas.drawOval(RectF(px - sz * 0.28f, cy + sz * 0.02f, px + sz * 0.30f, cy + sz * 0.56f), paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = ink; canvas.drawOval(RectF(px - sz * 0.28f, cy + sz * 0.02f, px + sz * 0.30f, cy + sz * 0.56f), paint)
+                      canvas.drawLine(px - sz * 0.16f, cy + sz * 0.28f, px - sz * 0.16f, cy + sz * 0.54f, paint)
+                      canvas.drawLine(px - sz * 0.02f, cy + sz * 0.30f, px - sz * 0.02f, cy + sz * 0.55f, paint)
+                      canvas.drawLine(px + sz * 0.12f, cy + sz * 0.28f, px + sz * 0.12f, cy + sz * 0.54f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = tan
+                      canvas.save(); canvas.rotate(-14f, px - sz * 0.34f, cy - sz * 0.28f); canvas.drawOval(RectF(px - sz * 0.48f, cy - sz * 0.30f, px - sz * 0.26f, cy + sz * 0.05f), paint); paint.style = Paint.Style.STROKE; paint.color = ink; canvas.drawOval(RectF(px - sz * 0.48f, cy - sz * 0.30f, px - sz * 0.26f, cy + sz * 0.05f), paint); canvas.restore()
+                      paint.style = Paint.Style.FILL; paint.color = cream; canvas.drawCircle(px - sz * 0.04f, cy - sz * 0.24f, sz * 0.38f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = ink; canvas.drawCircle(px - sz * 0.04f, cy - sz * 0.24f, sz * 0.38f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = tan; canvas.drawCircle(px + sz * 0.05f, cy - sz * 0.24f, sz * 0.15f, paint)
+                      canvas.save(); canvas.rotate(18f, px + sz * 0.28f, cy - sz * 0.26f); canvas.drawOval(RectF(px + sz * 0.16f, cy - sz * 0.28f, px + sz * 0.42f, cy + sz * 0.10f), paint); paint.style = Paint.Style.STROKE; paint.color = ink; canvas.drawOval(RectF(px + sz * 0.16f, cy - sz * 0.28f, px + sz * 0.42f, cy + sz * 0.10f), paint); canvas.restore()
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#E91E63"); canvas.drawRoundRect(RectF(px - sz * 0.24f, cy + sz * 0.06f, px + sz * 0.24f, cy + sz * 0.16f), 8f, 8f, paint)
+                      paint.color = Color.parseColor("#FFD166"); canvas.drawCircle(px - sz * 0.14f, cy + sz * 0.17f, sz * 0.07f, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = ink; canvas.drawCircle(px - sz * 0.14f, cy + sz * 0.17f, sz * 0.07f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#3D2314"); canvas.drawCircle(px - sz * 0.24f, cy - sz * 0.25f, sz * 0.075f, paint); canvas.drawCircle(px + sz * 0.04f, cy - sz * 0.24f, sz * 0.085f, paint)
+                      paint.color = Color.WHITE; canvas.drawCircle(px - sz * 0.26f, cy - sz * 0.28f, sz * 0.032f, paint); canvas.drawCircle(px + sz * 0.01f, cy - sz * 0.27f, sz * 0.036f, paint)
+                      paint.color = Color.argb(180, 255, 117, 160); canvas.drawOval(RectF(px - sz * 0.12f, cy - sz * 0.15f, px + sz * 0.02f, cy - sz * 0.08f), paint)
+                      paint.color = ink; canvas.drawOval(RectF(px - sz * 0.41f, cy - sz * 0.21f, px - sz * 0.32f, cy - sz * 0.15f), paint)
+                      if (kissing) { paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(px - sz * 0.38f, cy - sz * 0.10f, sz * 0.06f, paint) }
+                      else { paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.8f; paint.color = ink; canvas.drawArc(RectF(px - sz * 0.38f, cy - sz * 0.15f, px - sz * 0.26f, cy - sz * 0.08f), 10f, 160f, false, paint) }
+                      val crY = cy - sz * 0.58f
+                      val cr = Path().apply { moveTo(px - sz * 0.21f, crY); lineTo(px - sz * 0.24f, crY - sz * 0.20f); lineTo(px - sz * 0.10f, crY - sz * 0.09f); lineTo(px - sz * 0.02f, crY - sz * 0.26f); lineTo(px + sz * 0.07f, crY - sz * 0.09f); lineTo(px + sz * 0.20f, crY - sz * 0.20f); lineTo(px + sz * 0.18f, crY); close() }
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = ink; canvas.drawPath(cr, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(px - sz * 0.02f, crY - sz * 0.08f, sz * 0.034f, paint)
+                  }
+                  drawSparkles(canvas)"""
+          gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
+
                   // Perrita coronada arriba a la derecha del tablero 2D en perfil 3/4 tirando beso
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val px = width * 0.87f; val py = boardTop - 36f; val sz = 42f; val kissing = kissTimer > 0.15f
