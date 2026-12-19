@@ -21,32 +21,36 @@ jobs:
           with open(path, "r") as f:
               code = f.read()
 
-          # 1. Asegurar fichas vacias al inicio
+          # 1. Fichas vacias al inicio
           code = code.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
 
-          # 2. Agregar estado de holdingHole y vista 3D a pantalla completa
+          # 2. Estado de holdingHole y zoom3D
           code = code.replace(
               "private var holeMouthOpen = 0f",
               "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f"
           )
 
-          # 3. Activar/desactivar holdingHole al tocar/soltar el pozo
+          # 3. Activar en ACTION_DOWN sobre el pozo, mantener en ACTION_MOVE y soltar solo en ACTION_UP
           code = code.replace(
               "if (pitRect.contains(x, y)) {",
               "if (pitRect.contains(x, y)) {\n                    holdingHole = true"
           )
           code = code.replace(
-              "if (draggingSlotIndex in 0..2) {",
-              "holdingHole = false\n            if (draggingSlotIndex in 0..2) {"
+              "if (y >= pitRect.top - 40f) {",
+              "if (holdingHole || y >= pitRect.top - 40f) {\n                if (holdingHole) {\n                    val nx = ((x - width * 0.08f) / (width * 0.84f)).coerceIn(0.05f, 0.95f)\n                    val ny = ((y - height * 0.14f) / (height * 0.76f)).coerceIn(0.05f, 0.95f)\n                    holeX = pitRect.left + nx * pitRect.width()\n                    holeY = pitRect.top + ny * pitRect.height()\n                    return true\n                }"
+          )
+          code = code.replace(
+              "else if (event.action == MotionEvent.ACTION_UP && screenState == 1) {",
+              "else if ((event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) && screenState == 1) {\n            if (holdingHole) { holdingHole = false; return true }"
           )
 
-          # 4. Actualizar suavizado zoom3D en updateSimulation
+          # 4. Suavizado zoom3D
           code = code.replace(
               "if (holeMouthOpen > 0f)",
               "val tz = if (holdingHole && screenState == 1) 1f else 0f\n        zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f)\n        if (holeMouthOpen > 0f)"
           )
 
-          # 5. Dibujar vista 3D a pantalla completa cuando zoom3D > 0.05
+          # 5. Dibujar vista 3D a pantalla completa mientras mantenes presionado
           overlay_3d = """
                   if (zoom3D > 0.05f && screenState == 1) {
                       val wf = width.toFloat()
