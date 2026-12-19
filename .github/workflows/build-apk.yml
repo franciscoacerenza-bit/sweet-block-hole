@@ -16,6 +16,7 @@ jobs:
           mkdir -p app/src/main/assets
           python3 - << 'EOF'
           se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
+          se = open(se_p).read()
           se = se.replace("private var bgmRunning = false", "private var bgmRunning = false\n    var bgmMode = 0\n    @Volatile private var bgmSession = 0")
           se = se.replace("fun startBgm() {", "fun startBgm() {\n        val mySession = ++bgmSession")
           se = se.replace("while (bgmRunning && !muted)", "while (bgmRunning && !muted && mySession == bgmSession)")
