@@ -423,35 +423,120 @@ jobs:
 
 
           timer_bar = """
-                  // Barra de Energia Dulce (25s por jugada) a la izquierda de la perrita
+                  // Marco organico continuo de glace 4E alrededor de la cuadricula 8x8 + Barra de tiempo 4E separada
                   if (screenState == 1 && zoom3D < 0.2f) {
-                      val pct = (moveTimer / maxMoveTime).coerceIn(0f, 1f)
-                      val barL = boardLeft
-                      val barR = boardLeft + cellSize * 5.6f
-                      val barB = boardTop - 16f
-                      val barT = barB - 18f
-                      paint.style = Paint.Style.FILL
-                      paint.color = Color.WHITE
-                      canvas.drawRoundRect(RectF(barL, barT, barR, barB), 9f, 9f, paint)
-                      val fillC = when {
-                          pct > 0.5f -> Color.parseColor("#2EE872")
-                          pct > 0.25f -> Color.parseColor("#FFD166")
-                          else -> if ((animTime * 8f).toInt() % 2 == 0) Color.parseColor("#FF2E7E") else Color.parseColor("#FF85B3")
+                      val pad = 12f
+                      val glL = boardLeft - pad; val glR = boardLeft + cellSize * 8f + pad
+                      val glT = boardTop - pad; val glB = boardTop + cellSize * 8f + pad
+                      val wG = glR - glL; val hG = glB - glT
+                      val glazePath = Path()
+                      val segs = 16
+                      glazePath.moveTo(glL, glT)
+                      for (i in 0 until segs) {
+                          val t1 = (i + 0.5f) / segs; val t2 = (i + 1f) / segs
+                          val cx = glL + wG * t1; val cy = glT - 5f - kotlin.math.abs(kotlin.math.sin(i * 2.7f + 0.4f)) * 9f
+                          val ex = glL + wG * t2; val ey = glT - 2f - kotlin.math.abs(kotlin.math.cos(i * 1.9f)) * 4f
+                          glazePath.quadTo(cx, cy, ex, ey)
                       }
-                      paint.color = fillC
-                      canvas.drawRoundRect(RectF(barL + 3f, barT + 3f, barL + 3f + (barR - barL - 6f) * pct, barB - 3f), 7f, 7f, paint)
-                      paint.style = Paint.Style.STROKE
-                      paint.strokeWidth = 2.5f
-                      paint.color = Color.parseColor("#FF85B3")
-                      canvas.drawRoundRect(RectF(barL, barT, barR, barB), 9f, 9f, paint)
+                      for (i in 0 until segs) {
+                          val t1 = (i + 0.5f) / segs; val t2 = (i + 1f) / segs
+                          val cx = glR + 6f + kotlin.math.abs(kotlin.math.sin(i * 2.4f + 1.1f)) * 10f; val cy = glT + hG * t1
+                          val ex = glR + 2f + kotlin.math.abs(kotlin.math.cos(i * 2.1f)) * 4f; val ey = glT + hG * t2
+                          glazePath.quadTo(cx, cy, ex, ey)
+                      }
+                      for (i in segs - 1 downTo 0) {
+                          val t1 = (i + 0.5f) / segs; val t2 = i.toFloat() / segs
+                          val cx = glL + wG * t1; val cy = glB + 6f + kotlin.math.abs(kotlin.math.sin(i * 2.9f + 0.7f)) * 11f
+                          val ex = glL + wG * t2; val ey = glB + 2f + kotlin.math.abs(kotlin.math.cos(i * 1.8f)) * 4f
+                          glazePath.quadTo(cx, cy, ex, ey)
+                      }
+                      for (i in segs - 1 downTo 0) {
+                          val t1 = (i + 0.5f) / segs; val t2 = i.toFloat() / segs
+                          val cx = glL - 6f - kotlin.math.abs(kotlin.math.sin(i * 2.5f + 0.3f)) * 10f; val cy = glT + hG * t1
+                          val ex = glL - 2f - kotlin.math.abs(kotlin.math.cos(i * 2.0f)) * 4f; val ey = glT + hG * t2
+                          glazePath.quadTo(cx, cy, ex, ey)
+                      }
+                      glazePath.close()
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 22f; paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
+                      paint.color = Color.parseColor("#E11D62"); canvas.drawPath(glazePath, paint)
+                      paint.strokeWidth = 15f; paint.color = Color.parseColor("#FF6FA5"); canvas.drawPath(glazePath, paint)
+                      paint.strokeWidth = 4.5f; paint.color = Color.argb(215, 255, 255, 255); canvas.drawPath(glazePath, paint)
+                      val spColors = intArrayOf(Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.WHITE, Color.parseColor("#C77DFF"), Color.parseColor("#2EE872"))
                       paint.style = Paint.Style.FILL
-                      paint.color = Color.parseColor("#AD1457")
-                      paint.textAlign = Paint.Align.LEFT
-                      paint.textSize = 24f
-                      canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 10f, barB - 1f, paint)
+                      for (sp in 0 until 36) {
+                          val side = sp % 4; val t = ((sp * 23 + 11) % 100) / 100f
+                          val wob = kotlin.math.sin(sp * 3.1f) * 4f
+                          val sx = when (side) { 0 -> glL + wG * t; 1 -> glR + 3f + wob; 2 -> glL + wG * t; else -> glL - 3f - wob }
+                          val sy = when (side) { 0 -> glT - 3f - wob; 1 -> glT + hG * t; 2 -> glB + 3f + wob; else -> glT + hG * t }
+                          canvas.save(); canvas.rotate((sp * 53) % 180f, sx, sy)
+                          paint.color = spColors[sp % spColors.size]
+                          canvas.drawRoundRect(RectF(sx - 6.5f, sy - 2.6f, sx + 6.5f, sy + 2.6f), 3f, 3f, paint)
+                          canvas.restore()
+                      }
+
+                      // Barra de tiempo 4E separada arriba con borde organico de glace, chispas adentro y afuera, y brillo 3D
+                      val pct = (moveTimer / maxMoveTime).coerceIn(0f, 1f)
+                      val barL = boardLeft + 6f
+                      val barR = boardLeft + cellSize * 5.45f
+                      val barB = boardTop - 32f
+                      val barT = barB - 30f
+                      val bW = barR - barL; val bH = barB - barT
+                      val barGlaze = Path()
+                      val bSegs = 10
+                      barGlaze.moveTo(barL, barT)
+                      for (i in 0 until bSegs) {
+                          val t1 = (i + 0.5f) / bSegs; val t2 = (i + 1f) / bSegs
+                          barGlaze.quadTo(barL + bW * t1, barT - 4f - kotlin.math.abs(kotlin.math.sin(i * 2.5f)) * 6f, barL + bW * t2, barT - 1f)
+                      }
+                      barGlaze.quadTo(barR + 14f, (barT + barB) * 0.5f, barR, barB + 1f)
+                      for (i in bSegs - 1 downTo 0) {
+                          val t1 = (i + 0.5f) / bSegs; val t2 = i.toFloat() / bSegs
+                          barGlaze.quadTo(barL + bW * t1, barB + 4f + kotlin.math.abs(kotlin.math.cos(i * 2.3f)) * 7f, barL + bW * t2, barB + 1f)
+                      }
+                      barGlaze.quadTo(barL - 14f, (barT + barB) * 0.5f, barL, barT)
+                      barGlaze.close()
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 18f; paint.strokeJoin = Paint.Join.ROUND
+                      paint.color = Color.parseColor("#E11D62"); canvas.drawPath(barGlaze, paint)
+                      paint.strokeWidth = 11f; paint.color = Color.parseColor("#FF75A8"); canvas.drawPath(barGlaze, paint)
+                      paint.strokeWidth = 3.5f; paint.color = Color.argb(210, 255, 255, 255); canvas.drawPath(barGlaze, paint)
+                      val bRect = RectF(barL, barT, barR, barB)
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFF5F9")
+                      canvas.drawRoundRect(bRect, 15f, 15f, paint)
+                      val fillR = RectF(barL + 2f, barT + 2f, barL + 2f + (bW - 4f) * pct, barB - 2f)
+                      if (fillR.width() > 6f) {
+                          val c1 = when { pct > 0.5f -> Color.parseColor("#4AEF88"); pct > 0.25f -> Color.parseColor("#FFE066"); else -> Color.parseColor("#FF4D8D") }
+                          val c2 = when { pct > 0.5f -> Color.parseColor("#18B858"); pct > 0.25f -> Color.parseColor("#F59F00"); else -> Color.parseColor("#C9184A") }
+                          paint.shader = LinearGradient(0f, fillR.top, 0f, fillR.bottom, c1, c2, Shader.TileMode.CLAMP)
+                          canvas.drawRoundRect(fillR, 13f, 13f, paint)
+                          paint.shader = null
+                          canvas.save(); canvas.clipRect(fillR)
+                          for (isp in 0 until 16) {
+                              val ix = barL + 14f + isp * ((bW - 24f) / 15f)
+                              val iy = barT + 9f + ((isp * 7) % 3) * 6f
+                              canvas.save(); canvas.rotate((isp * 49) % 180f, ix, iy)
+                              paint.color = spColors[isp % spColors.size]
+                              canvas.drawRoundRect(RectF(ix - 5f, iy - 2.2f, ix + 5f, iy + 2.2f), 2.5f, 2.5f, paint)
+                              canvas.restore()
+                          }
+                          canvas.restore()
+                          paint.color = Color.argb(190, 255, 255, 255)
+                          canvas.drawRoundRect(RectF(fillR.left + 6f, fillR.top + 3f, fillR.right - 6f, fillR.top + 9f), 5f, 5f, paint)
+                      }
+                      for (bsp in 0 until 14) {
+                          val bx = barL + 8f + bsp * ((bW - 16f) / 13f)
+                          val by = if (bsp % 2 == 0) barT - 4f - kotlin.math.abs(kotlin.math.sin(bsp * 1.9f)) * 3f else barB + 4f + kotlin.math.abs(kotlin.math.cos(bsp * 2.1f)) * 3f
+                          canvas.save(); canvas.rotate((bsp * 41) % 180f, bx, by)
+                          paint.color = spColors[(bsp + 1) % spColors.size]
+                          canvas.drawRoundRect(RectF(bx - 5f, by - 2.2f, bx + 5f, by + 2.2f), 2.5f, 2.5f, paint)
+                          canvas.restore()
+                      }
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#AD1457")
+                      paint.textAlign = Paint.Align.LEFT; paint.textSize = 27f
+                      canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 18f, barB - 4f, paint)
                   }
                   if (zoom3D > 0.05f && screenState == 1) {"""
           gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar)
+
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        playedCry = false\n        linesTarget")
           gv = gv.replace("screenState = 3", "if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
           
