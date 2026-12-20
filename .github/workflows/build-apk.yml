@@ -208,44 +208,47 @@ jobs:
                       canvas.save()
                       canvas.clipPath(floor)
                       paint.style = Paint.Style.FILL
-                      paint.shader = LinearGradient(wf * 0.2f, topY, wf * 0.8f, topY + arenaH, intArrayOf(Color.parseColor("#FCE4EC"), Color.parseColor("#E8EAF6"), Color.parseColor("#E0F7FA")), null, Shader.TileMode.CLAMP)
+                      paint.shader = LinearGradient(wf * 0.2f, topY, wf * 0.8f, topY + arenaH, intArrayOf(Color.parseColor("#F8BBD0"), Color.parseColor("#D1C4E9"), Color.parseColor("#B2EBF2")), null, Shader.TileMode.CLAMP)
                       canvas.drawPath(floor, paint)
                       paint.shader = null
-                      // Nubes suaves de nebulosa pastel (Opcion 1)
-                      paint.color = Color.argb(95, 255, 182, 213)
-                      canvas.drawCircle(wf * 0.34f, topY + arenaH * 0.28f, wf * 0.24f, paint)
-                      paint.color = Color.argb(85, 197, 179, 255)
-                      canvas.drawCircle(wf * 0.68f, topY + arenaH * 0.56f, wf * 0.28f, paint)
-                      paint.color = Color.argb(80, 165, 243, 252)
-                      canvas.drawCircle(wf * 0.42f, topY + arenaH * 0.78f, wf * 0.22f, paint)
-                      // Mini-planetas con anillos pastel (Opcion 5)
-                      val p1x = wf * 0.30f; val p1y = topY + arenaH * 0.22f
-                      paint.color = Color.argb(150, 255, 158, 199); canvas.drawCircle(p1x, p1y, 20f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.argb(180, 255, 255, 255)
-                      canvas.save(); canvas.rotate(-22f, p1x, p1y); canvas.drawOval(RectF(p1x - 34f, p1y - 8f, p1x + 34f, p1y + 8f), paint); canvas.restore()
+                      // Nubes de nebulosa pastel mas intensas
+                      paint.color = Color.argb(145, 255, 138, 188)
+                      canvas.drawCircle(wf * 0.34f, topY + arenaH * 0.28f, wf * 0.25f, paint)
+                      paint.color = Color.argb(135, 167, 139, 250)
+                      canvas.drawCircle(wf * 0.68f, topY + arenaH * 0.56f, wf * 0.29f, paint)
+                      paint.color = Color.argb(130, 103, 232, 249)
+                      canvas.drawCircle(wf * 0.42f, topY + arenaH * 0.78f, wf * 0.23f, paint)
+                      // Mini-planetas con anillos mas definidos
+                      val p1x = wf * 0.29f; val p1y = topY + arenaH * 0.22f
+                      paint.color = Color.argb(200, 255, 117, 178); canvas.drawCircle(p1x, p1y, 22f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.argb(220, 255, 255, 255)
+                      canvas.save(); canvas.rotate(-22f, p1x, p1y); canvas.drawOval(RectF(p1x - 38f, p1y - 9f, p1x + 38f, p1y + 9f), paint); canvas.restore()
                       val p2x = wf * 0.72f; val p2y = topY + arenaH * 0.66f
-                      paint.style = Paint.Style.FILL; paint.color = Color.argb(145, 179, 157, 219); canvas.drawCircle(p2x, p2y, 24f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.argb(180, 255, 240, 150)
-                      canvas.save(); canvas.rotate(18f, p2x, p2y); canvas.drawOval(RectF(p2x - 40f, p2y - 9f, p2x + 40f, p2y + 9f), paint); canvas.restore()
-                      // Corazones y estrellitas titilando dentro de la galaxia
+                      paint.style = Paint.Style.FILL; paint.color = Color.argb(195, 149, 117, 205); canvas.drawCircle(p2x, p2y, 26f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.argb(220, 255, 235, 120)
+                      canvas.save(); canvas.rotate(18f, p2x, p2y); canvas.drawOval(RectF(p2x - 44f, p2y - 10f, p2x + 44f, p2y + 10f), paint); canvas.restore()
+                      // 26 corazones y estrellitas titilando dentro de la galaxia
                       paint.style = Paint.Style.FILL
-                      for (st in 0 until 12) {
-                          val gx = wf * (0.20f + ((st * 37) % 60) / 100f)
-                          val gy = topY + arenaH * (0.08f + ((st * 53) % 84) / 100f)
-                          val ga = (110 + kotlin.math.sin(animTime * 3.2f + st * 1.4f) * 95).toInt().coerceIn(30, 220)
-                          if (st % 3 == 0) {
-                              paint.color = Color.argb(ga, 255, 105, 165)
-                              canvas.drawCircle(gx - 3.5f, gy, 4f, paint); canvas.drawCircle(gx + 3.5f, gy, 4f, paint)
-                              val ch = Path().apply { moveTo(gx - 7.5f, gy + 1f); lineTo(gx + 7.5f, gy + 1f); lineTo(gx, gy + 9f); close() }
+                      for (st in 0 until 26) {
+                          val gx = wf * (0.14f + ((st * 29 + 11) % 72) / 100f)
+                          val gy = topY + arenaH * (0.05f + ((st * 43 + 7) % 90) / 100f)
+                          val ga = (145 + kotlin.math.sin(animTime * 3.5f + st * 1.3f) * 100).toInt().coerceIn(55, 250)
+                          if (st % 2 == 0) {
+                              paint.color = Color.argb(ga, 255, 64, 138)
+                              canvas.drawCircle(gx - 4f, gy, 4.5f, paint); canvas.drawCircle(gx + 4f, gy, 4.5f, paint)
+                              val ch = Path().apply { moveTo(gx - 8.5f, gy + 1.2f); lineTo(gx + 8.5f, gy + 1.2f); lineTo(gx, gy + 10f); close() }
                               canvas.drawPath(ch, paint)
                           } else {
-                              paint.color = Color.argb(ga, 255, 255, 255)
-                              canvas.drawCircle(gx, gy, 3.5f, paint)
+                              paint.color = if (st % 4 == 1) Color.argb(ga, 255, 240, 120) else Color.argb(ga, 255, 255, 255)
+                              val sr = 5.5f
+                              val star = Path().apply { moveTo(gx, gy - sr); lineTo(gx + sr * 0.3f, gy - sr * 0.3f); lineTo(gx + sr, gy); lineTo(gx + sr * 0.3f, gy + sr * 0.3f); lineTo(gx, gy + sr); lineTo(gx - sr * 0.3f, gy + sr * 0.3f); lineTo(gx - sr, gy); lineTo(gx - sr * 0.3f, gy - sr * 0.3f); close() }
+                              canvas.drawPath(star, paint)
                           }
                       }
                       canvas.restore()
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.argb(210, 255, 255, 255); canvas.drawPath(floor, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(235, 255, 255, 255); canvas.drawPath(floor, paint)
                       paint.style = Paint.Style.FILL
+
 
 
                       val nhx = ((holeX - pitRect.left) / kotlin.math.max(1f, pitRect.width())).coerceIn(0f, 1f)
