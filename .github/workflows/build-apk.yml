@@ -286,7 +286,7 @@ jobs:
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        playedCry = false\n        linesTarget")
           gv = gv.replace("screenState = 3", "if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
           
-                  cry_puppy = """drawGameOverOverlay(canvas)
+          cry_puppy = """drawGameOverOverlay(canvas)
                   if (screenState == 3) {
                       val wf = width.toFloat(); val hf = height.toFloat()
                       val px = wf * 0.5f; val cy = hf * 0.28f; val sz = wf * 0.19f
