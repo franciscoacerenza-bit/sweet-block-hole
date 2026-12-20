@@ -177,7 +177,7 @@ jobs:
 
           gv = gv.replace("if (y >= pitRect.top - 40f) {", "if (holdingHole || y >= pitRect.top - 40f) {\n                if (holdingHole) {\n                    val nx = ((x - width * 0.08f) / (width * 0.84f)).coerceIn(0.05f, 0.95f)\n                    val ny = ((y - height * 0.14f) / (height * 0.76f)).coerceIn(0.05f, 0.95f)\n                    holeX = pitRect.left + nx * pitRect.width()\n                    holeY = pitRect.top + ny * pitRect.height()\n                    return true\n                }")
           gv = gv.replace("if (holeMouthOpen > 0f)", "val tz = if (holdingHole && screenState == 1) 1f else 0f; zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f); if (holeMouthOpen > 0f)")
-                  ov3d = """
+          ov3d = """
                   if (zoom3D > 0.05f && screenState == 1) {
                       val wf = width.toFloat(); val hf = height.toFloat()
                       paint.style = Paint.Style.FILL; paint.color = Color.argb((zoom3D * 252).toInt(), 36, 18, 66); canvas.drawRect(0f, 0f, wf, hf, paint)
