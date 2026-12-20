@@ -157,8 +157,9 @@ jobs:
           gv = gv.replace("private fun startNewGame()", "fun startNewGame()")
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
-          gv = gv.replace("var filledCount: Int = 0", "var filledCount: Int = 0,\n        val targetFlavor: CakeFlavor = CakeFlavor.values().random()")
-          gv = gv.replace("private fun onCakeEaten(cake: PitCake) {", "private fun onCakeEaten(cake: PitCake) {\n        val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.targetFlavor == cake.flavor }\n        if (match != null) { match.filledCount++; sound.playEat(); return }\n        if (slots.any { it != null && it.filledCount < it.template.cells.size }) { score += 5; sound.playEat(); return }")
+          gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
+          gv = gv.replace("private fun onCakeEaten(cake: PitCake) {", "private fun onCakeEaten(cake: PitCake) {\n        val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.flavor == cake.flavor }\n        if (match != null) { match.filledCount++; sound.playEat(); if (pitCakes.size < 7) refillPit(); return }\n        if (slots.any { it != null && it.filledCount < it.template.cells.size }) { score += 5; sound.playEat(); if (pitCakes.size < 7) refillPit(); return }")
+
 
           import_re = "import re\n" if "import re" not in gv else ""
           gv = gv.replace('if (false && screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3', 'if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }')
@@ -293,17 +294,18 @@ jobs:
                                   if (ci < s.filledCount) {
                                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFE4F0")
                                       canvas.drawRoundRect(cr, 8f, 8f, paint)
-                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.42f, s.targetFlavor)
+                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.42f, s.flavor)
                                   } else {
                                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFF0F6")
                                       canvas.drawRoundRect(cr, 8f, 8f, paint)
                                       paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.parseColor("#FF85B3")
                                       canvas.drawRoundRect(cr, 8f, 8f, paint)
                                       canvas.saveLayerAlpha(cr, 115)
-                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.40f, s.targetFlavor)
+                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.40f, s.flavor)
                                       canvas.restore()
                                   }
                               }
+
 
                                   if (ready) {
                                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#1ED760")
