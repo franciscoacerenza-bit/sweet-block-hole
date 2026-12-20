@@ -340,7 +340,11 @@ jobs:
                       paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = ink; canvas.drawPath(cr, paint)
                   }"""
           gv = gv.replace("drawGameOverOverlay(canvas)", cry_puppy, 1)
-
+          lines = gv.splitlines()
+          for i, l in enumerate(lines):
+              if "screenState = 3" in l or "checkAnyMovePossible" in l:
+                  print("--- CONTEXTO ---\n" + "\n".join(f"{j}: {lines[j]}" for j in range(max(0, i-4), min(len(lines), i+5))))
+          
           open(gv_p, "w").write(gv)
           EOF
       - name: Step 2A - MainActivity
