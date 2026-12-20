@@ -158,10 +158,9 @@ jobs:
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           import_re = "import re\n" if "import re" not in gv else ""
-          cgo_i = gv.index("private fun checkGameOver()")
-          cgo_e = gv.index("private fun ", cgo_i + 10)
-          new_cgo = "private fun checkGameOver() { for (s in traySlots) { if (!s.used && (s.filledCount < s.shape.size || canPlace(s.shape))) return }; if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }\n\n    "
-          gv = gv[:cgo_i] + new_cgo + gv[cgo_e:]
+          gv = gv.replace("if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3", "if (traySlots.any { !it.used && it.filledCount < it.shape.size }) return; if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
+          gv = gv.replace("if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; if (traySlots.any { !it.used && it.filledCount < it.shape.size }) return;", "if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1;")
+
           
           
           
