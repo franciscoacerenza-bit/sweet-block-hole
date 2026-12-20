@@ -285,52 +285,45 @@ jobs:
           gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar)
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        playedCry = false\n        linesTarget")
           gv = gv.replace("screenState = 3", "if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
-          cry_puppy = """
-                  drawGameOverOverlay(canvas)
+          
+                  cry_puppy = """drawGameOverOverlay(canvas)
                   if (screenState == 3) {
                       val wf = width.toFloat(); val hf = height.toFloat()
-                      val px = wf * 0.5f; val cy = hf * 0.415f; val sz = wf * 0.145f
+                      val px = wf * 0.5f; val cy = hf * 0.28f; val sz = wf * 0.19f
                       val ink = Color.parseColor("#5C3A21"); val cream = Color.parseColor("#FFF5E4"); val tan = Color.parseColor("#B57B4C")
-                      val shake = kotlin.math.sin(animTime * 22f) * 3f
-                      // Cuerpo sentado
+                      val shake = kotlin.math.sin(animTime * 22f) * 4f
                       paint.style = Paint.Style.FILL; paint.color = cream; canvas.drawOval(RectF(px - sz * 0.30f, cy + sz * 0.06f, px + sz * 0.30f, cy + sz * 0.58f), paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = ink; canvas.drawOval(RectF(px - sz * 0.30f, cy + sz * 0.06f, px + sz * 0.30f, cy + sz * 0.58f), paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = ink; canvas.drawOval(RectF(px - sz * 0.30f, cy + sz * 0.06f, px + sz * 0.30f, cy + sz * 0.58f), paint)
                       canvas.drawLine(px - sz * 0.14f, cy + sz * 0.32f, px - sz * 0.14f, cy + sz * 0.56f, paint)
                       canvas.drawLine(px, cy + sz * 0.34f, px, cy + sz * 0.57f, paint)
                       canvas.drawLine(px + sz * 0.14f, cy + sz * 0.32f, px + sz * 0.14f, cy + sz * 0.56f, paint)
-                      // Orejas caidas tristes
                       paint.style = Paint.Style.FILL; paint.color = tan
                       canvas.save(); canvas.rotate(-10f, px - sz * 0.35f, cy - sz * 0.28f); canvas.drawOval(RectF(px - sz * 0.52f, cy - sz * 0.30f, px - sz * 0.26f, cy + sz * 0.12f), paint); paint.style = Paint.Style.STROKE; paint.color = ink; canvas.drawOval(RectF(px - sz * 0.52f, cy - sz * 0.30f, px - sz * 0.26f, cy + sz * 0.12f), paint); canvas.restore()
                       paint.style = Paint.Style.FILL; paint.color = tan
                       canvas.save(); canvas.rotate(10f, px + sz * 0.35f, cy - sz * 0.28f); canvas.drawOval(RectF(px + sz * 0.26f, cy - sz * 0.30f, px + sz * 0.52f, cy + sz * 0.12f), paint); paint.style = Paint.Style.STROKE; paint.color = ink; canvas.drawOval(RectF(px + sz * 0.26f, cy - sz * 0.30f, px + sz * 0.52f, cy + sz * 0.12f), paint); canvas.restore()
-                      // Cabeza + mancha + collar
                       paint.style = Paint.Style.FILL; paint.color = cream; canvas.drawCircle(px + shake, cy - sz * 0.24f, sz * 0.39f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = ink; canvas.drawCircle(px + shake, cy - sz * 0.24f, sz * 0.39f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = ink; canvas.drawCircle(px + shake, cy - sz * 0.24f, sz * 0.39f, paint)
                       paint.style = Paint.Style.FILL; paint.color = tan; canvas.drawCircle(px + sz * 0.16f + shake, cy - sz * 0.25f, sz * 0.15f, paint)
                       paint.color = Color.parseColor("#E91E63"); canvas.drawRoundRect(RectF(px - sz * 0.22f, cy + sz * 0.09f, px + sz * 0.22f, cy + sz * 0.18f), 8f, 8f, paint)
                       paint.color = Color.parseColor("#FFD166"); canvas.drawCircle(px, cy + sz * 0.19f, sz * 0.07f, paint)
-                      // Ojitos cerrados apretados llorando (> <)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.strokeCap = Paint.Cap.ROUND; paint.color = ink
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.strokeCap = Paint.Cap.ROUND; paint.color = ink
                       canvas.drawLine(px - sz * 0.23f + shake, cy - sz * 0.29f, px - sz * 0.11f + shake, cy - sz * 0.24f, paint)
                       canvas.drawLine(px - sz * 0.23f + shake, cy - sz * 0.19f, px - sz * 0.11f + shake, cy - sz * 0.24f, paint)
                       canvas.drawLine(px + sz * 0.23f + shake, cy - sz * 0.29f, px + sz * 0.11f + shake, cy - sz * 0.24f, paint)
                       canvas.drawLine(px + sz * 0.23f + shake, cy - sz * 0.19f, px + sz * 0.11f + shake, cy - sz * 0.24f, paint)
-                      // Cascadas de lagrimas celestes animadas
                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#4CC9F0")
-                      val tearOff = (animTime * 55f) % (sz * 0.32f)
-                      canvas.drawOval(RectF(px - sz * 0.22f + shake, cy - sz * 0.18f, px - sz * 0.14f + shake, cy + sz * 0.04f), paint)
-                      canvas.drawOval(RectF(px + sz * 0.14f + shake, cy - sz * 0.18f, px + sz * 0.22f + shake, cy + sz * 0.04f), paint)
-                      canvas.drawCircle(px - sz * 0.18f + shake, cy - sz * 0.14f + tearOff, 5.5f, paint)
-                      canvas.drawCircle(px + sz * 0.18f + shake, cy - sz * 0.14f + tearOff, 5.5f, paint)
-                      // Nariz y boquita triste abierta
+                      val tearOff = (animTime * 60f) % (sz * 0.35f)
+                      canvas.drawOval(RectF(px - sz * 0.22f + shake, cy - sz * 0.18f, px - sz * 0.14f + shake, cy + sz * 0.05f), paint)
+                      canvas.drawOval(RectF(px + sz * 0.14f + shake, cy - sz * 0.18f, px + sz * 0.22f + shake, cy + sz * 0.05f), paint)
+                      canvas.drawCircle(px - sz * 0.18f + shake, cy - sz * 0.14f + tearOff, 6.5f, paint)
+                      canvas.drawCircle(px + sz * 0.18f + shake, cy - sz * 0.14f + tearOff, 6.5f, paint)
                       paint.color = ink; canvas.drawOval(RectF(px - sz * 0.05f + shake, cy - sz * 0.16f, px + sz * 0.05f + shake, cy - sz * 0.10f), paint)
                       paint.color = Color.parseColor("#FF5C8A"); canvas.drawOval(RectF(px - sz * 0.08f + shake, cy - sz * 0.06f, px + sz * 0.08f + shake, cy + sz * 0.05f), paint)
-                      // Coronita inclinada
                       val crY = cy - sz * 0.59f
                       val cr = Path().apply { moveTo(px - sz * 0.20f + shake, crY); lineTo(px - sz * 0.23f + shake, crY - sz * 0.19f); lineTo(px - sz * 0.09f + shake, crY - sz * 0.08f); lineTo(px + shake, crY - sz * 0.25f); lineTo(px + sz * 0.09f + shake, crY - sz * 0.08f); lineTo(px + sz * 0.23f + shake, crY - sz * 0.19f); lineTo(px + sz * 0.20f + shake, crY); close() }
-                      paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = ink; canvas.drawPath(cr, paint)
+                      paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = ink; canvas.drawPath(cr, paint)
                   }"""
-          gv = gv.replace("                drawGameOverOverlay(canvas)", cry_puppy)
+          gv = gv.replace("drawGameOverOverlay(canvas)", cry_puppy, 1)
 
           open(gv_p, "w").write(gv)
           EOF
