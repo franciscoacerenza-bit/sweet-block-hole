@@ -182,51 +182,7 @@ jobs:
                   hud3d_end = """        super.onDraw(canvas)
                   if (holdingHole && screenState == 1) {
                       val wf3 = width.toFloat(); val hf3 = height.toFloat()
-                      val hudT = hf3 * 0.022f; val hudB = hf3 * 0.125f
-                      val hudL = wf3 * 0.06f; val hudR = wf3 * 0.94f
-                      paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 255, 240, 248)
-                      canvas.drawRoundRect(RectF(hudL, hudT, hudR, hudB), 24f, 24f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#FF85B3")
-                      canvas.drawRoundRect(RectF(hudL, hudT, hudR, hudB), 24f, 24f, paint)
-                      val slotW = (hudR - hudL) / 3f
-                      val cs3 = kotlin.math.min(26f, (hudB - hudT) * 0.25f)
-                      for (idx in 0 until 3) {
-                          val s = slots[idx]
-                          val scx = hudL + slotW * (idx + 0.5f)
-                          val scy = (hudT + hudB) * 0.5f
-                          val cardR = RectF(hudL + slotW * idx + 10f, hudT + 8f, hudL + slotW * (idx + 1) - 10f, hudB - 8f)
-                          paint.style = Paint.Style.FILL
-                          paint.color = if (s != null && s.isReady) Color.parseColor("#E8F8EE") else Color.WHITE
-                          canvas.drawRoundRect(cardR, 16f, 16f, paint)
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f
-                          paint.color = if (s != null && s.isReady) Color.parseColor("#1ED760") else Color.parseColor("#FFB3D1")
-                          canvas.drawRoundRect(cardR, 16f, 16f, paint)
-                          if (s != null) {
-                              val maxC = s.template.cells.maxOf { it.first } + 1
-                              val maxR = s.template.cells.maxOf { it.second } + 1
-                              val ox = scx - (maxC * cs3) * 0.5f
-                              val oy = scy - (maxR * cs3) * 0.5f
-                              for (ci in s.template.cells.indices) {
-                                  val cell = s.template.cells[ci]
-                                  val ccx = ox + (cell.first + 0.5f) * cs3
-                                  val ccy = oy + (cell.second + 0.5f) * cs3
-                                  if (ci < s.filledCount) {
-                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.44f, CakeFlavor.values()[(idx + ci) % CakeFlavor.values().size])
-                                  } else {
-                                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#F3E5F5")
-                                      canvas.drawCircle(ccx, ccy, cs3 * 0.40f, paint)
-                                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f; paint.color = Color.parseColor("#CE93D8")
-                                      canvas.drawCircle(ccx, ccy, cs3 * 0.40f, paint)
-                                  }
-                              }
-                              if (s.isReady) {
-                                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#1ED760")
-                                  canvas.drawCircle(cardR.right - 14f, cardR.top + 14f, 11f, paint)
-                                  paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER; paint.textSize = 15f
-                                  canvas.drawText("✓", cardR.right - 14f, cardR.top + 19f, paint)
-                              }
-                          }
-                      }
+                      
                   }"""
           gv = gv.replace("        super.onDraw(canvas)", hud3d_end)
            
