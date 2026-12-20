@@ -239,9 +239,10 @@ jobs:
 
           gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
           gv = gv.replace("private var kissTimer = 0f", "private var kissTimer = 0f\n    private var moveTimer = 25f\n    private val maxMoveTime = 25f")
-          gv = gv.replace("linesCleared = 0", "linesCleared = 0\n        moveTimer = maxMoveTime")
+          gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        linesTarget")
           gv = gv.replace("sound.playPlace()", "sound.playPlace()\n                        moveTimer = maxMoveTime")
-          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        moveTimer -= dt\n        if (moveTimer <= 0f) { moveTimer = 0f; isHoldingHole = false; draggingSlotIndex = -1; screenState = 3; return }")
+          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        moveTimer -= dt\n        if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; screenState = 3; return }")
+
           timer_bar = """
                   // Barra de Energia Dulce (25s por jugada) a la izquierda de la perrita
                   if (screenState == 1 && zoom3D < 0.2f) {
