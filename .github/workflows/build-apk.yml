@@ -158,7 +158,8 @@ jobs:
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           import_re = "import re\n" if "import re" not in gv else ""
-          gv = gv.replace("if (screenState == 1 && !checkAnyMovePossible())", "if (false && screenState == 1 && !checkAnyMovePossible())")
+          gv = gv.replace('if (false && screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3', 'if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }')
+          
           gv = gv.replace("private fun checkAnyMovePossible(): Boolean {", "private fun checkAnyMovePossible(): Boolean {\n        if (slots.any { it != null && it.filledCount == 0 }) return true")
           
           
