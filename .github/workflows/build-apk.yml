@@ -302,6 +302,7 @@ jobs:
                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = ink; canvas.drawPath(cr, paint)
                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(px - sz * 0.02f, crY - sz * 0.08f, sz * 0.034f, paint)
                       // Panel superior en modo 3D mostrando las 3 fichas objetivo a formar
+                      val wf = width.toFloat(); val hf = height.toFloat()
                       val hudT = hf * 0.022f; val hudB = hf * 0.125f
                       val hudL = wf * 0.06f; val hudR = wf * 0.94f
                       paint.style = Paint.Style.FILL; paint.color = Color.argb(225, 255, 240, 248)
@@ -332,7 +333,7 @@ jobs:
                                   val by = oy + cell.second * cs3
                                   val cr = RectF(bx + 1.5f, by + 1.5f, bx + cs3 - 1.5f, by + cs3 - 1.5f)
                                   if (ci < s.filledCount) {
-                                      val fl = s.flavors[ci]
+                                      val fl = s.filledFlavors[ci]
                                       paint.style = Paint.Style.FILL; paint.color = fl.main
                                       canvas.drawRoundRect(cr, 5f, 5f, paint)
                                       paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f; paint.color = fl.accent
@@ -352,8 +353,7 @@ jobs:
                               }
                           }
                       }
-          
-                  }
+
                   drawSparkles(canvas)"""
           gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
 
