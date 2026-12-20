@@ -50,14 +50,10 @@ jobs:
                           if (s == bgmSession) playBuffer(b)
                           try { Thread.sleep(if (bgmMode == 2) 120 else if (bgmMode == 0) 80 else 45) } catch (_: Exception) {}
                       }
-
                   }
               }
               fun stopBgm() { bgmSession++ }
               fun playSingleBark(pitch: Double = 320.0) { playBark() }
-
-
-
               fun playEat() { tone(620.0, 920.0, 0.09, 0.25) }
               fun playPlace() { tone(360.0, 520.0, 0.08, 0.25) }
               fun playClear(c: Int) { tone(523.25, 1046.50, 0.25, 0.30) }
@@ -88,22 +84,6 @@ jobs:
                       playBuffer(b)
                   }
               }
-
-
-                  if (muted) return
-                  thread(isDaemon = true) {
-                      val dur = 0.16; val n = (sampleRate * dur).toInt(); val b = ShortArray(n)
-                      for (i in 0 until n) {
-                          val t = i.toDouble() / sampleRate; val pr = t / dur
-                          val pop = if (pr < 0.35) sin(PI * (pr / 0.35)) * (Random.nextDouble() * 2.0 - 1.0) * 0.55 else 0.0
-                          val f = 780.0 + 950.0 * sin(PI * pr)
-                          val chirp = if (pr > 0.25) sin(2.0 * PI * f * t) * sin(PI * ((pr - 0.25) / 0.75)) * 0.42 else 0.0
-                          b[i] = ((pop + chirp) * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
-                      }
-                      playBuffer(b)
-                  }
-              }
-
               fun playSparkleCrack() {
                   if (muted) return
                   thread(isDaemon = true) {
@@ -158,6 +138,7 @@ jobs:
               }
           }
           EOF
+
 
           python3 - << 'EOF'
           gv_p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
