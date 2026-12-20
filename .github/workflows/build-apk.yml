@@ -345,7 +345,7 @@ jobs:
           for i, l in enumerate(lines):
               if "screenState = 3" in l or "checkAnyMovePossible" in l:
                   print("--- CONTEXTO ---\n" + "\n".join(f"{j}: {lines[j]}" for j in range(max(0, i-4), min(len(lines), i+5))))
-                    gv = "\n".join(
+          gv = "\n".join(
               '                        if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }'
               if "checkAnyMovePossible()" in ln and "private fun" not in ln else ln
               for ln in gv.splitlines()
