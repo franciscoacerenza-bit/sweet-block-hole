@@ -301,8 +301,7 @@ jobs:
                       val cr = Path().apply { moveTo(px - sz * 0.21f, crY); lineTo(px - sz * 0.24f, crY - sz * 0.20f); lineTo(px - sz * 0.10f, crY - sz * 0.09f); lineTo(px - sz * 0.02f, crY - sz * 0.26f); lineTo(px + sz * 0.07f, crY - sz * 0.09f); lineTo(px + sz * 0.20f, crY - sz * 0.20f); lineTo(px + sz * 0.18f, crY); close() }
                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFD166"); canvas.drawPath(cr, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = ink; canvas.drawPath(cr, paint)
                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawCircle(px - sz * 0.02f, crY - sz * 0.08f, sz * 0.034f, paint)
-                      // Panel superior EXCLUSIVO del modo 3D con las 3 fichas y sus tortitas reales
-                  if (zoom3D > 0.05f && screenState == 1) {
+                      if (zoom3D > 0.05f && screenState == 1) {
                       val wf3 = width.toFloat(); val hf3 = height.toFloat()
                       val hudT = hf3 * 0.022f; val hudB = hf3 * 0.125f
                       val hudL = wf3 * 0.06f; val hudR = wf3 * 0.94f
@@ -333,7 +332,7 @@ jobs:
                                   val ccx = ox + (cell.first + 0.5f) * cs3
                                   val ccy = oy + (cell.second + 0.5f) * cs3
                                   if (ci < s.filledCount) {
-                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.44f, s.cakes[ci])
+                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.44f, CakeFlavor.values()[(idx + ci) % CakeFlavor.values().size])
                                   } else {
                                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#F3E5F5")
                                       canvas.drawCircle(ccx, ccy, cs3 * 0.40f, paint)
@@ -350,6 +349,7 @@ jobs:
                           }
                       }
                   }
+
 
 
 
