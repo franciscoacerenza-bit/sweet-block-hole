@@ -158,7 +158,9 @@ jobs:
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           import_re = "import re\n" if "import re" not in gv else ""
+          import re
           gv = re.sub(r"private fun checkGameOver\(\)\s*\{[^}]*\}", "private fun checkGameOver() { for (s in traySlots) { if (!s.used && (s.filledCount < s.shape.size || canPlace(s.shape))) return }; if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }", gv)
+          
           
 
           gv = gv.replace("if (pitRect.contains(x, y)) {", "if (pitRect.contains(x, y)) {\n                    holdingHole = true; sound.bgmMode = 2; sound.startBgm()")
