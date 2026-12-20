@@ -158,9 +158,11 @@ jobs:
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           import_re = "import re\n" if "import re" not in gv else ""
-          gv = gv.replace("if (traySlots.none", "if (false && traySlots.none")
-          gv = gv.replace("if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3", "if (slots.none { !it.used && it.filledCount < it.shape.size }) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }")
-          gv = gv.replace("if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; if (slots.none { !it.used && it.filledCount < it.shape.size }) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }", "if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
+          for idx, line in enumerate(gv.splitlines()):
+              if "screenState" in line:
+                  print(f"LINE {idx}: {line}")
+          gv = gv.replace("if (!hasAnyValidMove())", "if (false && !hasAnyValidMove())")
+          
 
 
 
