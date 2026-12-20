@@ -335,7 +335,7 @@ jobs:
                                   if (ci < s.filledCount) {
                                   val fl = CakeFlavor.values()[(idx + ci) % CakeFlavor.values().size]
           
-                                      paint.style = Paint.Style.FILL; paint.color = fl.cream
+                                      paint.style = Paint.Style.FILL; paint.color = fl.accent
                                       canvas.drawRoundRect(cr, 5f, 5f, paint)
                                       paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f; paint.color = fl.accent
                                       canvas.drawRoundRect(cr, 5f, 5f, paint)
