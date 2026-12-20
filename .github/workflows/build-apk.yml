@@ -352,7 +352,7 @@ jobs:
 
 
 
-
+                  }
                   drawSparkles(canvas)"""
           gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
 
