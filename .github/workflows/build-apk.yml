@@ -157,6 +157,9 @@ jobs:
           gv = gv.replace("private fun startNewGame()", "fun startNewGame()")
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
+          gv = gv.replace("var filledCount: Int = 0", "var filledCount: Int = 0,\n        val targetFlavor: CakeFlavor = CakeFlavor.values().random()")
+          gv = gv.replace("private fun onCakeEaten(cake: PitCake) {", "private fun onCakeEaten(cake: PitCake) {\n        val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.targetFlavor == cake.flavor }\n        if (match != null) { match.filledCount++; sound.playEat(); return }\n        if (slots.any { it != null && it.filledCount < it.template.cells.size }) { score += 5; sound.playEat(); return }")
+
           import_re = "import re\n" if "import re" not in gv else ""
           gv = gv.replace('if (false && screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3', 'if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }')
           
@@ -283,21 +286,25 @@ jobs:
                                   val ox = scx - (maxC * cs3) * 0.5f
                                   val oy = scy - (maxR * cs3) * 0.5f
                                   for (ci in s.template.cells.indices) {
-                                      val cell = s.template.cells[ci]
-                                      val ccx = ox + (cell.first + 0.5f) * cs3
-                                      val ccy = oy + (cell.second + 0.5f) * cs3
-                                      val cr = RectF(ccx - cs3 * 0.44f, ccy - cs3 * 0.44f, ccx + cs3 * 0.44f, ccy + cs3 * 0.44f)
-                                      if (ci < s.filledCount) {
-                                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFE4F0")
-                                          canvas.drawRoundRect(cr, 8f, 8f, paint)
-                                          drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.42f, CakeFlavor.values()[(idx + ci) % CakeFlavor.values().size])
-                                      } else {
-                                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#F8BBD0")
-                                          canvas.drawRoundRect(cr, 8f, 8f, paint)
-                                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.parseColor("#D81B60")
-                                          canvas.drawRoundRect(cr, 8f, 8f, paint)
-                                      }
+                                  val cell = s.template.cells[ci]
+                                  val ccx = ox + (cell.first + 0.5f) * cs3
+                                  val ccy = oy + (cell.second + 0.5f) * cs3
+                                  val cr = RectF(ccx - cs3 * 0.44f, ccy - cs3 * 0.44f, ccx + cs3 * 0.44f, ccy + cs3 * 0.44f)
+                                  if (ci < s.filledCount) {
+                                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFE4F0")
+                                      canvas.drawRoundRect(cr, 8f, 8f, paint)
+                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.42f, s.targetFlavor)
+                                  } else {
+                                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFF0F6")
+                                      canvas.drawRoundRect(cr, 8f, 8f, paint)
+                                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.parseColor("#FF85B3")
+                                      canvas.drawRoundRect(cr, 8f, 8f, paint)
+                                      canvas.saveLayerAlpha(cr, 115)
+                                      drawKawaiiCake(canvas, ccx, ccy, cs3 * 0.40f, s.targetFlavor)
+                                      canvas.restore()
                                   }
+                              }
+
                                   if (ready) {
                                       paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#1ED760")
                                       canvas.drawCircle(cardR.right - 16f, cardR.top + 16f, 13f, paint)
