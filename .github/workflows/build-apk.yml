@@ -62,6 +62,19 @@ jobs:
               fun playPlace() { tone(360.0, 520.0, 0.08, 0.25) }
               fun playClear(c: Int) { tone(523.25, 1046.50, 0.25, 0.30) }
               fun playKiss() {
+                  if (muted) return
+                  thread(isDaemon = true) {
+                      val dur = 0.16; val n = (sampleRate * dur).toInt(); val b = ShortArray(n)
+                      for (i in 0 until n) {
+                          val t = i.toDouble() / sampleRate; val pr = t / dur
+                          val pop = if (pr < 0.35) sin(PI * (pr / 0.35)) * (Random.nextDouble() * 2.0 - 1.0) * 0.55 else 0.0
+                          val f = 780.0 + 950.0 * sin(PI * pr)
+                          val chirp = if (pr > 0.25) sin(2.0 * PI * f * t) * sin(PI * ((pr - 0.25) / 0.75)) * 0.42 else 0.0
+                          b[i] = ((pop + chirp) * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                      }
+                      playBuffer(b)
+                  }
+              }
               fun playWhimper() {
                   if (muted) return
                   thread(isDaemon = true) {
@@ -76,19 +89,6 @@ jobs:
                   }
               }
 
-              fun playWhimper() {
-                  if (muted) return
-                  thread(isDaemon = true) {
-                      val dur = 0.42; val n = (sampleRate * dur).toInt(); val b = ShortArray(n)
-                      for (i in 0 until n) {
-                          val t = i.toDouble() / sampleRate; val pr = t / dur
-                          val f = 520.0 - 210.0 * pr + 18.0 * sin(2.0 * PI * 9.0 * t)
-                          val env = sin(PI * pr) * 0.30
-                          b[i] = (sin(2.0 * PI * f * t) * env * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
-                      }
-                      playBuffer(b)
-                  }
-              }
 
                   if (muted) return
                   thread(isDaemon = true) {
