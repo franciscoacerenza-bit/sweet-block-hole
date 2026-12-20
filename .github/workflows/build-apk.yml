@@ -238,6 +238,40 @@ jobs:
           gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
 
           gv = gv.replace("        drawSparkles(canvas)", puppy_2d)
+          gv = gv.replace("private var kissTimer = 0f", "private var kissTimer = 0f\n    private var moveTimer = 25f\n    private val maxMoveTime = 25f")
+          gv = gv.replace("linesCleared = 0", "linesCleared = 0\n        moveTimer = maxMoveTime")
+          gv = gv.replace("sound.playPlace()", "sound.playPlace()\n                        moveTimer = maxMoveTime")
+          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        moveTimer -= dt\n        if (moveTimer <= 0f) { moveTimer = 0f; isHoldingHole = false; draggingSlotIndex = -1; screenState = 3; return }")
+          timer_bar = """
+                  // Barra de Energia Dulce (25s por jugada) a la izquierda de la perrita
+                  if (screenState == 1 && zoom3D < 0.2f) {
+                      val pct = (moveTimer / maxMoveTime).coerceIn(0f, 1f)
+                      val barL = boardLeft
+                      val barR = boardLeft + cellSize * 5.6f
+                      val barB = boardTop - 16f
+                      val barT = barB - 18f
+                      paint.style = Paint.Style.FILL
+                      paint.color = Color.WHITE
+                      canvas.drawRoundRect(RectF(barL, barT, barR, barB), 9f, 9f, paint)
+                      val fillC = when {
+                          pct > 0.5f -> Color.parseColor("#2EE872")
+                          pct > 0.25f -> Color.parseColor("#FFD166")
+                          else -> if ((animTime * 8f).toInt() % 2 == 0) Color.parseColor("#FF2E7E") else Color.parseColor("#FF85B3")
+                      }
+                      paint.color = fillC
+                      canvas.drawRoundRect(RectF(barL + 3f, barT + 3f, barL + 3f + (barR - barL - 6f) * pct, barB - 3f), 7f, 7f, paint)
+                      paint.style = Paint.Style.STROKE
+                      paint.strokeWidth = 2.5f
+                      paint.color = Color.parseColor("#FF85B3")
+                      canvas.drawRoundRect(RectF(barL, barT, barR, barB), 9f, 9f, paint)
+                      paint.style = Paint.Style.FILL
+                      paint.color = Color.parseColor("#AD1457")
+                      paint.textAlign = Paint.Align.LEFT
+                      paint.textSize = 24f
+                      canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 10f, barB - 1f, paint)
+                  }
+                  if (zoom3D > 0.05f && screenState == 1) {"""
+          gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar)
 
           open(gv_p, "w").write(gv)
           EOF
