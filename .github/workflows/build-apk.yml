@@ -287,7 +287,7 @@ jobs:
                       canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 10f, barB - 1f, paint)
                   }
                   if (zoom3D > 0.05f && screenState == 1) {"""
-          gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar
+          gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar)
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        playedCry = false\n        linesTarget")
           gv = gv.replace("screenState = 3", "if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
           cry_puppy = """
