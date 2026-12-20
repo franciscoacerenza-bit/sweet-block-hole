@@ -590,7 +590,41 @@ jobs:
               if "checkAnyMovePossible()" in ln and "private fun" not in ln else ln
               for ln in gv.splitlines()
           )
-          
+          jelly_cells = """
+                  // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3) en los 64 casilleros
+                  if (screenState == 1 && zoom3D < 0.2f) {
+                      for (r in 0 until 8) {
+                          for (c in 0 until 8) {
+                              val cl = boardLeft + c * cellSize + 3.5f
+                              val ct = boardTop + r * cellSize + 3.5f
+                              val cr = cl + cellSize - 7f
+                              val cb = ct + cellSize - 7f
+                              val cellR = RectF(cl, ct, cr, cb)
+                              val isAlt = (r + c) % 2 == 0
+                              val topC = if (isAlt) Color.parseColor("#FFF8FC") else Color.parseColor("#FFEBF4")
+                              val botC = if (isAlt) Color.parseColor("#FFD6E8") else Color.parseColor("#FFC2DD")
+                              paint.style = Paint.Style.FILL
+                              paint.shader = LinearGradient(0f, ct, 0f, cb, topC, botC, Shader.TileMode.CLAMP)
+                              canvas.drawRoundRect(cellR, 14f, 14f, paint)
+                              paint.shader = null
+                              // Sombra interna suave abajo
+                              paint.color = Color.argb(45, 216, 27, 96)
+                              canvas.drawRoundRect(RectF(cl + 2f, cb - 9f, cr - 2f, cb - 2f), 8f, 8f, paint)
+                              // Reflejo blanco curvo de alto brillo tipo gelatina arriba
+                              paint.color = Color.argb(215, 255, 255, 255)
+                              canvas.drawRoundRect(RectF(cl + 6f, ct + 4f, cr - 6f, ct + 13f), 7f, 7f, paint)
+                              paint.color = Color.argb(150, 255, 255, 255)
+                              canvas.drawCircle(cl + 10f, ct + 17f, 3f, paint)
+                              // Borde interno luminoso
+                              paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.2f
+                              paint.color = Color.argb(200, 255, 255, 255)
+                              canvas.drawRoundRect(RectF(cl + 1.5f, ct + 1.5f, cr - 1.5f, cb - 1.5f), 13f, 13f, paint)
+                          }
+                      }
+                  }
+                  // Marco ancho y cremoso de glace 4E"""
+          gv = gv.replace("                  // Marco ancho y cremoso de glace 4E", jelly_cells)
+
           open(gv_p, "w").write(gv)
           EOF
       - name: Step 2A - MainActivity
