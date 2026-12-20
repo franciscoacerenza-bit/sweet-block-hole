@@ -251,7 +251,9 @@ jobs:
           
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        linesTarget")
           gv = gv.replace("sound.playPlace()", "sound.playPlace()\n                        moveTimer = maxMoveTime")
-          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        moveTimer -= dt\n        if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; screenState = 3; return }")
+          gv = gv.replace("fun launchFromIntro(selLang: Int) { lang = selLang; sound.stopBgm(); sound.bgmMode = 1; sound.startBgm(); startNewGame() }", "fun launchFromIntro(selLang: Int) { lang = selLang; moveTimer = maxMoveTime; playedCry = false; sound.stopBgm(); sound.bgmMode = 1; sound.startBgm(); startNewGame() }")
+          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        val safeDt = kotlin.math.min(dt, 0.05f)\n        moveTimer -= safeDt\n        if (moveTimer <= 0f) { moveTimer = 0f; holdingHole = false; draggingSlotIndex = -1; if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3; return }")
+
 
           timer_bar = """
                   // Barra de Energia Dulce (25s por jugada) a la izquierda de la perrita
