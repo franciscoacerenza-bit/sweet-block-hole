@@ -538,73 +538,7 @@ jobs:
                   if (zoom3D > 0.05f && screenState == 1) {"""
           gv = gv.replace("        if (zoom3D > 0.05f && screenState == 1) {", timer_bar)
 
-                  // Marco organico continuo de glace 4E alrededor de la cuadricula 8x8 + Barra de tiempo 4E separada
-                  if (screenState == 1 && zoom3D < 0.2f) {
-                      val pad = 12f
-                      val glL = boardLeft - pad; val glR = boardLeft + cellSize * 8f + pad
-                      val glT = boardTop - pad; val glB = boardTop + cellSize * 8f + pad
-                      val wG = glR - glL; val hG = glB - glT
-                      val glazePath = Path()
-                      val segs = 16
-                      glazePath.moveTo(glL, glT)
-                      for (i in 0 until segs) {
-                          val t1 = (i + 0.5f) / segs; val t2 = (i + 1f) / segs
-                          val cx = glL + wG * t1; val cy = glT - 5f - kotlin.math.abs(kotlin.math.sin(i * 2.7f + 0.4f)) * 9f
-                          val ex = glL + wG * t2; val ey = glT - 2f - kotlin.math.abs(kotlin.math.cos(i * 1.9f)) * 4f
-                          glazePath.quadTo(cx, cy, ex, ey)
-                      }
-                      for (i in 0 until segs) {
-                          val t1 = (i + 0.5f) / segs; val t2 = (i + 1f) / segs
-                          val cx = glR + 6f + kotlin.math.abs(kotlin.math.sin(i * 2.4f + 1.1f)) * 10f; val cy = glT + hG * t1
-                          val ex = glR + 2f + kotlin.math.abs(kotlin.math.cos(i * 2.1f)) * 4f; val ey = glT + hG * t2
-                          glazePath.quadTo(cx, cy, ex, ey)
-                      }
-                      for (i in segs - 1 downTo 0) {
-                          val t1 = (i + 0.5f) / segs; val t2 = i.toFloat() / segs
-                          val cx = glL + wG * t1; val cy = glB + 6f + kotlin.math.abs(kotlin.math.sin(i * 2.9f + 0.7f)) * 11f
-                          val ex = glL + wG * t2; val ey = glB + 2f + kotlin.math.abs(kotlin.math.cos(i * 1.8f)) * 4f
-                          glazePath.quadTo(cx, cy, ex, ey)
-                      }
-                      for (i in segs - 1 downTo 0) {
-                          val t1 = (i + 0.5f) / segs; val t2 = i.toFloat() / segs
-                          val cx = glL - 6f - kotlin.math.abs(kotlin.math.sin(i * 2.5f + 0.3f)) * 10f; val cy = glT + hG * t1
-                          val ex = glL - 2f - kotlin.math.abs(kotlin.math.cos(i * 2.0f)) * 4f; val ey = glT + hG * t2
-                          glazePath.quadTo(cx, cy, ex, ey)
-                      }
-                      glazePath.close()
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 22f; paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
-                      paint.color = Color.parseColor("#E11D62"); canvas.drawPath(glazePath, paint)
-                      paint.strokeWidth = 15f; paint.color = Color.parseColor("#FF6FA5"); canvas.drawPath(glazePath, paint)
-                      paint.strokeWidth = 4.5f; paint.color = Color.argb(215, 255, 255, 255); canvas.drawPath(glazePath, paint)
-                      val spColors = intArrayOf(Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.WHITE, Color.parseColor("#C77DFF"), Color.parseColor("#2EE872"))
-                      paint.style = Paint.Style.FILL
-                      for (sp in 0 until 36) {
-                          val side = sp % 4; val t = ((sp * 23 + 11) % 100) / 100f
-                          val wob = kotlin.math.sin(sp * 3.1f) * 4f
-                          val sx = when (side) { 0 -> glL + wG * t; 1 -> glR + 3f + wob; 2 -> glL + wG * t; else -> glL - 3f - wob }
-                          val sy = when (side) { 0 -> glT - 3f - wob; 1 -> glT + hG * t; 2 -> glB + 3f + wob; else -> glT + hG * t }
-                          canvas.save(); canvas.rotate((sp * 53) % 180f, sx, sy)
-                          paint.color = spColors[sp % spColors.size]
-                          canvas.drawRoundRect(RectF(sx - 6.5f, sy - 2.6f, sx + 6.5f, sy + 2.6f), 3f, 3f, paint)
-                          canvas.restore()
-                      }
-
-                      // Barra de tiempo 4E separada arriba con borde organico de glace, chispas adentro y afuera, y brillo 3D
-                      val pct = (moveTimer / maxMoveTime).coerceIn(0f, 1f)
-                      val barL = boardLeft + 6f
-                      val barR = boardLeft + cellSize * 5.45f
-                      val barB = boardTop - 32f
-                      val barT = barB - 30f
-                      val bW = barR - barL; val bH = barB - barT
-                      val barGlaze = Path()
-                      val bSegs = 10
-                      barGlaze.moveTo(barL, barT)
-                      for (i in 0 until bSegs) {
-                          val t1 = (i + 0.5f) / bSegs; val t2 = (i + 1f) / bSegs
-                          barGlaze.quadTo(barL + bW * t1, barT - 4f - kotlin.math.abs(kotlin.math.sin(i * 2.5f)) * 6f, barL + bW * t2, barT - 1f)
-                      }
-                      barGlaze.quadTo(barR + 14f, (barT + barB) * 0.5f, barR, barB + 1f)
-                     > 0.05f && screenState == 1) {", timer_bar)
+                  
 
           gv = gv.replace("linesCleared = 0\n        linesTarget", "linesCleared = 0\n        moveTimer = maxMoveTime\n        playedCry = false\n        linesTarget")
           gv = gv.replace("screenState = 3", "if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3")
