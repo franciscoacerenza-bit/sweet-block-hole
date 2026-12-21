@@ -840,14 +840,23 @@ jobs:
           gv = gv.replace("private fun drawGameplay(canvas: Canvas) {", sunset_bg)
           gv = gv.replace("canvas.drawColor(Color.parseColor(\"#FFF0F6\"))", "// bg replaced by sunset")
 
-          p2d_pos = gv.find("// Perrita en 3/4 arriba a la derecha")
-          if p2d_pos != -1:
-              p2d_end = gv.find("drawSparkles(canvas)", p2d_pos)
-              p2d_blk = gv[p2d_pos:p2d_end]
-              gv = gv[:p2d_pos] + gv[p2d_end:]
-              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + p2d_blk.strip())
+          idx_p = 0
+          while True:
+              idx_p = gv.find("if (screenState == 1 && zoom3D < 0.2f) {", idx_p)
+              if idx_p == -1: break
+              d = 0; end_p = idx_p
+              for k in range(idx_p, len(gv)):
+                  if gv[k] == "{": d += 1
+                  elif gv[k] == "}":
+                      d -= 1
+                      if d == 0: end_p = k + 1; break
+              blk = gv[idx_p:end_p]
+              if "horizonY" not in blk and "glazePath" not in blk:
+                  gv = gv[:idx_p] + gv[end_p:]
+                  gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + blk)
+                  break
+              idx_p = end_p
 
-          
 
           open(gv_p, "w").write(gv)
           EOF
