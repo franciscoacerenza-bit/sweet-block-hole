@@ -854,8 +854,8 @@ jobs:
                   new_lines.append(ln)
           gv = "\n".join(new_lines)
 
-          cookie_hud = """// Tarjetitas Star-Badge Arcade (Opcion 5) compactas (-25%) con tipografia grande y chispas
-                  cookie_hud = """// Tarjetitas Star-Badge Arcade con tipografia GORDA Y REDONDEADA
+          
+          cookie_hud = """// Tarjetitas Star-Badge Arcade con tipografia GORDA Y REDONDEADA
           
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val wfH = width.toFloat()
