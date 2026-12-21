@@ -863,7 +863,7 @@ jobs:
                 canvas.drawCircle(hx, horizonY + 24f, hr, paint)
             }
           }"""
-            gv = gv.replace("        super.onDraw(canvas)", sunset_bg)
+          gv = gv.replace("        super.onDraw(canvas)", sunset_bg)
 
           open(gv_p, "w").write(gv)
           EOF
