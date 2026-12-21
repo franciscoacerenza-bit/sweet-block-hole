@@ -864,7 +864,8 @@ jobs:
                       val totalW = wfH - 36f
                       val cardW = (totalW - gap * 2f) / 3f
                       val labels = arrayOf("LEVEL", "LINES", "SCORE")
-                      val vals = arrayOf("$level", "$linesCleared / $targetLines", "$score")
+                      val vals = arrayOf("$level", "$linesCleared", "$score")
+          
                       val glazeTop = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#72EFDD"), Color.parseColor("#FFE066"))
                       val glazeBot = intArrayOf(Color.parseColor("#FF4D8D"), Color.parseColor("#4EA8DE"), Color.parseColor("#F59F00"))
                       val spCols = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"))
