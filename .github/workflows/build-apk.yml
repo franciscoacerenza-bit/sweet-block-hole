@@ -309,6 +309,10 @@ jobs:
                           canvas.drawArc(RectF(cx3 - r3 * 0.11f, faceY + r3 * 0.02f, cx3 + r3 * 0.11f, faceY + r3 * 0.16f), 15f, 150f, false, paint)
                           paint.style = Paint.Style.FILL
                       }
+                      canvas.restore()
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(235, 255, 255, 255); canvas.drawPath(arenaBox, paint)
+                      paint.style = Paint.Style.FILL
+          
 
                       if (holdingHole) {
                           val wf3 = width.toFloat(); val hf3 = height.toFloat()
