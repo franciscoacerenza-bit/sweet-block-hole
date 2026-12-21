@@ -264,16 +264,52 @@ jobs:
                       for (ck in pitCakes.sortedBy { it.y }) {
                           val cx3 = (cxScreen + shiftX + (ck.x - pitRect.centerX()) * scaleWorld * 1.1f).coerceIn(mL + 55f, mR - 55f)
                           val cy3 = (cyScreen + shiftY + (ck.y - pitRect.centerY()) * scaleWorld * 1.0f).coerceIn(mT + 55f, mB - 55f)
-          
-          
-                          val r3 = 48f * ck.scale; val h3 = r3 * 0.55f
-                          paint.color = Color.argb(65, 120, 30, 70); canvas.drawOval(RectF(cx3 - r3, cy3 - r3 * 0.5f + 9f, cx3 + r3, cy3 + r3 * 0.75f + 13f), paint)
-                          paint.color = ck.flavor.accent; canvas.drawOval(RectF(cx3 - r3, cy3 - r3 * 0.7f, cx3 + r3, cy3 + r3 * 0.7f), paint); canvas.drawRect(RectF(cx3 - r3, cy3 - h3, cx3 + r3, cy3), paint)
-                          drawKawaiiCake(canvas, cx3, cy3 - h3, r3, ck.flavor)
+                          val r3 = 52f * ck.scale; val h3 = r3 * 0.62f
+                          // Sombra suave en el suelo galactico
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(65, 110, 25, 65)
+                          canvas.drawOval(RectF(cx3 - r3 * 1.05f, cy3 - r3 * 0.45f + 10f, cx3 + r3 * 1.05f, cy3 + r3 * 0.78f + 14f), paint)
+                          // Cuerpo cilindrico del bizcochuelo 3D
+                          paint.color = ck.flavor.accent
+                          canvas.drawOval(RectF(cx3 - r3, cy3 - r3 * 0.65f, cx3 + r3, cy3 + r3 * 0.65f), paint)
+                          canvas.drawRect(RectF(cx3 - r3, cy3 - h3, cx3 + r3, cy3), paint)
+                          // Franja de relleno cremoso en el medio del bizcochuelo
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = r3 * 0.14f; paint.color = Color.argb(220, 255, 250, 240)
+                          canvas.drawArc(RectF(cx3 - r3, cy3 - h3 * 0.5f - r3 * 0.55f, cx3 + r3, cy3 - h3 * 0.5f + r3 * 0.65f), 12f, 156f, false, paint)
+                          // Glaseado espeso superior con gotas redondeadas cayendo por los costados
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFF8FB")
+                          val drips = 6
+                          for (d in 0 until drips) {
+                              val ang = Math.toRadians((18.0 + d * 28.0))
+                              val dx = cx3 + kotlin.math.cos(ang).toFloat() * (r3 * 0.88f)
+                              val dropLen = r3 * (0.26f + ((d * 3) % 3) * 0.10f)
+                              canvas.drawRoundRect(RectF(dx - r3 * 0.14f, cy3 - h3, dx + r3 * 0.14f, cy3 - h3 + dropLen), r3 * 0.14f, r3 * 0.14f, paint)
+                          }
+                          // Tapa superior de glaseado y brillo humedo
+                          canvas.drawOval(RectF(cx3 - r3 * 1.01f, cy3 - h3 - r3 * 0.66f, cx3 + r3 * 1.01f, cy3 - h3 + r3 * 0.66f), paint)
+                          paint.color = Color.argb(190, 255, 255, 255)
+                          canvas.drawArc(RectF(cx3 - r3 * 0.78f, cy3 - h3 - r3 * 0.48f, cx3 + r3 * 0.78f, cy3 - h3 + r3 * 0.48f), 200f, 110f, false, paint)
+                          // Fruta / cereza brillante con hojita en la cima
+                          val topCy = cy3 - h3 - r3 * 0.12f
+                          paint.color = Color.parseColor("#FF2E63"); canvas.drawCircle(cx3, topCy, r3 * 0.24f, paint)
+                          paint.color = Color.argb(210, 255, 255, 255); canvas.drawCircle(cx3 - r3 * 0.08f, topCy - r3 * 0.08f, r3 * 0.07f, paint)
+                          paint.color = Color.parseColor("#2EE872"); canvas.drawOval(RectF(cx3 + r3 * 0.04f, topCy - r3 * 0.34f, cx3 + r3 * 0.30f, topCy - r3 * 0.16f), paint)
+                          // Carita kawaii animé en el frente del pastel
+                          val faceY = cy3 - h3 * 0.25f + r3 * 0.22f
+                          val eyeOff = r3 * 0.32f
+                          paint.color = Color.parseColor("#4A2511")
+                          canvas.drawCircle(cx3 - eyeOff, faceY, r3 * 0.095f, paint)
+                          canvas.drawCircle(cx3 + eyeOff, faceY, r3 * 0.095f, paint)
+                          paint.color = Color.WHITE
+                          canvas.drawCircle(cx3 - eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint)
+                          canvas.drawCircle(cx3 + eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint)
+                          paint.color = Color.argb(175, 255, 117, 160)
+                          canvas.drawOval(RectF(cx3 - eyeOff - r3 * 0.16f, faceY + r3 * 0.06f, cx3 - eyeOff + r3 * 0.04f, faceY + r3 * 0.16f), paint)
+                          canvas.drawOval(RectF(cx3 + eyeOff - r3 * 0.04f, faceY + r3 * 0.06f, cx3 + eyeOff + r3 * 0.16f, faceY + r3 * 0.16f), paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#4A2511")
+                          canvas.drawArc(RectF(cx3 - r3 * 0.11f, faceY + r3 * 0.02f, cx3 + r3 * 0.11f, faceY + r3 * 0.16f), 15f, 150f, false, paint)
+                          paint.style = Paint.Style.FILL
                       }
-                      canvas.restore()
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(235, 255, 255, 255); canvas.drawPath(arenaBox, paint)
-                      paint.style = Paint.Style.FILL
+
                       if (holdingHole) {
                           val wf3 = width.toFloat(); val hf3 = height.toFloat()
                           val hudT = hf3 * 0.020f; val hudB = hf3 * 0.128f
