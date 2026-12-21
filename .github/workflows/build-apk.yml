@@ -840,15 +840,10 @@ jobs:
           gv = gv.replace("private fun drawGameplay(canvas: Canvas) {", sunset_bg)
           gv = gv.replace("canvas.drawColor(Color.parseColor(\"#FFF0F6\"))", "// bg replaced by sunset")
 
-          p_front = gv.find("// Perrita")
-          if p_front == -1: p_front = gv.find("puppy_2d")
-          # Mover el bloque de la perrita coronada al final de drawGameplay para que quede por DELANTE del glace
+          pup_only = puppy_2d.rsplit("drawSparkles(canvas)", 1)[0]
+          gv = gv.replace(pup_only, "")
+          gv = gv.replace("drawSparkles(canvas)", pup_only + "drawSparkles(canvas)")
           
-          
-          if pos_glaze != -1 and pos_pup != -1:
-              pup_code = gv[pos_pup:pos_glaze]
-              gv = gv[:pos_pup] + gv[pos_glaze:]
-              gv = gv.replace("        drawSparkles(canvas)", pup_code + "\n        drawSparkles(canvas)")
 
 
 
