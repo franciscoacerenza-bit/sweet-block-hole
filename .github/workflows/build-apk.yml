@@ -258,57 +258,120 @@ jobs:
                       paint.style = Paint.Style.STROKE; paint.strokeWidth = 12f; paint.color = Color.parseColor("#FF4D94")
                       canvas.drawRoundRect(RectF(mL, mT, mR, mB), 40f, 40f, paint)
                       paint.strokeWidth = 5f; paint.color = Color.WHITE
-                      canvas.drawRoundRect(RectF(mL, mT, mR, mB), 40f, 40f, paint)
+                      // Agujero negro GRANDE Opcion 5 con ondas gravitacionales, carita kawaii y explosion de corazones
+                      val hr3 = holeRadius * 2.15f
+                      paint.style = Paint.Style.STROKE
+                      for (w in 0 until 3) {
+                          val wp = ((animTime * 0.75f + w * 0.33f) % 1f)
+                          val wr = hr3 * (1.02f + wp * 0.55f)
+                          val wa = ((1f - wp) * (135 + holeEatPulse * 110)).toInt().coerceIn(0, 245)
+                          paint.strokeWidth = 5f + holeEatPulse * 4f
+                          paint.color = if (w % 2 == 0) Color.argb(wa, 255, 77, 148) else Color.argb(wa, 255, 224, 102)
+                          canvas.drawOval(RectF(cxScreen - wr, cyScreen - wr * 0.72f, cxScreen + wr, cyScreen + wr * 0.72f), paint)
+                      }
+                      if (holeEatPulse > 0.02f) {
+                          val burstR = hr3 * (1.05f + (1f - holeEatPulse) * 0.75f)
+                          paint.strokeWidth = 8f * holeEatPulse
+                          paint.color = Color.argb((holeEatPulse * 235).toInt(), 255, 240, 120)
+                          canvas.drawOval(RectF(cxScreen - burstR, cyScreen - burstR * 0.72f, cxScreen + burstR, cyScreen + burstR * 0.72f), paint)
+                          paint.style = Paint.Style.FILL
+                          for (bh in 0 until 8) {
+                              val bang = bh * (Math.PI * 2.0 / 8.0) + (1f - holeEatPulse) * 1.4
+                              val distH = hr3 * (0.95f + (1f - holeEatPulse) * 0.85f)
+                              val hx = cxScreen + kotlin.math.cos(bang).toFloat() * distH
+                              val hy = cyScreen + kotlin.math.sin(bang).toFloat() * distH * 0.72f
+                              val hs = 11f * holeEatPulse
+                              paint.color = if (bh % 2 == 0) Color.parseColor("#FF2E7E") else Color.parseColor("#FFD166")
+                              canvas.drawCircle(hx - hs * 0.45f, hy, hs * 0.55f, paint); canvas.drawCircle(hx + hs * 0.45f, hy, hs * 0.55f, paint)
+                              val hp = Path().apply { moveTo(hx - hs, hy + hs * 0.15f); lineTo(hx + hs, hy + hs * 0.15f); lineTo(hx, hy + hs * 1.15f); close() }
+                              canvas.drawPath(hp, paint)
+                          }
+                      }
                       paint.style = Paint.Style.FILL
-                      canvas.save(); canvas.scale(1f, 0.72f, cxScreen, cyScreen); drawAnimeBlackHole(canvas, cxScreen, cyScreen, holeRadius * 1.55f); canvas.restore()
+                      paint.color = Color.argb(110, 120, 20, 90)
+                      canvas.drawOval(RectF(cxScreen - hr3 * 1.08f, cyScreen - hr3 * 0.78f, cxScreen + hr3 * 1.08f, cyScreen + hr3 * 0.78f), paint)
+                      paint.shader = RadialGradient(cxScreen, cyScreen, hr3, intArrayOf(Color.parseColor("#090314"), Color.parseColor("#1D0B3B"), Color.parseColor("#6A1B9A"), Color.parseColor("#FF4D94")), floatArrayOf(0f, 0.62f, 0.88f, 1f), Shader.TileMode.CLAMP)
+                      canvas.drawOval(RectF(cxScreen - hr3, cyScreen - hr3 * 0.72f, cxScreen + hr3, cyScreen + hr3 * 0.72f), paint)
+                      paint.shader = null
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#FF85B3")
+                      canvas.drawOval(RectF(cxScreen - hr3, cyScreen - hr3 * 0.72f, cxScreen + hr3, cyScreen + hr3 * 0.72f), paint)
+                      paint.style = Paint.Style.FILL
+                      val hEyeX = hr3 * 0.34f; val hEyeY = cyScreen - hr3 * 0.08f
+                      paint.color = Color.WHITE
+                      canvas.drawCircle(cxScreen - hEyeX, hEyeY, hr3 * 0.11f, paint); canvas.drawCircle(cxScreen + hEyeX, hEyeY, hr3 * 0.11f, paint)
+                      paint.color = Color.parseColor("#3B0A45")
+                      canvas.drawCircle(cxScreen - hEyeX + 2f, hEyeY + 2f, hr3 * 0.065f, paint); canvas.drawCircle(cxScreen + hEyeX + 2f, hEyeY + 2f, hr3 * 0.065f, paint)
+                      paint.color = Color.WHITE
+                      canvas.drawCircle(cxScreen - hEyeX - 2f, hEyeY - 3f, hr3 * 0.032f, paint); canvas.drawCircle(cxScreen + hEyeX - 2f, hEyeY - 3f, hr3 * 0.032f, paint)
+                      paint.color = Color.argb(190, 255, 105, 165)
+                      canvas.drawOval(RectF(cxScreen - hEyeX - hr3 * 0.15f, hEyeY + hr3 * 0.09f, cxScreen - hEyeX + hr3 * 0.05f, hEyeY + hr3 * 0.19f), paint)
+                      canvas.drawOval(RectF(cxScreen + hEyeX - hr3 * 0.05f, hEyeY + hr3 * 0.09f, cxScreen + hEyeX + hr3 * 0.15f, hEyeY + hr3 * 0.19f), paint)
+                      if (holeEatPulse > 0.15f) {
+                          paint.color = Color.parseColor("#FF4D8D")
+                          canvas.drawOval(RectF(cxScreen - hr3 * 0.14f, cyScreen + hr3 * 0.04f, cxScreen + hr3 * 0.14f, cyScreen + hr3 * (0.14f + holeEatPulse * 0.18f)), paint)
+                      } else {
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.WHITE
+                          canvas.drawArc(RectF(cxScreen - hr3 * 0.12f, cyScreen + hr3 * 0.02f, cxScreen + hr3 * 0.12f, cyScreen + hr3 * 0.16f), 15f, 150f, false, paint)
+                          paint.style = Paint.Style.FILL
+                      }
+                                for (fItem in falling3D) {
+                          val p = fItem[2].coerceIn(0f, 1f)
+                          val ang = p * 5.2f
+                          val rem = (1f - p)
+                          val rx = fItem[0] * rem; val ry = fItem[1] * rem
+                          val fx = cxScreen + rx * kotlin.math.cos(ang) - ry * kotlin.math.sin(ang)
+                          val fy = cyScreen + rx * kotlin.math.sin(ang) + ry * kotlin.math.cos(ang) + p * 26f
+                          val fr = 72f * rem.coerceAtLeast(0.05f)
+                          val fh = fr * 0.62f
+                          val flv = CakeFlavor.values()[fItem[3].toInt().coerceIn(0, CakeFlavor.values().size - 1)]
+                          canvas.save(); canvas.rotate(p * 320f, fx, fy)
+                          paint.style = Paint.Style.FILL; paint.color = flv.accent
+                          canvas.drawOval(RectF(fx - fr, fy - fr * 0.65f, fx + fr, fy + fr * 0.65f), paint)
+                          canvas.drawRect(RectF(fx - fr, fy - fh, fx + fr, fy), paint)
+                          paint.color = Color.parseColor("#FFF8FB")
+                          canvas.drawOval(RectF(fx - fr, fy - fh - fr * 0.65f, fx + fr, fy - fh + fr * 0.65f), paint)
+                          canvas.restore()
+                      }
                       for (ck in pitCakes.sortedBy { it.y }) {
-                          val cx3 = (cxScreen + shiftX + (ck.x - pitRect.centerX()) * scaleWorld * 1.1f).coerceIn(mL + 55f, mR - 55f)
-                          val cy3 = (cyScreen + shiftY + (ck.y - pitRect.centerY()) * scaleWorld * 1.0f).coerceIn(mT + 55f, mB - 55f)
-                          val r3 = 52f * ck.scale; val h3 = r3 * 0.62f
-                          // Sombra suave en el suelo galactico
+                          val cx3 = (cxScreen + shiftX + (ck.x - pitRect.centerX()) * scaleWorld * 1.1f).coerceIn(mL + 75f, mR - 75f)
+                          val cy3 = (cyScreen + shiftY + (ck.y - pitRect.centerY()) * scaleWorld * 1.0f).coerceIn(mT + 75f, mB - 75f)
+                          val r3 = 72f * ck.scale; val h3 = r3 * 0.62f
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(65, 110, 25, 65)
-                          canvas.drawOval(RectF(cx3 - r3 * 1.05f, cy3 - r3 * 0.45f + 10f, cx3 + r3 * 1.05f, cy3 + r3 * 0.78f + 14f), paint)
-                          // Cuerpo cilindrico del bizcochuelo 3D
+                          canvas.drawOval(RectF(cx3 - r3 * 1.05f, cy3 - r3 * 0.45f + 12f, cx3 + r3 * 1.05f, cy3 + r3 * 0.78f + 16f), paint)
                           paint.color = ck.flavor.accent
                           canvas.drawOval(RectF(cx3 - r3, cy3 - r3 * 0.65f, cx3 + r3, cy3 + r3 * 0.65f), paint)
                           canvas.drawRect(RectF(cx3 - r3, cy3 - h3, cx3 + r3, cy3), paint)
-                          // Franja de relleno cremoso en el medio del bizcochuelo
                           paint.style = Paint.Style.STROKE; paint.strokeWidth = r3 * 0.14f; paint.color = Color.argb(220, 255, 250, 240)
                           canvas.drawArc(RectF(cx3 - r3, cy3 - h3 * 0.5f - r3 * 0.55f, cx3 + r3, cy3 - h3 * 0.5f + r3 * 0.65f), 12f, 156f, false, paint)
-                          // Glaseado espeso superior con gotas redondeadas cayendo por los costados
                           paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FFF8FB")
-                          val drips = 6
-                          for (d in 0 until drips) {
+                          for (d in 0 until 6) {
                               val ang = Math.toRadians((18.0 + d * 28.0))
                               val dx = cx3 + kotlin.math.cos(ang).toFloat() * (r3 * 0.88f)
                               val dropLen = r3 * (0.26f + ((d * 3) % 3) * 0.10f)
                               canvas.drawRoundRect(RectF(dx - r3 * 0.14f, cy3 - h3, dx + r3 * 0.14f, cy3 - h3 + dropLen), r3 * 0.14f, r3 * 0.14f, paint)
                           }
-                          // Tapa superior de glaseado y brillo humedo
                           canvas.drawOval(RectF(cx3 - r3 * 1.01f, cy3 - h3 - r3 * 0.66f, cx3 + r3 * 1.01f, cy3 - h3 + r3 * 0.66f), paint)
                           paint.color = Color.argb(190, 255, 255, 255)
                           canvas.drawArc(RectF(cx3 - r3 * 0.78f, cy3 - h3 - r3 * 0.48f, cx3 + r3 * 0.78f, cy3 - h3 + r3 * 0.48f), 200f, 110f, false, paint)
-                          // Fruta / cereza brillante con hojita en la cima
                           val topCy = cy3 - h3 - r3 * 0.12f
                           paint.color = Color.parseColor("#FF2E63"); canvas.drawCircle(cx3, topCy, r3 * 0.24f, paint)
                           paint.color = Color.argb(210, 255, 255, 255); canvas.drawCircle(cx3 - r3 * 0.08f, topCy - r3 * 0.08f, r3 * 0.07f, paint)
                           paint.color = Color.parseColor("#2EE872"); canvas.drawOval(RectF(cx3 + r3 * 0.04f, topCy - r3 * 0.34f, cx3 + r3 * 0.30f, topCy - r3 * 0.16f), paint)
-                          // Carita kawaii animé en el frente del pastel
                           val faceY = cy3 - h3 * 0.25f + r3 * 0.22f
                           val eyeOff = r3 * 0.32f
                           paint.color = Color.parseColor("#4A2511")
-                          canvas.drawCircle(cx3 - eyeOff, faceY, r3 * 0.095f, paint)
-                          canvas.drawCircle(cx3 + eyeOff, faceY, r3 * 0.095f, paint)
+                          canvas.drawCircle(cx3 - eyeOff, faceY, r3 * 0.095f, paint); canvas.drawCircle(cx3 + eyeOff, faceY, r3 * 0.095f, paint)
                           paint.color = Color.WHITE
-                          canvas.drawCircle(cx3 - eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint)
-                          canvas.drawCircle(cx3 + eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint)
+                          canvas.drawCircle(cx3 - eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint); canvas.drawCircle(cx3 + eyeOff - r3 * 0.03f, faceY - r3 * 0.03f, r3 * 0.038f, paint)
                           paint.color = Color.argb(175, 255, 117, 160)
                           canvas.drawOval(RectF(cx3 - eyeOff - r3 * 0.16f, faceY + r3 * 0.06f, cx3 - eyeOff + r3 * 0.04f, faceY + r3 * 0.16f), paint)
                           canvas.drawOval(RectF(cx3 + eyeOff - r3 * 0.04f, faceY + r3 * 0.06f, cx3 + eyeOff + r3 * 0.16f, faceY + r3 * 0.16f), paint)
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#4A2511")
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#4A2511")
                           canvas.drawArc(RectF(cx3 - r3 * 0.11f, faceY + r3 * 0.02f, cx3 + r3 * 0.11f, faceY + r3 * 0.16f), 15f, 150f, false, paint)
                           paint.style = Paint.Style.FILL
                       }
+
+
                       canvas.restore()
                       paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(235, 255, 255, 255); canvas.drawPath(arenaBox, paint)
                       paint.style = Paint.Style.FILL
