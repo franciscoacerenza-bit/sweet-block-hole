@@ -179,7 +179,8 @@ jobs:
 
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holdingHole = false\n    private var zoom3D = 0f\n    private var lastTouchX = 0f\n    private var lastTouchY = 0f\n    private var anchorX = 0f\n    private var anchorY = 0f\n    private var joyVX = 0f\n    private var joyVY = 0f\n    private var camOffX = 0f\n    private var camOffY = 0f")
           gv = gv.replace("if (pitRect.contains(x, y)) {", "if (pitRect.contains(x, y)) {\n                    holdingHole = true; lastTouchX = x; lastTouchY = y; anchorX = width * 0.5f; anchorY = height * 0.54f; joyVX = 0f; joyVY = 0f; sound.bgmMode = 2; sound.startBgm()")
-          gv = gv.replace("} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {", "} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {\n            if (holdingHole) {\n                val dx = x - lastTouchX; val dy = y - lastTouchY\n                lastTouchX = x; lastTouchY = y\n                val maxOffX = pitRect.width() * 1.15f; val maxOffY = pitRect.height() * 1.15f\n                camOffX = (camOffX + dx * 0.45f).coerceIn(-maxOffX, maxOffX)\n                camOffY = (camOffY + dy * 0.45f).coerceIn(-maxOffY, maxOffY)\n                val ox = x - anchorX; val oy = y - anchorY\n                val dist = kotlin.math.hypot(ox, oy)\n                if (dist > 35f) { val sp = ((dist - 35f) / 140f).coerceIn(0f, 1.4f); joyVX = (ox / dist) * sp; joyVY = (oy / dist) * sp } else { joyVX = 0f; joyVY = 0f }\n                return true\n            }")
+          gv = gv.replace("} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {", "} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {\n            if (holdingHole) {\n                val dx = x - lastTouchX; val dy = y - lastTouchY\n                lastTouchX = x; lastTouchY = y\n                val maxOffX = ((width * 1.15f - holeRadius * 1.6f) / 2.4f).coerceAtLeast(20f)\n                val maxOffY = ((height * 0.78f * 1.15f - holeRadius * 1.6f) / 2.4f).coerceAtLeast(20f)\n                camOffX = (camOffX + dx * 0.45f).coerceIn(-maxOffX, maxOffX)\n                camOffY = (camOffY + dy * 0.45f).coerceIn(-maxOffY, maxOffY)\n                val ox = x - anchorX; val oy = y - anchorY\n                val dist = kotlin.math.hypot(ox, oy)\n                if (dist > 35f) { val sp = ((dist - 35f) / 140f).coerceIn(0f, 1.4f); joyVX = (ox / dist) * sp; joyVY = (oy / dist) * sp } else { joyVX = 0f; joyVY = 0f }\n                return true\n            }")
+
           gv = gv.replace("else if (event.action == MotionEvent.ACTION_UP && screenState == 1) {", "else if ((event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) && screenState == 1) {\n            if (holdingHole) { holdingHole = false; zoom3D = 0f; joyVX = 0f; joyVY = 0f; camOffX = 0f; camOffY = 0f; holeX = pitRect.centerX(); holeY = pitRect.centerY(); sound.bgmMode = 1; sound.startBgm(); return true }")
 
           gv = gv.replace("if (holeMouthOpen > 0f)", "val tz = if (holdingHole && screenState == 1) 1f else 0f; zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f); if (holeMouthOpen > 0f)")
@@ -639,7 +640,33 @@ jobs:
                   // Marco ancho y cremoso de glace 4E"""
           gv = gv.replace("// Marco ancho y cremoso de glace 4E", jelly_cells)
 
-          gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", "val safeDt = kotlin.math.min(dt, 0.05f)\n        if (holdingHole) { val maxOffX = pitRect.width() * 1.15f; val maxOffY = pitRect.height() * 1.15f; camOffX = (camOffX + joyVX * 260f * safeDt).coerceIn(-maxOffX, maxOffX); camOffY = (camOffY + joyVY * 260f * safeDt).coerceIn(-maxOffY, maxOffY); holeX = pitRect.centerX() + camOffX * 0.75f; holeY = pitRect.centerY() + camOffY * 0.75f }")
+          fix3d_eat = """val safeDt = kotlin.math.min(dt, 0.05f)
+          if (holdingHole) {
+            val wf3 = width.toFloat(); val hf3 = height.toFloat()
+            val topY3 = hf3 * 0.145f; val arenaH3 = hf3 * 0.78f
+            val scaleW = 2.4f
+            val maxOX = ((wf3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
+            val maxOY = ((arenaH3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
+            camOffX = (camOffX + joyVX * 280f * safeDt).coerceIn(-maxOX, maxOX)
+            camOffY = (camOffY + joyVY * 280f * safeDt).coerceIn(-maxOY, maxOY)
+            val cxS = wf3 * 0.5f; val cyS = topY3 + arenaH3 * 0.54f
+            val sX = -camOffX * scaleW; val sY = -camOffY * scaleW
+            val eatIt = pitCakes.iterator()
+            var ate3D = false
+            while (eatIt.hasNext()) {
+                val ck = eatIt.next()
+                val ckX3 = cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.8f
+                val ckY3 = cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.6f
+                if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.45f) {
+                    eatIt.remove()
+                    onCakeEaten(ck)
+                    ate3D = true
+                }
+            }
+            if (ate3D && pitCakes.size < 8) refillPit()
+        }"""
+          gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", fix3d_eat)
+
 
           
           open(gv_p, "w").write(gv)
