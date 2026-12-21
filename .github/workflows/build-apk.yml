@@ -939,24 +939,18 @@ jobs:
                           val cr = cl + cardW
                           val cxCard = (cl + cr) * 0.5f
                           val cRect = RectF(cl, hTop, cr, hBot)
-                          // Sombra suave
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(60, 140, 45, 85)
                           canvas.drawRoundRect(RectF(cl, hTop + 4f, cr, hBot + 5f), 18f, 18f, paint)
-                          // Base de galleta dorada
                           paint.color = Color.parseColor("#E6A15C")
                           canvas.drawRoundRect(cRect, 18f, 18f, paint)
-                          // Cobertura de glace brillante interior
                           val gRect = RectF(cl + 4f, hTop + 4f, cr - 4f, hBot - 5f)
                           paint.shader = LinearGradient(0f, gRect.top, 0f, gRect.bottom, glazeTop[i], glazeBot[i], Shader.TileMode.CLAMP)
                           canvas.drawRoundRect(gRect, 15f, 15f, paint)
                           paint.shader = null
-                          // Borde cremoso blanco
                           paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.argb(235, 255, 250, 252)
                           canvas.drawRoundRect(gRect, 15f, 15f, paint)
-                          // Reflejo blanco curvo arriba para volumen 3D
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(175, 255, 255, 255)
                           canvas.drawRoundRect(RectF(gRect.left + 8f, gRect.top + 4f, gRect.right - 8f, gRect.top + 10f), 5f, 5f, paint)
-                          // Lluvia de 10 chispas nitidas repartidas por el glace
                           for (s in 0 until 10) {
                               val sx = gRect.left + 12f + ((s * 29 + i * 11) % 82) / 100f * (gRect.width() - 24f)
                               val sy = gRect.top + 9f + ((s * 43 + i * 7) % 80) / 100f * (gRect.height() - 18f)
@@ -965,7 +959,6 @@ jobs:
                               canvas.drawRoundRect(RectF(sx - 6.5f, sy - 2.8f, sx + 6.5f, sy + 2.8f), 3f, 3f, paint)
                               canvas.restore()
                           }
-                          // Estrellitas Star-Badge flanqueando la palabra
                           val lblY = hTop + hH * 0.41f
                           val starOff = cardW * 0.40f
                           for (side in intArrayOf(-1, 1)) {
@@ -976,7 +969,6 @@ jobs:
                               val stP = Path().apply { moveTo(stX, stY - sr); lineTo(stX + sr * 0.3f, stY - sr * 0.3f); lineTo(stX + sr, stY); lineTo(stX + sr * 0.3f, stY + sr * 0.3f); lineTo(stX, stY + sr); lineTo(stX - sr * 0.3f, stY + sr * 0.3f); lineTo(stX - sr, stY); lineTo(stX - sr * 0.3f, stY - sr * 0.3f); close() }
                               canvas.drawPath(stP, paint)
                           }
-                          // Tipografia GORDA Y REDONDEADA estilo burbuja de caramelo
                           paint.textAlign = Paint.Align.CENTER
                           paint.textSkewX = -0.14f
                           paint.textSize = (hH * 0.35f).coerceIn(24f, 34f)
