@@ -777,7 +777,8 @@ jobs:
           gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", fix3d_eat)
 
 
-
+          gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holeEatPulse = 0f\n    private val falling3D = mutableListOf<FloatArray>()")
+          
           
           open(gv_p, "w").write(gv)
           EOF
