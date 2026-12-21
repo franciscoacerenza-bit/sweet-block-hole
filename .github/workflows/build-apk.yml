@@ -843,7 +843,8 @@ jobs:
           puppy_call = next((l.strip() for l in gv.splitlines() if "drawAnimePuppy(canvas," in l and "fun " not in l), "")
           if puppy_call:
               gv = gv.replace(puppy_call, "// puppy moved above glaze")
-              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + puppy_call)
+              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      val wf = width.toFloat(); val hf = height.toFloat()\n                      ' + puppy_call)
+
           
           
 
