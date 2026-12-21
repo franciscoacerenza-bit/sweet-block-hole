@@ -157,6 +157,7 @@ jobs:
           gv = gv.replace("private var lang = 0", "")
           gv = gv.replace("private fun startNewGame()", "fun startNewGame()")
           
+          
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           gv = gv.replace("var filledCount: Int = 1", "var filledCount: Int = 0")
           gv = gv.replace("private fun onCakeEaten(cake: PitCake) {", "private fun onCakeEaten(cake: PitCake) {\n        val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.flavor == cake.flavor }\n        if (match != null) { match.filledCount++; sound.playEat(); if (pitCakes.size < 7) refillPit(); return }\n        if (slots.any { it != null && it.filledCount < it.template.cells.size }) { score += 5; sound.playEat(); if (pitCakes.size < 7) refillPit(); return }")
