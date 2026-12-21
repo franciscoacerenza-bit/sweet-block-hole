@@ -843,8 +843,10 @@ jobs:
           p_front = gv.find("// Perrita")
           if p_front == -1: p_front = gv.find("puppy_2d")
           # Mover el bloque de la perrita coronada al final de drawGameplay para que quede por DELANTE del glace
-          pos_glaze = gv.find("// Marco ancho y cremoso de glace 4E")
-          pos_pup = gv.rfind("if (", 0, pos_glaze)
+          pup_only = puppy_2d.rsplit("drawSparkles(canvas)", 1)[0]
+          gv = gv.replace(pup_only, "")
+          gv = gv.replace("drawSparkles(canvas)", pup_only + "drawSparkles(canvas)")
+          
           if pos_glaze != -1 and pos_pup != -1:
               pup_code = gv[pos_pup:pos_glaze]
               gv = gv[:pos_pup] + gv[pos_glaze:]
