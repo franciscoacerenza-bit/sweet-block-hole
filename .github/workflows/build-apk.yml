@@ -262,8 +262,9 @@ jobs:
                       paint.style = Paint.Style.FILL
                       canvas.save(); canvas.scale(1f, 0.72f, cxScreen, cyScreen); drawAnimeBlackHole(canvas, cxScreen, cyScreen, holeRadius * 1.55f); canvas.restore()
                       for (ck in pitCakes.sortedBy { it.y }) {
-                          val cx3 = cxScreen + shiftX + (ck.x - pitRect.centerX()) * scaleWorld * 1.8f
-                          val cy3 = cyScreen + shiftY + (ck.y - pitRect.centerY()) * scaleWorld * 1.6f
+                          val cx3 = (cxScreen + shiftX + (ck.x - pitRect.centerX()) * scaleWorld * 1.1f).coerceIn(mL + 55f, mR - 55f)
+                          val cy3 = (cyScreen + shiftY + (ck.y - pitRect.centerY()) * scaleWorld * 1.0f).coerceIn(mT + 55f, mB - 55f)
+          
           
                           val r3 = 48f * ck.scale; val h3 = r3 * 0.55f
                           paint.color = Color.argb(65, 120, 30, 70); canvas.drawOval(RectF(cx3 - r3, cy3 - r3 * 0.5f + 9f, cx3 + r3, cy3 + r3 * 0.75f + 13f), paint)
@@ -657,15 +658,18 @@ jobs:
                 var ate3D = false
                 while (eatIt.hasNext()) {
                     val ck = eatIt.next()
-                    val ckX3 = cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.8f
-                    val ckY3 = cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.6f
-                    if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.45f) {
-                        eatIt.remove()
-                        onCakeEaten(ck)
-                        ate3D = true
-                    }
+                    val mL3 = cxS + sX - wf3 * 1.15f + 55f; val mR3 = cxS + sX + wf3 * 1.15f - 55f
+                val mT3 = cyS + sY - arenaH3 * 1.15f + 55f; val mB3 = cyS + sY + arenaH3 * 1.15f - 55f
+                val ckX3 = (cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.1f).coerceIn(mL3, mR3)
+                val ckY3 = (cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.0f).coerceIn(mT3, mB3)
+                if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.55f) {
+                    eatIt.remove()
+                    onCakeEaten(ck)
+                    ate3D = true
                 }
-                if (ate3D && pitCakes.size < 8) refillPit()
+            }
+            if (ate3D && pitCakes.size < 18) refillPit()
+
             }"""
           gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", fix3d_eat)
 
