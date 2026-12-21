@@ -259,7 +259,8 @@ jobs:
                       canvas.drawRoundRect(RectF(mL, mT, mR, mB), 40f, 40f, paint)
                       paint.strokeWidth = 5f; paint.color = Color.WHITE
                       // Agujero negro GRANDE Opcion 5 con ondas gravitacionales, carita kawaii y explosion de corazones
-                      val hr3 = holeRadius * 2.15f
+                      val hr3 = holeRadius * 4.2f
+          
                       paint.style = Paint.Style.STROKE
                       for (w in 0 until 3) {
                           val wp = ((animTime * 0.75f + w * 0.33f) % 1f)
@@ -747,34 +748,43 @@ jobs:
 
           
           fix3d_eat = """val safeDt = kotlin.math.min(dt, 0.05f)
+            if (holeEatPulse > 0f) holeEatPulse = (holeEatPulse - safeDt * 2.2f).coerceAtLeast(0f)
+            val fIt = falling3D.iterator()
+            while (fIt.hasNext()) {
+                val item = fIt.next()
+                item[2] += safeDt * 1.8f
+                if (item[2] >= 1f) fIt.remove()
+            }
             if (holdingHole) {
                 val wf3 = width.toFloat(); val hf3 = height.toFloat()
                 val topY3 = hf3 * 0.145f; val arenaH3 = hf3 * 0.78f
                 val scaleW = 2.4f
-                val maxOX = ((wf3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
-                val maxOY = ((arenaH3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
+                val maxOX = ((wf3 * 1.15f - holeRadius * 4.1f) / scaleW).coerceAtLeast(20f)
+                val maxOY = ((arenaH3 * 1.15f - holeRadius * 4.1f) / scaleW).coerceAtLeast(20f)
                 camOffX = (camOffX + joyVX * 280f * safeDt).coerceIn(-maxOX, maxOX)
                 camOffY = (camOffY + joyVY * 280f * safeDt).coerceIn(-maxOY, maxOY)
                 val cxS = wf3 * 0.5f; val cyS = topY3 + arenaH3 * 0.54f
                 val sX = -camOffX * scaleW; val sY = -camOffY * scaleW
+                val mL3 = cxS + sX - wf3 * 1.15f + 75f; val mR3 = cxS + sX + wf3 * 1.15f - 75f
+                val mT3 = cyS + sY - arenaH3 * 1.15f + 75f; val mB3 = cyS + sY + arenaH3 * 1.15f - 75f
                 val eatIt = pitCakes.iterator()
                 var ate3D = false
                 while (eatIt.hasNext()) {
                     val ck = eatIt.next()
-                    val mL3 = cxS + sX - wf3 * 1.15f + 55f; val mR3 = cxS + sX + wf3 * 1.15f - 55f
-                val mT3 = cyS + sY - arenaH3 * 1.15f + 55f; val mB3 = cyS + sY + arenaH3 * 1.15f - 55f
-                val ckX3 = (cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.1f).coerceIn(mL3, mR3)
-                val ckY3 = (cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.0f).coerceIn(mT3, mB3)
-                if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.55f) {
-                    eatIt.remove()
-                    onCakeEaten(ck)
-                    ate3D = true
+                    val ckX3 = (cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.1f).coerceIn(mL3, mR3)
+                    val ckY3 = (cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.0f).coerceIn(mT3, mB3)
+                    if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 3.8f) {
+                        falling3D.add(floatArrayOf(ckX3 - cxS, ckY3 - cyS, 0f, ck.flavor.ordinal.toFloat()))
+                        holeEatPulse = 1f
+                        eatIt.remove()
+                        onCakeEaten(ck)
+                        ate3D = true
+                    }
                 }
-            }
-            if (ate3D && pitCakes.size < 18) refillPit()
-
+                if (ate3D && pitCakes.size < 18) refillPit()
             }"""
           gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", fix3d_eat)
+
 
 
           gv = gv.replace("private var holeMouthOpen = 0f", "private var holeMouthOpen = 0f\n    private var holeEatPulse = 0f\n    private val falling3D = mutableListOf<FloatArray>()")
