@@ -840,7 +840,11 @@ jobs:
           gv = gv.replace("private fun drawGameplay(canvas: Canvas) {", sunset_bg)
           gv = gv.replace("canvas.drawColor(Color.parseColor(\"#FFF0F6\"))", "// bg replaced by sunset")
 
-
+          puppy_call = next((l.strip() for l in gv.splitlines() if "drawAnimePuppy(canvas," in l and "fun " not in l), "")
+          if puppy_call:
+              gv = gv.replace(puppy_call, "// puppy moved above glaze")
+              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + puppy_call)
+          
           
 
           open(gv_p, "w").write(gv)
