@@ -849,7 +849,7 @@ jobs:
                 canvas.drawCircle(cx + cr * 0.65f, cy, cr * 0.53f, paint)
             }
 
-          sunset_bg = """// Cielo kawaii arcade de atardecer con arcoiris, nubes con brisa y estrellitas
+            sunset_bg = """// Cielo kawaii arcade de atardecer con arcoiris, nubes con brisa y estrellitas
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val wfBg = width.toFloat(); val hfBg = height.toFloat()
                       val horizonY = boardTop + cellSize * 1.15f
