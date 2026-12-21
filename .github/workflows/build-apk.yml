@@ -844,22 +844,22 @@ jobs:
           gv = gv.replace(pup_only, "")
           gv = gv.replace("drawSparkles(canvas)", pup_only + "drawSparkles(canvas)")
           
-          # Reemplazar HUD superior plano por Tarjetitas de Galleta Glaseada (Opcion 1)
+          # Reemplazar HUD superior plano por Tarjetitas Star-Badge Arcade (Opcion 5)
           lines_gv = gv.splitlines()
           new_lines = []
           for ln in lines_gv:
-              if ("Level " in ln or "Lines:" in ln or "Score:" in ln) and "canvas.drawText" in ln:
+              if ("Level " in ln or "Level $" in ln or "Lines" in ln or "Score" in ln) and "canvas.drawText" in ln:
                   new_lines.append("        // hud text replaced by cookie badges")
               else:
                   new_lines.append(ln)
           gv = "\n".join(new_lines)
 
-          cookie_hud = """// Tarjetitas Star-Badge Arcade (Opcion 5) compactas (-25%) con chispas y estrellas
+          cookie_hud = """// Tarjetitas Star-Badge Arcade (Opcion 5) compactas (-25%) con tipografia grande y chispas
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val wfH = width.toFloat()
                       val hTop = 16f
                       val fullH = ((boardTop - 94f).coerceAtLeast(96f) - hTop)
-                      val hH = fullH * 0.75f
+                      val hH = fullH * 0.78f
                       val hBot = hTop + hH
                       val gap = 12f
                       val totalW = (wfH - 36f) * 0.78f
@@ -870,6 +870,8 @@ jobs:
                       val glazeTop = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#72EFDD"), Color.parseColor("#FFE066"))
                       val glazeBot = intArrayOf(Color.parseColor("#FF4D8D"), Color.parseColor("#4EA8DE"), Color.parseColor("#F59F00"))
                       val spCols = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"), Color.parseColor("#C77DFF"))
+                      val oldTf = paint.typeface
+                      paint.typeface = android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD_ITALIC)
                       for (i in 0 until 3) {
                           val cl = startX + i * (cardW + gap)
                           val cr = cl + cardW
@@ -892,43 +894,43 @@ jobs:
                           // Reflejo blanco curvo arriba para volumen 3D
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(175, 255, 255, 255)
                           canvas.drawRoundRect(RectF(gRect.left + 8f, gRect.top + 4f, gRect.right - 8f, gRect.top + 10f), 5f, 5f, paint)
-                          // Lluvia de 9 chispas repartidas por el glace
-                          for (s in 0 until 9) {
+                          // Lluvia de 10 chispas nitidas repartidas por el glace
+                          for (s in 0 until 10) {
                               val sx = gRect.left + 12f + ((s * 29 + i * 11) % 82) / 100f * (gRect.width() - 24f)
                               val sy = gRect.top + 9f + ((s * 43 + i * 7) % 80) / 100f * (gRect.height() - 18f)
                               canvas.save(); canvas.rotate((i * 35 + s * 52) % 180f, sx, sy)
                               paint.color = spCols[(i + s) % spCols.size]
-                              canvas.drawRoundRect(RectF(sx - 4.5f, sy - 2f, sx + 4.5f, sy + 2f), 2f, 2f, paint)
+                              canvas.drawRoundRect(RectF(sx - 6.5f, sy - 2.8f, sx + 6.5f, sy + 2.8f), 3f, 3f, paint)
                               canvas.restore()
                           }
                           // Estrellitas Star-Badge flanqueando la palabra
-                          val lblY = hTop + hH * 0.37f
-                          val starOff = cardW * 0.34f
+                          val lblY = hTop + hH * 0.40f
+                          val starOff = cardW * 0.38f
                           for (side in intArrayOf(-1, 1)) {
                               val stX = cxCard + side * starOff
-                              val stY = lblY - hH * 0.08f
-                              val sr = 5.5f
+                              val stY = lblY - hH * 0.11f
+                              val sr = 7.5f
                               paint.color = Color.parseColor("#FFF8B8")
                               val stP = Path().apply { moveTo(stX, stY - sr); lineTo(stX + sr * 0.3f, stY - sr * 0.3f); lineTo(stX + sr, stY); lineTo(stX + sr * 0.3f, stY + sr * 0.3f); lineTo(stX, stY + sr); lineTo(stX - sr * 0.3f, stY + sr * 0.3f); lineTo(stX - sr, stY); lineTo(stX - sr * 0.3f, stY - sr * 0.3f); close() }
                               canvas.drawPath(stP, paint)
                           }
-                          // Tipografia Star-Badge Arcade inclinada con doble contorno
+                          // Tipografia Star-Badge Arcade GRANDE con doble contorno
                           paint.textAlign = Paint.Align.CENTER
-                          paint.isFakeBoldText = true
-                          paint.textSkewX = -0.18f
-                          paint.textSize = (hH * 0.25f).coerceIn(15f, 21f)
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#6B1D3B")
+                          paint.textSkewX = -0.20f
+                          paint.textSize = (hH * 0.33f).coerceIn(22f, 32f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.parseColor("#6B1D3B")
                           canvas.drawText(labels[i], cxCard, lblY, paint)
                           paint.style = Paint.Style.FILL; paint.color = Color.WHITE
                           canvas.drawText(labels[i], cxCard, lblY, paint)
 
-                          paint.textSize = (hH * 0.38f).coerceIn(20f, 30f)
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#59132E")
-                          canvas.drawText(vals[i], cxCard, hTop + hH * 0.80f, paint)
+                          paint.textSize = (hH * 0.47f).coerceIn(28f, 44f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = Color.parseColor("#59132E")
+                          canvas.drawText(vals[i], cxCard, hTop + hH * 0.85f, paint)
                           paint.style = Paint.Style.FILL; paint.color = Color.WHITE
-                          canvas.drawText(vals[i], cxCard, hTop + hH * 0.80f, paint)
+                          canvas.drawText(vals[i], cxCard, hTop + hH * 0.85f, paint)
                           paint.textSkewX = 0f
                       }
+                      paint.typeface = oldTf
                   }
                   // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
           gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", cookie_hud)
