@@ -641,32 +641,34 @@ jobs:
                   // Marco ancho y cremoso de glace 4E"""
           gv = gv.replace("// Marco ancho y cremoso de glace 4E", jelly_cells)
 
+          
           fix3d_eat = """val safeDt = kotlin.math.min(dt, 0.05f)
-          if (holdingHole) {
-            val wf3 = width.toFloat(); val hf3 = height.toFloat()
-            val topY3 = hf3 * 0.145f; val arenaH3 = hf3 * 0.78f
-            val scaleW = 2.4f
-            val maxOX = ((wf3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
-            val maxOY = ((arenaH3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
-            camOffX = (camOffX + joyVX * 280f * safeDt).coerceIn(-maxOX, maxOX)
-            camOffY = (camOffY + joyVY * 280f * safeDt).coerceIn(-maxOY, maxOY)
-            val cxS = wf3 * 0.5f; val cyS = topY3 + arenaH3 * 0.54f
-            val sX = -camOffX * scaleW; val sY = -camOffY * scaleW
-            val eatIt = pitCakes.iterator()
-            var ate3D = false
-            while (eatIt.hasNext()) {
-                val ck = eatIt.next()
-                val ckX3 = cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.8f
-                val ckY3 = cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.6f
-                if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.45f) {
-                    eatIt.remove()
-                    onCakeEaten(ck)
-                    ate3D = true
+            if (holdingHole) {
+                val wf3 = width.toFloat(); val hf3 = height.toFloat()
+                val topY3 = hf3 * 0.145f; val arenaH3 = hf3 * 0.78f
+                val scaleW = 2.4f
+                val maxOX = ((wf3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
+                val maxOY = ((arenaH3 * 1.15f - holeRadius * 1.6f) / scaleW).coerceAtLeast(20f)
+                camOffX = (camOffX + joyVX * 280f * safeDt).coerceIn(-maxOX, maxOX)
+                camOffY = (camOffY + joyVY * 280f * safeDt).coerceIn(-maxOY, maxOY)
+                val cxS = wf3 * 0.5f; val cyS = topY3 + arenaH3 * 0.54f
+                val sX = -camOffX * scaleW; val sY = -camOffY * scaleW
+                val eatIt = pitCakes.iterator()
+                var ate3D = false
+                while (eatIt.hasNext()) {
+                    val ck = eatIt.next()
+                    val ckX3 = cxS + sX + (ck.x - pitRect.centerX()) * scaleW * 1.8f
+                    val ckY3 = cyS + sY + (ck.y - pitRect.centerY()) * scaleW * 1.6f
+                    if (kotlin.math.hypot(ckX3 - cxS, (ckY3 - cyS) / 0.72f) < holeRadius * 1.45f) {
+                        eatIt.remove()
+                        onCakeEaten(ck)
+                        ate3D = true
+                    }
                 }
-            }
-            if (ate3D && pitCakes.size < 8) refillPit()
-        }"""
+                if (ate3D && pitCakes.size < 8) refillPit()
+            }"""
           gv = gv.replace("val safeDt = kotlin.math.min(dt, 0.05f)", fix3d_eat)
+
 
 
           
