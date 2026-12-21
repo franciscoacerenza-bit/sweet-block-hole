@@ -844,6 +844,77 @@ jobs:
           gv = gv.replace(pup_only, "")
           gv = gv.replace("drawSparkles(canvas)", pup_only + "drawSparkles(canvas)")
           
+          # Reemplazar HUD superior plano por Tarjetitas de Galleta Glaseada (Opcion 1)
+          lines_gv = gv.splitlines()
+          new_lines = []
+          for ln in lines_gv:
+              if ("Level " in ln or "Lines:" in ln or "Score:" in ln) and "canvas.drawText" in ln:
+                  new_lines.append("        // hud text replaced by cookie badges")
+              else:
+                  new_lines.append(ln)
+          gv = "\n".join(new_lines)
+
+          cookie_hud = """// Tarjetitas de Galleta Glaseada (Opcion 1) para Level, Lines y Score
+                  if (screenState == 1 && zoom3D < 0.2f) {
+                      val wfH = width.toFloat()
+                      val hTop = 18f
+                      val hBot = (boardTop - 94f).coerceAtLeast(96f)
+                      val hH = hBot - hTop
+                      val gap = 14f
+                      val totalW = wfH - 36f
+                      val cardW = (totalW - gap * 2f) / 3f
+                      val labels = arrayOf("LEVEL", "LINES", "SCORE")
+                      val vals = arrayOf("$level", "$linesCleared / $targetLines", "$score")
+                      val glazeTop = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#72EFDD"), Color.parseColor("#FFE066"))
+                      val glazeBot = intArrayOf(Color.parseColor("#FF4D8D"), Color.parseColor("#4EA8DE"), Color.parseColor("#F59F00"))
+                      val spCols = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"))
+                      for (i in 0 until 3) {
+                          val cl = 18f + i * (cardW + gap)
+                          val cr = cl + cardW
+                          val cRect = RectF(cl, hTop, cr, hBot)
+                          // Sombra suave
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(60, 140, 45, 85)
+                          canvas.drawRoundRect(RectF(cl, hTop + 5f, cr, hBot + 6f), 22f, 22f, paint)
+                          // Base de galleta de manteca horneada
+                          paint.color = Color.parseColor("#E6A15C")
+                          canvas.drawRoundRect(cRect, 22f, 22f, paint)
+                          // Cobertura de glace brillante interior
+                          val gRect = RectF(cl + 5f, hTop + 5f, cr - 5f, hBot - 7f)
+                          paint.shader = LinearGradient(0f, gRect.top, 0f, gRect.bottom, glazeTop[i], glazeBot[i], Shader.TileMode.CLAMP)
+                          canvas.drawRoundRect(gRect, 18f, 18f, paint)
+                          paint.shader = null
+                          // Borde cremoso blanco
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.argb(230, 255, 250, 252)
+                          canvas.drawRoundRect(gRect, 18f, 18f, paint)
+                          // Reflejo blanco curvo arriba para volumen 3D
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(175, 255, 255, 255)
+                          canvas.drawRoundRect(RectF(gRect.left + 10f, gRect.top + 5f, gRect.right - 10f, gRect.top + 13f), 6f, 6f, paint)
+                          // Micro-chispas en las esquinas del glace
+                          for (s in 0 until 3) {
+                              val sx = gRect.left + 16f + s * ((gRect.width() - 32f) / 2f)
+                              val sy = gRect.top + 11f
+                              canvas.save(); canvas.rotate((i * 35 + s * 48) % 180f, sx, sy)
+                              paint.color = spCols[(i + s) % spCols.size]
+                              canvas.drawRoundRect(RectF(sx - 4.5f, sy - 2f, sx + 4.5f, sy + 2f), 2f, 2f, paint)
+                              canvas.restore()
+                          }
+                          // Texto de etiqueta y valor con contorno dulce
+                          paint.textAlign = Paint.Align.CENTER
+                          paint.textSize = (hH * 0.25f).coerceIn(18f, 25f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#6B1D3B")
+                          canvas.drawText(labels[i], (cl + cr) * 0.5f, hTop + hH * 0.36f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                          canvas.drawText(labels[i], (cl + cr) * 0.5f, hTop + hH * 0.36f, paint)
+
+                          paint.textSize = (hH * 0.36f).coerceIn(24f, 36f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#59132E")
+                          canvas.drawText(vals[i], (cl + cr) * 0.5f, hTop + hH * 0.78f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                          canvas.drawText(vals[i], (cl + cr) * 0.5f, hTop + hH * 0.78f, paint)
+                      }
+                  }
+                  // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
+          gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", cookie_hud)
 
 
 
