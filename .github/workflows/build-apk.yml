@@ -840,12 +840,13 @@ jobs:
           gv = gv.replace("private fun drawGameplay(canvas: Canvas) {", sunset_bg)
           gv = gv.replace("canvas.drawColor(Color.parseColor(\"#FFF0F6\"))", "// bg replaced by sunset")
 
-          puppy_call = next((l.strip() for l in gv.splitlines() if "drawAnimePuppy(canvas," in l and "fun " not in l), "")
-          if puppy_call:
-              gv = gv.replace(puppy_call, "// puppy moved above glaze")
-              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      val wf = width.toFloat(); val hf = height.toFloat()\n                      ' + puppy_call)
+          p2d_pos = gv.find("// Perrita en 3/4 arriba a la derecha")
+          if p2d_pos != -1:
+              p2d_end = gv.find("drawSparkles(canvas)", p2d_pos)
+              p2d_blk = gv[p2d_pos:p2d_end]
+              gv = gv[:p2d_pos] + gv[p2d_end:]
+              gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + p2d_blk.strip())
 
-          
           
 
           open(gv_p, "w").write(gv)
