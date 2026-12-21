@@ -851,7 +851,8 @@ jobs:
                       d -= 1
                       if d == 0: end_p = k + 1; break
               blk = gv[idx_p:end_p]
-              if "horizonY" not in blk and "glazePath" not in blk:
+              if "horizonY" not in blk and "glazePath" not in blk and "padC" not in blk:
+          
                   gv = gv[:idx_p] + gv[end_p:]
                   gv = gv.replace('canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)', 'canvas.drawText("${kotlin.math.ceil(moveTimer).toInt()}s", barR + 22f, barB - 5f, paint)\n                      ' + blk)
                   break
