@@ -1378,7 +1378,8 @@ jobs:
             paint.color = Color.argb(210 - df * 35, 255, 245, 252)
             canvas.drawCircle(dx, dy, 22f - df * 3f, paint)
           }
-          drawAnimePuppy(canvas, pupCx, pupCy, 1.35f, 0.75f)
+          drawAnimePuppy(canvas, pupCx, pupCy, 1.35f, true)
+          
           
           
 
