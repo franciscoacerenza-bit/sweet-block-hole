@@ -1676,17 +1676,8 @@ jobs:
               canvas.drawText(btnLbl, wfC * 0.5f, (btnT + btnB) * 0.5f + 16f, paint)
               canvas.restore()
               return"""
-          pos_go = gv.find("private fun drawGameOverOverlay(canvas: Canvas) {")
-          if pos_go != -1:
-              d_go = 0; end_go = pos_go
-              for k in range(pos_go, len(gv)):
-                  if gv[k] == "{": d_go += 1
-                  elif gv[k] == "}":
-                      d_go -= 1
-                      if d_go == 0: end_go = k + 1; break
-              gv = gv[:pos_go] + lose_cutscene.replace("return\"\"\"", "}\n\"\"\"") + gv[end_go:]
-
-
+          gv = gv.replace("private fun drawGameOverOverlay(canvas: Canvas) {", lose_cutscene)
+          
 
           
 
