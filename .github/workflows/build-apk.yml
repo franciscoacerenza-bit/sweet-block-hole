@@ -1186,86 +1186,106 @@ jobs:
           gv = gv.replace("eatIt.remove()", "pitCakes.remove(ck)")
           
 
-          # Pozo 2D Inferior: Nube de Algodon de Azucar Cosmica - Variante Galaxia (Opcion 5)
-          galaxy_pit2d = """// Pozo 2D Cosmico con contorno de Nubes de Algodon de Azucar (Opcion 5 Galaxia)
+          # Pozo 2D Inferior: Nube de Algodon de Azucar Cosmica (nubes gorditas reales + agujero y tortas encima)
+          galaxy_pit2d = """// Pozo 2D Cosmico con marco continuo de Nubes Esponjosas (Opcion 5 Galaxia)
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val pL = pitRect.left; val pT = pitRect.top; val pR = pitRect.right; val pB = pitRect.bottom
                       val pW = pR - pL; val pH = pB - pT
-                      val pitPath = Path().apply { addRoundRect(RectF(pL, pT, pR, pB), 34f, 34f, Path.Direction.CW) }
+                      val pitPath = Path().apply { addRoundRect(RectF(pL, pT, pR, pB), 36f, 36f, Path.Direction.CW) }
 
-                      // 1. Interior Galaxia Pastel (nebulosas, mini-planeta, estrellas y corazones)
+                      // 1. Interior Galaxia Pastel suave (nebulosas difuminadas, planeta, estrellas y corazones)
                       canvas.save()
                       canvas.clipPath(pitPath)
                       paint.style = Paint.Style.FILL
-                      paint.shader = LinearGradient(pL, pT, pR, pB, intArrayOf(Color.parseColor("#DEC4F5"), Color.parseColor("#FFB8D8"), Color.parseColor("#A5E8F7")), null, Shader.TileMode.CLAMP)
+                      paint.shader = LinearGradient(pL, pT, pR, pB, intArrayOf(Color.parseColor("#181538"), Color.parseColor("#2B2563"), Color.parseColor("#432371")), null, Shader.TileMode.CLAMP)
                       canvas.drawRect(pL, pT, pR, pB, paint)
                       paint.shader = null
-                      paint.color = Color.argb(135, 255, 138, 190); canvas.drawCircle(pL + pW * 0.25f, pT + pH * 0.32f, pW * 0.28f, paint)
-                      paint.color = Color.argb(125, 167, 139, 250); canvas.drawCircle(pL + pW * 0.78f, pT + pH * 0.68f, pW * 0.32f, paint)
-                      paint.color = Color.argb(120, 103, 232, 249); canvas.drawCircle(pL + pW * 0.65f, pT + pH * 0.28f, pW * 0.24f, paint)
+                      // Nebulosas cosmicas oscuras con destellos violeta y magenta como en la vista previa
+                      paint.shader = RadialGradient(pL + pW * 0.28f, pT + pH * 0.35f, pW * 0.48f, Color.argb(115, 192, 38, 211), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawCircle(pL + pW * 0.28f, pT + pH * 0.35f, pW * 0.48f, paint)
+                      paint.shader = RadialGradient(pL + pW * 0.75f, pT + pH * 0.65f, pW * 0.52f, Color.argb(110, 56, 189, 248), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+
+                      canvas.drawCircle(pL + pW * 0.28f, pT + pH * 0.35f, pW * 0.45f, paint)
+                      paint.shader = RadialGradient(pL + pW * 0.75f, pT + pH * 0.65f, pW * 0.48f, Color.argb(115, 147, 112, 219), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawCircle(pL + pW * 0.75f, pT + pH * 0.65f, pW * 0.48f, paint)
+                      paint.shader = null
+
                       // Mini-planeta pastel con anillo
-                      val plX = pL + pW * 0.84f; val plY = pT + pH * 0.26f; val plR = 18f
-                      paint.color = Color.argb(210, 255, 117, 178); canvas.drawCircle(plX, plY, plR, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.argb(230, 255, 255, 255)
-                      canvas.save(); canvas.rotate(-22f, plX, plY); canvas.drawOval(RectF(plX - plR * 1.75f, plY - plR * 0.42f, plX + plR * 1.75f, plY + plR * 0.42f), paint); canvas.restore()
-                      // Estrellitas y corazones titilando
+                      val plX = pL + pW * 0.85f; val plY = pT + pH * 0.24f; val plR = 24f
+                      paint.color = Color.argb(220, 255, 117, 178); canvas.drawCircle(plX, plY, plR, paint)
+                      paint.color = Color.argb(150, 255, 255, 255); canvas.drawCircle(plX - 7f, plY - 7f, 6f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.argb(235, 255, 255, 255)
+                      canvas.save(); canvas.rotate(-22f, plX, plY); canvas.drawOval(RectF(plX - plR * 1.8f, plY - plR * 0.44f, plX + plR * 1.8f, plY + plR * 0.44f), paint); canvas.restore()
+
+                      // Estrellitas de 4 puntas y corazones bien nitidos
                       paint.style = Paint.Style.FILL
-                      for (st in 0 until 16) {
-                          val sx = pL + pW * (((st * 31 + 9) % 88 + 6) / 100f)
-                          val sy = pT + pH * (((st * 47 + 13) % 84 + 8) / 100f)
-                          val sa = (130 + kotlin.math.sin(animTime * 3.5f + st * 1.4f) * 105).toInt().coerceIn(45, 245)
+                      for (st in 0 until 18) {
+                          val sx = pL + pW * (((st * 31 + 9) % 86 + 7) / 100f)
+                          val sy = pT + pH * (((st * 47 + 13) % 82 + 9) / 100f)
+                          val sa = (155 + kotlin.math.sin(animTime * 3.5f + st * 1.4f) * 90).toInt().coerceIn(70, 250)
                           if (st % 3 == 0) {
-                              paint.color = Color.argb(sa, 255, 77, 148)
-                              canvas.drawCircle(sx - 4f, sy, 4.5f, paint); canvas.drawCircle(sx + 4f, sy, 4.5f, paint)
-                              val hp = Path().apply { moveTo(sx - 8.5f, sy + 1f); lineTo(sx + 8.5f, sy + 1f); lineTo(sx, sy + 9.5f); close() }
+                              paint.color = Color.argb(sa, 255, 64, 138)
+                              canvas.drawCircle(sx - 5.5f, sy, 6f, paint); canvas.drawCircle(sx + 5.5f, sy, 6f, paint)
+                              val hp = Path().apply { moveTo(sx - 11.5f, sy + 1.5f); lineTo(sx + 11.5f, sy + 1.5f); lineTo(sx, sy + 13f); close() }
                               canvas.drawPath(hp, paint)
                           } else {
-                              paint.color = if (st % 2 == 0) Color.argb(sa, 255, 255, 255) else Color.argb(sa, 255, 243, 140)
-                              val sr = 6f
+                              paint.color = if (st % 2 == 0) Color.argb(sa, 255, 255, 255) else Color.argb(sa, 255, 240, 110)
+                              val sr = 9f
                               val starP = Path().apply { moveTo(sx, sy - sr); lineTo(sx + sr * 0.3f, sy - sr * 0.3f); lineTo(sx + sr, sy); lineTo(sx + sr * 0.3f, sy + sr * 0.3f); lineTo(sx, sy + sr); lineTo(sx - sr * 0.3f, sy + sr * 0.3f); lineTo(sx - sr, sy); lineTo(sx - sr * 0.3f, sy - sr * 0.3f); close() }
                               canvas.drawPath(starP, paint)
                           }
                       }
-                      // Aura arcoiris suave alrededor del agujero negro en 2D
+
+                      // Aura arcoiris pulsante alrededor del agujero negro
                       val pulse2D = 1f + kotlin.math.sin(animTime * 4f) * 0.08f
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(140, 255, 117, 178)
-                      canvas.drawCircle(holeX, holeY, holeRadius * 1.32f * pulse2D, paint)
-                      paint.strokeWidth = 4f; paint.color = Color.argb(150, 125, 211, 252)
-                      canvas.drawCircle(holeX, holeY, holeRadius * 1.16f * pulse2D, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.argb(160, 255, 117, 178)
+                      canvas.drawCircle(holeX, holeY, holeRadius * 1.38f * pulse2D, paint)
+                      paint.strokeWidth = 5f; paint.color = Color.argb(170, 125, 211, 252)
+                      canvas.drawCircle(holeX, holeY, holeRadius * 1.20f * pulse2D, paint)
                       paint.style = Paint.Style.FILL
+
+                      // 2. Redibujar el agujero negro con carita y todas las tortas ENCIMA del fondo galactico
+                      drawAnimeBlackHole(canvas, holeX, holeY, holeRadius)
+                      for (ck in pitCakes.toList().sortedBy { it.y }) {
+                          drawKawaiiCake(canvas, ck.x, ck.y, 34f * ck.scale, ck.flavor)
+                      }
                       canvas.restore()
 
-                      // 2. Contorno esponjoso de Nubes de Algodon de Azucar (rosa y celeste pastel)
-                      val puffN = 14
-                      for (i in 0..puffN) {
-                          val t = i.toFloat() / puffN
-                          val isPink = i % 2 == 0
-                          val cBase = if (isPink) Color.parseColor("#FFB8D6") else Color.parseColor("#BAE6FD")
-                          val cHigh = if (isPink) Color.parseColor("#FFF0F7") else Color.parseColor("#F0F9FF")
-                          val rad = 18f + (i % 3) * 3.5f
-                          // Borde superior e inferior
+                      // 3. Contorno esponjoso continuo de NUBES REALES (lobulos grandes superpuestos rosa y celeste)
+                      val topPuffs = 11
+                      for (i in 0..topPuffs) {
+                          val t = i.toFloat() / topPuffs
+                          val isPink = (i / 2) % 2 == 0
+                          val cShadow = if (isPink) Color.parseColor("#FF9EC7") else Color.parseColor("#93C5FD")
+                          val cBody = if (isPink) Color.parseColor("#FFD1E6") else Color.parseColor("#D6F0FF")
+                          val cTop = if (isPink) Color.parseColor("#FFF5FA") else Color.parseColor("#F5FBFF")
+                          val rad = 34f + (i % 3) * 7f
                           val bx = pL + pW * t
-                          for (by in floatArrayOf(pT, pB)) {
-                              paint.color = cBase; canvas.drawCircle(bx, by + 2f, rad, paint)
-                              paint.color = cHigh; canvas.drawCircle(bx, by - 2f, rad * 0.84f, paint)
+                          for (by in floatArrayOf(pT - 2f, pB + 2f)) {
+                              paint.color = cShadow; canvas.drawCircle(bx, by + 5f, rad, paint)
+                              paint.color = cBody; canvas.drawCircle(bx, by, rad * 0.94f, paint)
+                              paint.color = cTop; canvas.drawCircle(bx - 4f, by - 6f, rad * 0.72f, paint)
                           }
                       }
-                      val puffSide = 8
-                      for (j in 1 until puffSide) {
-                          val t = j.toFloat() / puffSide
-                          val isPink = j % 2 == 1
-                          val cBase = if (isPink) Color.parseColor("#FFB8D6") else Color.parseColor("#BAE6FD")
-                          val cHigh = if (isPink) Color.parseColor("#FFF0F7") else Color.parseColor("#F0F9FF")
-                          val rad = 17f + (j % 2) * 4f
+                      val sidePuffs = 7
+                      for (j in 1 until sidePuffs) {
+                          val t = j.toFloat() / sidePuffs
+                          val isPink = (j / 2) % 2 == 1
+                          val cShadow = if (isPink) Color.parseColor("#FF9EC7") else Color.parseColor("#93C5FD")
+                          val cBody = if (isPink) Color.parseColor("#FFD1E6") else Color.parseColor("#D6F0FF")
+                          val cTop = if (isPink) Color.parseColor("#FFF5FA") else Color.parseColor("#F5FBFF")
+                          val rad = 33f + (j % 2) * 8f
                           val py = pT + pH * t
-                          for (px in floatArrayOf(pL, pR)) {
-                              paint.color = cBase; canvas.drawCircle(px, py + 2f, rad, paint)
-                              paint.color = cHigh; canvas.drawCircle(px, py - 2f, rad * 0.84f, paint)
+                          for (px in floatArrayOf(pL - 2f, pR + 2f)) {
+                              paint.color = cShadow; canvas.drawCircle(px, py + 5f, rad, paint)
+                              paint.color = cBody; canvas.drawCircle(px, py, rad * 0.94f, paint)
+                              paint.color = cTop; canvas.drawCircle(px - 4f, py - 6f, rad * 0.72f, paint)
                           }
                       }
                   }
                   // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
           gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", galaxy_pit2d)
+
 
 
 
