@@ -1178,7 +1178,7 @@ jobs:
           LEMON(Color.parseColor("#FDE047"), Color.parseColor("#FEF08A"), Color.parseColor("#EAB308"))
           }"""
 
-              gv = gv[:brace_cf] + new_cf + gv[end_cf:]
+          gv = gv[:brace_cf] + new_cf + gv[end_cf:]
 
 
 
