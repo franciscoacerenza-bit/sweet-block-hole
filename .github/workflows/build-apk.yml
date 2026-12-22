@@ -1865,10 +1865,11 @@ jobs:
               canvas.restore()
               postInvalidateOnAnimation()
           }"""
-          pos_sweet = gv.find('"SWEET"')
-          if pos_sweet != -1:
-              fn_start = gv.rfind("fun ", 0, pos_sweet)
-              brace_st = gv.find("{", fn_start)
+          
+          # Reemplazar el metodo real de inicio: drawTitleScreen(canvas: Canvas) + toques en idiomas y PLAY
+          pos_title = gv.find("fun drawTitleScreen(")
+          if pos_title != -1:
+              brace_st = gv.find("{", pos_title)
               d_st = 0; end_st = brace_st
               for k in range(brace_st, len(gv)):
                   if gv[k] == "{": d_st += 1
@@ -1877,12 +1878,11 @@ jobs:
                       if d_st == 0: end_st = k + 1; break
               gv = gv[:brace_st] + new_start_body + gv[end_st:]
 
-
-
-
-              gv = gv.replace("if (screenState == 0) {\n            if (event.action == MotionEvent.ACTION_DOWN)", "if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN && event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) { sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true }\n            if (event.action == MotionEvent.ACTION_DOWN)")
+          gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN) {\n                if (event.y in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    sound.playBark(); startNewGame(); invalidate(); return true\n                }\n            }\n            return true\n        }")
           
 
+
+              
 
           
 
