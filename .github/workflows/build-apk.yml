@@ -1378,7 +1378,8 @@ jobs:
             paint.color = Color.argb(210 - df * 35, 255, 245, 252)
             canvas.drawCircle(dx, dy, 22f - df * 3f, paint)
           }
-          drawAnimePuppy(canvas, pupCx, pupCy, 1.35f)
+          drawAnimePuppy(canvas, pupCx, pupCy, 0.75f)
+          
 
           val confCols = intArrayOf(Color.parseColor("#FF4D94"), Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#C77DFF"))
           for (cf in 0 until 22) {
