@@ -962,15 +962,23 @@ jobs:
           gv = gv.replace("// Moldes de Galleta con Glace (-25%) con bordes gordos y tortas grandes", hide_old_tray)
 
 
-          cookie_trays = """// Moldes de Galleta con Glace (-25%) con bordes gordos y tortas grandes
+          
+          cookie_trays = """// Limpiar bandeja vieja y dibujar Moldes de Galleta con Glace (-25%)
                   if (screenState == 1 && zoom3D < 0.2f) {
-                      val wfT = width.toFloat()
+                      val wfT = width.toFloat(); val hfT = height.toFloat()
+                      val clrTop = boardTop + cellSize * 8f + 26f
+                      val clrBot = pitRect.top - 4f
+                      paint.style = Paint.Style.FILL
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfT, intArrayOf(Color.parseColor("#E8C5F2"), Color.parseColor("#FFC4D6"), Color.parseColor("#FFD6BA"), Color.parseColor("#FFF0C9")), floatArrayOf(0f, 0.35f, 0.68f, 1f), Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, clrTop, wfT, clrBot, paint)
+                      paint.shader = null
+
                       val fullTrayW = (wfT - 48f) * 0.75f
                       val startTX = (wfT - fullTrayW) * 0.5f
                       val gapT = 14f
                       val cardTW = (fullTrayW - gapT * 2f) / 3f
-                      val areaTop = boardTop + cellSize * 8f + 22f
-                      val areaBot = pitRect.top - 12f
+                      val areaTop = boardTop + cellSize * 8f + 24f
+                      val areaBot = pitRect.top - 10f
                       val trayMidY = (areaTop + areaBot) * 0.5f
                       val cardTH = ((areaBot - areaTop) * 0.76f).coerceAtLeast(cardTW * 0.88f)
                       val tTop = trayMidY - cardTH * 0.5f
@@ -985,29 +993,23 @@ jobs:
                               paint.style = Paint.Style.FILL; paint.color = Color.argb(105, 46, 232, 114)
                               canvas.drawRoundRect(RectF(cl - 9f, tTop - 9f, cr + 9f, tBot + 9f), 28f, 28f, paint)
                           }
-                          // Sombra suave
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(75, 130, 40, 75)
                           canvas.drawRoundRect(RectF(cl, tTop + 6f, cr, tBot + 8f), 24f, 24f, paint)
-                          // Borde exterior tostado bien GORDO de galleta
                           paint.color = Color.parseColor("#C87D32")
                           canvas.drawRoundRect(RectF(cl, tTop, cr, tBot), 24f, 24f, paint)
                           paint.color = Color.parseColor("#F4A950")
                           canvas.drawRoundRect(RectF(cl + 3f, tTop + 3f, cr - 3f, tBot - 4f), 22f, 22f, paint)
-                          // Cobertura brillante de glace interior (con margen gordo de galleta de 12px)
                           val gRect = RectF(cl + 12f, tTop + 12f, cr - 12f, tBot - 13f)
                           val cTop = if (ready) Color.parseColor("#A7F3D0") else Color.parseColor("#FFF0F6")
                           val cBot = if (ready) Color.parseColor("#34D399") else Color.parseColor("#FFB8D6")
                           paint.shader = LinearGradient(0f, gRect.top, 0f, gRect.bottom, cTop, cBot, Shader.TileMode.CLAMP)
                           canvas.drawRoundRect(gRect, 16f, 16f, paint)
                           paint.shader = null
-                          // Borde cremoso blanco gordo
                           paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f
                           paint.color = if (ready) Color.WHITE else Color.parseColor("#FF75A8")
                           canvas.drawRoundRect(gRect, 16f, 16f, paint)
-                          // Reflejo blanco curvo superior
                           paint.style = Paint.Style.FILL; paint.color = Color.argb(200, 255, 255, 255)
                           canvas.drawRoundRect(RectF(gRect.left + 10f, gRect.top + 5f, gRect.right - 10f, gRect.top + 13f), 6f, 6f, paint)
-                          // Chispas de colores en el borde del glace
                           for (sp in 0 until 8) {
                               val sx = gRect.left + 12f + ((sp * 31 + i * 13) % 84) / 100f * (gRect.width() - 24f)
                               val sy = if (sp < 4) gRect.top + 10f else gRect.bottom - 10f
@@ -1016,7 +1018,6 @@ jobs:
                               canvas.drawRoundRect(RectF(sx - 6f, sy - 2.6f, sx + 6f, sy + 2.6f), 3f, 3f, paint)
                               canvas.restore()
                           }
-                          // Pieza objetivo y tortas EL DOBLE DE GRANDES encima de la galleta
                           if (s != null && draggingSlotIndex != i) {
                               val maxC = s.template.cells.maxOf { it.first } + 1
                               val maxR = s.template.cells.maxOf { it.second } + 1
@@ -1040,10 +1041,9 @@ jobs:
                               }
                           }
                       }
-                  }
-                  // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
+                  }"""
           gv = gv.replace("        drawSparkles(canvas)", cookie_trays + "\n        drawSparkles(canvas)")
-          
+
 
           # Eliminar dibujo de los 3 cuadrados viejos de la bandeja inferior
           gv = "\n".join(
