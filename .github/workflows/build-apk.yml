@@ -1042,7 +1042,8 @@ jobs:
                       }
                   }
                   // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
-          gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", cookie_trays)
+          gv = gv.replace("        drawSparkles(canvas)", cookie_trays + "\n        drawSparkles(canvas)")
+          
 
           # Eliminar dibujo de los 3 cuadrados viejos de la bandeja inferior
           gv = "\n".join(
