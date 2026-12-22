@@ -1885,7 +1885,10 @@ jobs:
             postInvalidateOnAnimation()
             return
           }"""
-          gv = gv.replace("        super.onDraw(canvas)", start_aaa, 1)
+          target_ondraw = next((l for l in gv.splitlines() if "super.onDraw(canvas)" in l), "")
+          if target_ondraw:
+              gv = gv.replace(target_ondraw, start_aaa, 1)
+          
 
 
 
