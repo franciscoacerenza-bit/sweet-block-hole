@@ -1879,7 +1879,11 @@ jobs:
 
 
 
-
+          # Forzar nuestra pantalla de inicio AAA exacta reemplazando cualquier llamada previa a drawStartScreen
+          gv = gv.replace("drawStartScreen(canvas)", "run " + new_start_body)
+          gv = gv.replace("if (screenState == 0) drawStartScreen(canvas)", "if (screenState == 0) run " + new_start_body)
+          gv = gv.replace("if (screenState != 1 && screenState != 2 && screenState != 3) {", "if (false) {")
+          
 
           
           
