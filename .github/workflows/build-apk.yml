@@ -1595,17 +1595,59 @@ jobs:
                   val orbitR = (wfC * 0.36f) * (rem * 0.85f + 0.15f * rem * rem)
                   val px = holeCx + kotlin.math.cos(spiralAngle).toFloat() * orbitR
                   val py = holeCy - 35f * rem + kotlin.math.sin(spiralAngle).toFloat() * orbitR * 0.85f
-                  val pScale = (1.50f * (0.22f + rem * 0.78f))
+                  val pScale = (1.65f * (0.22f + rem * 0.78f))
                   canvas.save()
                   canvas.translate(px, py)
                   canvas.rotate(swallowP * 420f)
                   canvas.scale(pScale, pScale)
-                  // Perrita completa (false = modo llorando con corona, collar, patitas y mancha marron en el ojo)
-                  drawAnimePuppy(canvas, 0f, 0f, 130f, false)
-                  // Gotitas extra salpicando alrededor
-                  paint.style = Paint.Style.FILL; paint.color = Color.argb(220, 186, 230, 253)
-                  canvas.drawCircle(-68f, 16f, 8f, paint); canvas.drawCircle(68f, 16f, 8f, paint)
-                  canvas.drawCircle(-76f, 36f, 6f, paint); canvas.drawCircle(76f, 36f, 6f, paint)
+                  // Perrita COMPLETA con todos los detalles de la original (corona, mancha marron, > < llorando, collar rojo y patitas)
+                  paint.style = Paint.Style.FILL
+                  // Orejas caidas marrones
+                  paint.color = Color.parseColor("#A47148")
+                  canvas.drawOval(RectF(-66f, -34f, -34f, 22f), paint)
+                  canvas.drawOval(RectF(34f, -34f, 66f, 22f), paint)
+                  // Cuerpo y patitas crema con lineas de deditos
+                  paint.color = Color.parseColor("#FFF8F0")
+                  canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#8D5524")
+                  canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
+                  canvas.drawLine(-14f, 48f, -14f, 72f, paint)
+                  canvas.drawLine(0f, 50f, 0f, 75f, paint)
+                  canvas.drawLine(14f, 48f, 14f, 72f, paint)
+                  // Collar rojo con cascabel dorado
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E63")
+                  canvas.drawRoundRect(RectF(-34f, 12f, 34f, 26f), 8f, 8f, paint)
+                  paint.color = Color.parseColor("#FACC15")
+                  canvas.drawCircle(0f, 22f, 8f, paint)
+                  // Cabeza crema
+                  paint.color = Color.parseColor("#FFFDF9")
+                  canvas.drawCircle(0f, -22f, 46f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#8D5524")
+                  canvas.drawCircle(0f, -22f, 46f, paint)
+                  // Mancha marron alrededor del ojo derecho
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#A47148")
+                  canvas.drawCircle(18f, -24f, 19f, paint)
+                  // Corona dorada de 3 puntas
+                  val crP = Path().apply { moveTo(-24f, -62f); lineTo(-28f, -88f); lineTo(-12f, -74f); lineTo(0f, -92f); lineTo(12f, -74f); lineTo(28f, -88f); lineTo(24f, -62f); close() }
+                  paint.color = Color.parseColor("#FACC15"); canvas.drawPath(crP, paint)
+                  // Chorros de lagrimas celestes saliendo de los ojos
+                  paint.color = Color.argb(230, 56, 189, 248)
+                  val tLen = 36f + kotlin.math.sin(loseCutsceneTimer * 24f) * 8f
+                  canvas.drawRect(RectF(-28f, -22f, -16f, -22f + tLen), paint)
+                  canvas.drawRect(RectF(16f, -22f, 28f, -22f + tLen), paint)
+                  // Ojitos apretados > < llorando
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#3D1A0A")
+                  canvas.drawLine(-28f, -30f, -16f, -24f, paint); canvas.drawLine(-16f, -24f, -28f, -18f, paint)
+                  canvas.drawLine(28f, -30f, 16f, -24f, paint); canvas.drawLine(16f, -24f, 28f, -18f, paint)
+                  // Naricita y boquita abierta llorando
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#3D1A0A")
+                  canvas.drawOval(RectF(-5f, -14f, 5f, -8f), paint)
+                  paint.color = Color.parseColor("#FF4D8D")
+                  canvas.drawOval(RectF(-10f, -5f, 10f, 9f), paint)
+                  // Gotitas salpicando alrededor
+                  paint.color = Color.argb(220, 186, 230, 253)
+                  canvas.drawCircle(-62f, 8f, 7f, paint); canvas.drawCircle(62f, 8f, 7f, paint)
+                  canvas.drawCircle(-70f, 28f, 5.5f, paint); canvas.drawCircle(70f, 28f, 5.5f, paint)
                   canvas.restore()
               }
 
@@ -1634,7 +1676,15 @@ jobs:
               canvas.drawText(btnLbl, wfC * 0.5f, (btnT + btnB) * 0.5f + 16f, paint)
               canvas.restore()
               return"""
-          gv = gv.replace("private fun drawGameOverOverlay(canvas: Canvas) {", lose_cutscene)
+          pos_go = gv.find("private fun drawGameOverOverlay(canvas: Canvas) {")
+          if pos_go != -1:
+              d_go = 0; end_go = pos_go
+              for k in range(pos_go, len(gv)):
+                  if gv[k] == "{": d_go += 1
+                  elif gv[k] == "}":
+                      d_go -= 1
+                      if d_go == 0: end_go = k + 1; break
+              gv = gv[:pos_go] + lose_cutscene.replace("return\"\"\"", "}\n\"\"\"") + gv[end_go:]
 
 
 
