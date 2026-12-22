@@ -1865,9 +1865,10 @@ jobs:
               canvas.restore()
               postInvalidateOnAnimation()
           }"""
-          pos_fstart = gv.find("fun drawStartScreen(")
-          if pos_fstart != -1:
-              brace_st = gv.find("{", pos_fstart)
+          pos_sweet = gv.find('"SWEET"')
+          if pos_sweet != -1:
+              fn_start = gv.rfind("fun ", 0, pos_sweet)
+              brace_st = gv.find("{", fn_start)
               d_st = 0; end_st = brace_st
               for k in range(brace_st, len(gv)):
                   if gv[k] == "{": d_st += 1
@@ -1875,7 +1876,7 @@ jobs:
                       d_st -= 1
                       if d_st == 0: end_st = k + 1; break
               gv = gv[:brace_st] + new_start_body + gv[end_st:]
-          
+
 
 
 
