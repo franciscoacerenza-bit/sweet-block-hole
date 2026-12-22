@@ -1693,7 +1693,8 @@ jobs:
           gv = gv.replace("if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {", "if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.x in (wfS * 0.16f)..(wfS * 0.84f) && event.y in (hfS * 0.81f)..(hfS * 0.92f)) {\n                startNewGame(); return true\n            }\n            return true\n        }\n        if (false && screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {")
 
           start_aaa = """private fun drawStartScreen(canvas: Canvas) {
-              
+              val wf = width.toFloat(); val hf = height.toFloat()
+          
               val horY = hf * 0.44f
               val isEs = java.util.Locale.getDefault().language == "es"
               val playLbl = if (isEs) "JUGAR" else "PLAY"
@@ -1918,7 +1919,16 @@ jobs:
               canvas.drawText(playLbl, wf * 0.5f, (btnT + btnB) * 0.5f + 18f, paint)
               canvas.restore()
               return"""
-          gv = gv.replace("private fun drawStartScreen(canvas: Canvas) {", start_aaa)
+          pos_ss = gv.find("private fun drawStartScreen(canvas: Canvas) {")
+          if pos_ss != -1:
+              d_ss = 0; end_ss = pos_ss
+              for k in range(pos_ss, len(gv)):
+                  if gv[k] == "{": d_ss += 1
+                  elif gv[k] == "}":
+                      d_ss -= 1
+                      if d_ss == 0: end_ss = k + 1; break
+              gv = gv[:pos_ss] + start_aaa.replace("return\"\"\"", "}\n\"\"\"") + gv[end_ss:]
+          
 
           
 
