@@ -1885,9 +1885,9 @@ jobs:
             postInvalidateOnAnimation()
             return
           }"""
-          target_ondraw = next((l for l in gv.splitlines() if "super.onDraw(canvas)" in l), "")
-          if target_ondraw:
-              gv = gv.replace(target_ondraw, start_aaa, 1)
+          start_no_super = start_aaa.replace("        super.onDraw(canvas)\n", "        super.onDraw(canvas)\n")
+          gv = gv.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n" + start_no_super, 1)
+          
           
 
 
