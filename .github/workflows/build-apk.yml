@@ -1484,35 +1484,35 @@ jobs:
           gv = gv.replace("if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }", "if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }\n        if (screenState == 3) { loseCutsceneTimer += kotlin.math.min(dt, 0.05f); return }")
           gv = gv.replace("if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {", "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfB = width.toFloat(); val hfB = height.toFloat()\n            if (event.x in (wfB * 0.16f)..(wfB * 0.84f) && event.y in (hfB * 0.80f)..(hfB * 0.91f)) {\n                loseCutsceneTimer = 0f; startNewGame(); return true\n            }\n            return true\n        }\n        if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {")
 
+          # Ocultar perrita vieja en screenState == 3
+          gv = gv.replace("drawAnimePuppy(canvas, width * 0.5f", "if (screenState != 3) drawAnimePuppy(canvas, width * 0.5f")
+
           lose_cutscene = """private fun drawGameOverOverlay(canvas: Canvas) {
               val wfC = width.toFloat(); val hfC = height.toFloat()
-              val cycle = (loseCutsceneTimer % 3.2f)
-              val swallowP = (cycle / 2.2f).coerceIn(0f, 1f)
-              val gulpPop = if (cycle >= 2.2f) ((cycle - 2.2f) / 1.0f).coerceIn(0f, 1f) else 0f
+              val cycle = (loseCutsceneTimer % 5.4f)
+              val swallowP = (cycle / 4.2f).coerceIn(0f, 1f)
+              val gulpPop = if (cycle >= 4.2f) ((cycle - 4.2f) / 1.2f).coerceIn(0f, 1f) else 0f
               val popScale = (loseCutsceneTimer / 0.35f).coerceIn(0.1f, 1f)
               val isEs = java.util.Locale.getDefault().language == "es"
               val titleLbl = if (isEs) "FIN DEL JUEGO" else "GAME OVER"
               val subLbl = if (isEs) "NIVEL $level  •  PUNTOS $score" else "LEVEL $level  •  SCORE $score"
               val btnLbl = if (isEs) "REINTENTAR" else "TRY AGAIN"
 
-              // 1. Cielo crepuscular morado-indigo galactico
               paint.style = Paint.Style.FILL
               paint.shader = LinearGradient(0f, 0f, 0f, hfC, intArrayOf(Color.parseColor("#180C38"), Color.parseColor("#3B166E"), Color.parseColor("#7E22CE"), Color.parseColor("#BE185D")), floatArrayOf(0f, 0.38f, 0.74f, 1f), Shader.TileMode.CLAMP)
               canvas.drawRect(0f, 0f, wfC, hfC, paint)
               paint.shader = null
 
-              // Estrellitas y destellos titilando en el espacio
-              for (st in 0 until 28) {
+              for (st in 0 until 55) {
                   val sx = wfC * (((st * 37 + 11) % 94 + 3) / 100f)
                   val sy = hfC * (((st * 53 + 17) % 92 + 4) / 100f)
-                  val sa = (120 + kotlin.math.sin(loseCutsceneTimer * 4f + st * 1.3f) * 115).toInt().coerceIn(30, 245)
-                  val sr = if (st % 4 == 0) 9f else 5.5f
+                  val sa = (145 + kotlin.math.sin(loseCutsceneTimer * 4f + st * 1.3f) * 105).toInt().coerceIn(50, 255)
+                  val sr = if (st % 3 == 0) 14f else 8.5f
                   paint.color = if (st % 2 == 0) Color.argb(sa, 255, 255, 255) else Color.argb(sa, 253, 224, 71)
                   val starP = Path().apply { moveTo(sx, sy - sr); lineTo(sx + sr * 0.28f, sy - sr * 0.28f); lineTo(sx + sr, sy); lineTo(sx + sr * 0.28f, sy + sr * 0.28f); lineTo(sx, sy + sr); lineTo(sx - sr * 0.28f, sy + sr * 0.28f); lineTo(sx - sr, sy); lineTo(sx - sr * 0.28f, sy - sr * 0.28f); close() }
                   canvas.drawPath(starP, paint)
               }
 
-              // 2. Cartel superior estilo estandarte con lazos: GAME OVER
               val banL = wfC * 0.14f; val banR = wfC * 0.86f
               val banT = hfC * 0.08f; val banB = hfC * 0.18f
               canvas.save()
@@ -1543,11 +1543,9 @@ jobs:
               canvas.drawText(subLbl, wfC * 0.5f, banB + 36f, paint)
               canvas.restore()
 
-              // 3. Agujero Negro Gigante en el centro con espiral de succion y boca comica
               val holeCx = wfC * 0.5f; val holeCy = hfC * 0.50f
               val gulpScale = if (gulpPop > 0f) 1f + kotlin.math.sin(gulpPop * Math.PI).toFloat() * 0.16f else 1f
-              val hrG = 165f * gulpScale
-              // Espiral de succion girando alrededor
+              val hrG = 175f * gulpScale
               paint.style = Paint.Style.STROKE
               for (sp in 0 until 4) {
                   val rSp = hrG * (1.12f + sp * 0.18f)
@@ -1556,21 +1554,18 @@ jobs:
                   paint.color = Color.argb(185 - sp * 35, 244, 114, 182)
                   canvas.drawArc(RectF(holeCx - rSp, holeCy - rSp * 0.82f, holeCx + rSp, holeCy + rSp * 0.82f), startA, 145f, false, paint)
               }
-              // Onda expansiva comica cuando traga a la perrita
               if (gulpPop > 0f) {
                   val waveR = hrG * (1.05f + gulpPop * 0.85f)
                   paint.strokeWidth = 9f * (1f - gulpPop)
                   paint.color = Color.argb(((1f - gulpPop) * 235).toInt(), 253, 224, 71)
                   canvas.drawOval(RectF(holeCx - waveR, holeCy - waveR * 0.82f, holeCx + waveR, holeCy + waveR * 0.82f), paint)
               }
-              // Cuerpo del agujero negro
               paint.style = Paint.Style.FILL
               paint.shader = RadialGradient(holeCx, holeCy, hrG, intArrayOf(Color.parseColor("#06010F"), Color.parseColor("#180636"), Color.parseColor("#6D28D9"), Color.parseColor("#F472B6")), floatArrayOf(0f, 0.64f, 0.86f, 1f), Shader.TileMode.CLAMP)
               canvas.drawOval(RectF(holeCx - hrG, holeCy - hrG * 0.82f, holeCx + hrG, holeCy + hrG * 0.82f), paint)
               paint.shader = null
               paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#F9A8D4")
               canvas.drawOval(RectF(holeCx - hrG, holeCy - hrG * 0.82f, holeCx + hrG, holeCy + hrG * 0.82f), paint)
-              // Carita del agujero negro: boca grande abriendose para comer y luego cara satisfecha
               paint.style = Paint.Style.FILL; paint.color = Color.WHITE
               canvas.drawCircle(holeCx - 44f, holeCy - 32f, 18f, paint); canvas.drawCircle(holeCx + 44f, holeCy - 32f, 18f, paint)
               paint.color = Color.parseColor("#1E0636")
@@ -1581,38 +1576,43 @@ jobs:
               canvas.drawOval(RectF(holeCx - 68f, holeCy - 14f, holeCx - 40f, holeCy - 2f), paint)
               canvas.drawOval(RectF(holeCx + 40f, holeCy - 14f, holeCx + 68f, holeCy - 2f), paint)
               if (gulpPop > 0f) {
-                  // Sonrisa satisfecha tras comer
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#FDE047")
                   canvas.drawArc(RectF(holeCx - 34f, holeCy - 2f, holeCx + 34f, holeCy + 34f), 15f, 150f, false, paint)
                   paint.style = Paint.Style.FILL
               } else {
-                  // Boca abierta enorme listisima para tragar a la perrita
-                  val mouthH = 26f + swallowP * 32f
+                  val mouthH = 28f + swallowP * 36f
                   paint.color = Color.parseColor("#FF2E7E")
-                  canvas.drawOval(RectF(holeCx - 38f, holeCy - 4f, holeCx + 38f, holeCy + mouthH), paint)
+                  canvas.drawOval(RectF(holeCx - 40f, holeCy - 4f, holeCx + 40f, holeCy + mouthH), paint)
                   paint.color = Color.parseColor("#FF85B3")
-                  canvas.drawOval(RectF(holeCx - 22f, holeCy + mouthH * 0.45f, holeCx + 22f, holeCy + mouthH * 0.92f), paint)
+                  canvas.drawOval(RectF(holeCx - 24f, holeCy + mouthH * 0.45f, holeCx + 24f, holeCy + mouthH * 0.92f), paint)
               }
-
-              // 4. Perrita coronada llorando a mares mientras gira en espiral hacia adentro del agujero
               if (swallowP < 0.99f) {
                   val rem = 1f - swallowP
-                  val spiralAngle = swallowP * 7.2f - 1.1f
-                  val orbitR = (wfC * 0.34f) * (rem * rem)
+                  val spiralAngle = swallowP * 6.5f - 1.1f
+                  val orbitR = (wfC * 0.36f) * (rem * 0.85f + 0.15f * rem * rem)
                   val px = holeCx + kotlin.math.cos(spiralAngle).toFloat() * orbitR
-                  val py = holeCy - 30f * rem + kotlin.math.sin(spiralAngle).toFloat() * orbitR * 0.85f
-                  val pScale = (1.15f * (0.18f + rem * 0.82f))
+                  val py = holeCy - 35f * rem + kotlin.math.sin(spiralAngle).toFloat() * orbitR * 0.85f
+                  val pScale = (1.45f * (0.22f + rem * 0.78f))
                   canvas.save()
                   canvas.translate(px, py)
-                  canvas.rotate(swallowP * 540f)
+                  canvas.rotate(swallowP * 420f)
                   canvas.scale(pScale, pScale)
-                  drawAnimePuppy(canvas, 0f, 0f, 92f, true)
-                  paint.style = Paint.Style.FILL; paint.color = Color.argb(225, 125, 211, 252)
-                  val tearLen = 38f + kotlin.math.sin(loseCutsceneTimer * 24f) * 10f
-                  canvas.drawOval(RectF(-44f, -12f, -24f, -12f + tearLen), paint)
-                  canvas.drawOval(RectF(24f, -12f, 44f, -12f + tearLen), paint)
+                  // Perrita coronada GRANDE Y DETALLADA llorando a mares
+                  drawAnimePuppy(canvas, 0f, 0f, 130f, true)
+                  // Ojitos apretados > < de llanto comico
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#3D1A0A")
+                  canvas.drawLine(-48f, -24f, -26f, -14f, paint); canvas.drawLine(-26f, -14f, -48f, -4f, paint)
+                  canvas.drawLine(48f, -24f, 26f, -14f, paint); canvas.drawLine(26f, -14f, 48f, -4f, paint)
+                  // Chorros gruesos de lagrimas celestes y gotitas salpicando
+                  paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 125, 211, 252)
+                  val tearLen = 54f + kotlin.math.sin(loseCutsceneTimer * 22f) * 14f
+                  canvas.drawOval(RectF(-56f, -10f, -30f, -10f + tearLen), paint)
+                  canvas.drawOval(RectF(30f, -10f, 56f, -10f + tearLen), paint)
                   paint.color = Color.WHITE
-                  canvas.drawCircle(-34f, -4f, 4f, paint); canvas.drawCircle(34f, -4f, 4f, paint)
+                  canvas.drawCircle(-43f, 2f, 5.5f, paint); canvas.drawCircle(43f, 2f, 5.5f, paint)
+                  paint.color = Color.argb(220, 186, 230, 253)
+                  canvas.drawCircle(-68f, 16f, 8f, paint); canvas.drawCircle(68f, 16f, 8f, paint)
+                  canvas.drawCircle(-76f, 36f, 6f, paint); canvas.drawCircle(76f, 36f, 6f, paint)
                   canvas.restore()
               }
 
@@ -1642,7 +1642,6 @@ jobs:
               canvas.restore()
               return"""
           gv = gv.replace("private fun drawGameOverOverlay(canvas: Canvas) {", lose_cutscene)
-
 
 
 
