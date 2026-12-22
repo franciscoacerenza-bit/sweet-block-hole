@@ -1689,148 +1689,150 @@ jobs:
               gv = gv[:last_brace] + "        if (screenState == 3) drawGameOverOverlay(canvas)\n    " + gv[last_brace:]
 
           
-          # Pantalla de Inicio AAA (Palacio Nocturno Crepuscular exacto a captura 2 + animacion + 4 idiomas + boton PLAY real)
-          gv = gv.replace("private var animTime = 0f", "private var animTime = 0f\n    private var selLang = 0")
-          gv = gv.replace("if (screenState != 1) return", "if (screenState <= 0) { animTime += kotlin.math.min(dt, 0.05f); return }\n        if (screenState != 1) return")
-          gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState <= 0 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            // Selector de los 4 idiomas\n            if (event.y in (hfS * 0.72f)..(hfS * 0.77f)) {\n                val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                if (idxL in 0..3) { selLang = idxL; sound.playBark(); return true }\n            }\n            // Boton PLAY ovalado verde\n            if (event.x in (wfS * 0.20f)..(wfS * 0.80f) && event.y in (hfS * 0.79f)..(hfS * 0.88f)) {\n                sound.playBark(); level = 1; score = 0; linesCleared = 0; moveTimer = maxMoveTime; screenState = 1; refillPit(); return true\n            }\n            return true\n        }")
+          # Pantalla de Inicio AAA (identica a captura 2 + 60fps animados + selector idioma + arranque real)
+          gv = gv.replace("private var animTime = 0f", "private var animTime = 0f\n    private var selLang = 0\n    private var menuClock = 0f")
+          gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState != 1 && screenState != 2 && screenState != 3) {\n            if (event.action == MotionEvent.ACTION_DOWN) {\n                val wfS = width.toFloat(); val hfS = height.toFloat()\n                if (event.y in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true\n                }\n            }\n            return true\n        }")
 
           start_aaa = """        super.onDraw(canvas)
-          if (screenState <= 0) {
+          if (screenState != 1 && screenState != 2 && screenState != 3) {
+            menuClock += 0.016f
             val wf = width.toFloat(); val hf = height.toFloat()
-            val horY = hf * 0.56f
-            paint.alpha = 255; paint.shader = null; paint.style = Paint.Style.FILL
+            val horY = hf * 0.54f
+            paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
 
-            // 1. Fondo Palacio Nocturno Crepuscular (purpura profundo -> magenta -> rosa crepuscular)
-            paint.shader = LinearGradient(0f, 0f, 0f, horY, intArrayOf(Color.parseColor("#160D33"), Color.parseColor("#3B1768"), Color.parseColor("#7E22CE"), Color.parseColor("#BE185D")), floatArrayOf(0f, 0.42f, 0.76f, 1f), Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, wf, horY, paint)
-            paint.shader = null
+            // 1. Cielo Palacio Nocturno Crepuscular (exacto a captura 2)
+            paint.shader = LinearGradient(0f, 0f, 0f, horY, intArrayOf(Color.parseColor("#180E36"), Color.parseColor("#3B1869"), Color.parseColor("#7E22CE"), Color.parseColor("#BE185D")), floatArrayOf(0f, 0.42f, 0.76f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, wf, horY, paint); paint.shader = null
 
-            // Haz de luz volumetrico central detras del agujero negro
-            val beamP = Path().apply { moveTo(wf * 0.36f, 0f); lineTo(wf * 0.64f, 0f); lineTo(wf * 0.80f, horY); lineTo(wf * 0.20f, horY); close() }
-            paint.shader = LinearGradient(0f, 0f, 0f, horY, Color.argb(65, 244, 114, 182), Color.argb(15, 255, 255, 255), Shader.TileMode.CLAMP)
+            // Haz de luz central detras del agujero negro
+            val beamP = Path().apply { moveTo(wf * 0.34f, 0f); lineTo(wf * 0.66f, 0f); lineTo(wf * 0.82f, horY); lineTo(wf * 0.18f, horY); close() }
+            paint.shader = LinearGradient(0f, 0f, 0f, horY, Color.argb(75, 244, 114, 182), Color.argb(10, 255, 255, 255), Shader.TileMode.CLAMP)
             canvas.drawPath(beamP, paint); paint.shader = null
 
-            // Estrellitas y destellos de 4 puntas en el cielo oscuro
-            for (st in 0 until 24) {
+            // Estrellitas de 4 puntas titilando
+            for (st in 0 until 22) {
                 val sx = wf * (((st * 37 + 13) % 94 + 3) / 100f)
-                val sy = horY * (((st * 43 + 7) % 88 + 5) / 100f)
-                val sa = (130 + kotlin.math.sin(animTime * 3.8f + st * 1.4f) * 110).toInt().coerceIn(40, 245)
-                val sr = if (st % 4 == 0) 13f else 7f
+                val sy = horY * (((st * 43 + 7) % 86 + 6) / 100f)
+                val sa = (140 + kotlin.math.sin(menuClock * 4f + st * 1.4f) * 110).toInt().coerceIn(45, 255)
+                val sr = if (st % 4 == 0) 14f else 7.5f
                 paint.color = if (st % 2 == 0) Color.argb(sa, 255, 255, 255) else Color.argb(sa, 253, 224, 71)
                 val starP = Path().apply { moveTo(sx, sy - sr); lineTo(sx + sr * 0.28f, sy - sr * 0.28f); lineTo(sx + sr, sy); lineTo(sx + sr * 0.28f, sy + sr * 0.28f); lineTo(sx, sy + sr); lineTo(sx - sr * 0.28f, sy + sr * 0.28f); lineTo(sx - sr, sy); lineTo(sx - sr * 0.28f, sy - sr * 0.28f); close() }
                 canvas.drawPath(starP, paint)
             }
 
-            // Arcos festoneados de crema colgados en la parte superior
-            paint.color = Color.parseColor("#311059")
-            canvas.drawRect(0f, 0f, wf, hf * 0.065f, paint)
-            val archCount = 5; val archW = wf / archCount
-            for (a in 0 until archCount) {
-                val acx = archW * (a + 0.5f)
-                paint.color = Color.parseColor("#FBCFE8")
-                canvas.drawCircle(acx, hf * 0.065f, archW * 0.48f, paint)
-                paint.color = Color.parseColor("#FFF5FA")
-                canvas.drawCircle(acx, hf * 0.055f, archW * 0.42f, paint)
+            // Arcos arquitectonicos festoneados arriba (curvos hacia arriba, exacto a captura 2)
+            val archP = Path().apply {
+                moveTo(0f, 0f); lineTo(wf, 0f); lineTo(wf, hf * 0.08f)
+                quadTo(wf * 0.84f, hf * 0.02f, wf * 0.68f, hf * 0.09f)
+                quadTo(wf * 0.50f, hf * 0.01f, wf * 0.32f, hf * 0.09f)
+                quadTo(wf * 0.16f, hf * 0.02f, 0f, hf * 0.08f)
+                close()
             }
+            paint.color = Color.parseColor("#3B166E"); canvas.drawPath(archP, paint)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#F9A8D4"); canvas.drawPath(archP, paint)
+            paint.style = Paint.Style.FILL
 
-            // 4 Columnas palaciegas de caramelo rayado en perspectiva (2 atras, 2 adelante inclinadas)
+            // 4 Columnas palaciegas cortas en perspectiva con base y capitel blancos (exacto a captura 2)
             val colSpecs = arrayOf(
-                floatArrayOf(0.28f, 0.14f, 0.54f, 0.045f, -3f),
-                floatArrayOf(0.72f, 0.14f, 0.54f, 0.045f, 3f),
-                floatArrayOf(0.08f, 0.10f, 0.58f, 0.068f, -5f),
-                floatArrayOf(0.92f, 0.10f, 0.58f, 0.068f, 5f)
+                floatArrayOf(0.28f, 0.28f, 0.53f, 0.048f, -3f),
+                floatArrayOf(0.72f, 0.28f, 0.53f, 0.048f, 3f),
+                floatArrayOf(0.11f, 0.25f, 0.55f, 0.072f, -5f),
+                floatArrayOf(0.89f, 0.25f, 0.55f, 0.072f, 5f)
             )
             for (cs in colSpecs) {
                 val cx = wf * cs[0]; val topY = hf * cs[1]; val botY = hf * cs[2]; val cw = wf * cs[3]
                 canvas.save(); canvas.rotate(cs[4], cx, (topY + botY) * 0.5f)
                 paint.color = Color.parseColor("#FFF1F7"); canvas.drawRect(cx - cw * 0.5f, topY, cx + cw * 0.5f, botY, paint)
                 paint.color = Color.parseColor("#F472B6")
-                var sy = topY + 18f
-                while (sy < botY - 16f) { canvas.drawRect(cx - cw * 0.5f, sy, cx + cw * 0.5f, sy + 16f, paint); sy += 38f }
-                paint.color = Color.parseColor("#FDE047")
-                canvas.drawRoundRect(RectF(cx - cw * 0.68f, topY - 10f, cx + cw * 0.68f, topY + 10f), 8f, 8f, paint)
-                canvas.drawRoundRect(RectF(cx - cw * 0.68f, botY - 10f, cx + cw * 0.68f, botY + 10f), 8f, 8f, paint)
+                var sy = topY + 16f
+                while (sy < botY - 14f) { canvas.drawRect(cx - cw * 0.5f, sy, cx + cw * 0.5f, sy + 16f, paint); sy += 38f }
+                paint.color = Color.parseColor("#FFF8FB")
+                canvas.drawRoundRect(RectF(cx - cw * 0.78f, topY - 12f, cx + cw * 0.78f, topY + 12f), 10f, 10f, paint)
+                canvas.drawRoundRect(RectF(cx - cw * 0.82f, botY - 12f, cx + cw * 0.82f, botY + 14f), 10f, 10f, paint)
                 canvas.restore()
             }
 
-            // 2. Piso vitrificado oscuro en perspectiva con cuadricula luminosa rosa-violeta y reflejos
-            paint.shader = LinearGradient(0f, horY, 0f, hf, intArrayOf(Color.parseColor("#24124A"), Color.parseColor("#1A0B38"), Color.parseColor("#0F0624")), null, Shader.TileMode.CLAMP)
+            // 2. Piso vitrificado oscuro con cuadricula neon rosa-violeta
+            paint.shader = LinearGradient(0f, horY, 0f, hf, intArrayOf(Color.parseColor("#24124A"), Color.parseColor("#180A33"), Color.parseColor("#0D051F")), null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, horY, wf, hf, paint); paint.shader = null
-            // Reflejo rosado central en el piso
-            paint.shader = RadialGradient(wf * 0.5f, horY + 40f, wf * 0.55f, Color.argb(95, 244, 114, 182), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            paint.shader = RadialGradient(wf * 0.5f, horY + 30f, wf * 0.55f, Color.argb(115, 244, 114, 182), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, horY, wf, hf, paint); paint.shader = null
-            // Lineas de perspectiva fugando hacia el centro + lineas horizontales
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.argb(95, 244, 114, 182)
-            for (g in -5..5) {
-                canvas.drawLine(wf * (0.5f + g * 0.08f), horY, wf * (0.5f + g * 0.24f), hf, paint)
-            }
-            for (r in 1..6) {
-                val t = r / 6f; val ry = horY + (t * t) * (hf - horY)
-                canvas.drawLine(0f, ry, wf, ry, paint)
-            }
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.argb(105, 244, 114, 182)
+            for (g in -5..5) { canvas.drawLine(wf * (0.5f + g * 0.08f), horY, wf * (0.5f + g * 0.24f), hf, paint) }
+            for (r in 1..6) { val t = r / 6f; val ry = horY + (t * t) * (hf - horY); canvas.drawLine(0f, ry, wf, ry, paint) }
             paint.style = Paint.Style.FILL
-            // 3. Agujero Negro Central con anillo luminoso diagonal y animacion viva
+            // 3. Agujero Negro NEGRO PURO (#04010A) con anillo partido detras/delante
             val holeX3 = wf * 0.50f; val holeY3 = hf * 0.43f
-            val hr3 = wf * 0.17f
-            val pulse3 = 1f + kotlin.math.sin(animTime * 4f) * 0.05f
-            paint.shader = RadialGradient(holeX3, holeY3, hr3 * pulse3, intArrayOf(Color.parseColor("#05010D"), Color.parseColor("#160736"), Color.parseColor("#7C3AED"), Color.parseColor("#F472B6")), floatArrayOf(0f, 0.65f, 0.86f, 1f), Shader.TileMode.CLAMP)
+            val hr3 = wf * 0.165f
+            val pulse3 = 1f + kotlin.math.sin(menuClock * 4f) * 0.045f
+            val ringTilt = -18f + kotlin.math.sin(menuClock * 2.2f) * 4f
+            // Mitad trasera del anillo (detras del agujero)
+            canvas.save(); canvas.rotate(ringTilt, holeX3, holeY3)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.argb(200, 125, 211, 252)
+            canvas.drawArc(RectF(holeX3 - hr3 * 1.55f, holeY3 - hr3 * 0.36f, holeX3 + hr3 * 1.55f, holeY3 + hr3 * 0.36f), 180f, 180f, false, paint)
+            canvas.restore()
+            // Esfera NEGRA PURA con aura violeta-rosa
+            paint.style = Paint.Style.FILL; paint.alpha = 255
+            paint.shader = RadialGradient(holeX3, holeY3, hr3 * pulse3, intArrayOf(Color.BLACK, Color.parseColor("#090214"), Color.parseColor("#5B21B6"), Color.parseColor("#F472B6")), floatArrayOf(0f, 0.74f, 0.90f, 1f), Shader.TileMode.CLAMP)
             canvas.drawCircle(holeX3, holeY3, hr3 * pulse3, paint); paint.shader = null
-            // Anillo orbital luminoso inclinado girando
-            canvas.save(); canvas.rotate(-18f + kotlin.math.sin(animTime * 2f) * 4f, holeX3, holeY3)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.argb(185, 165, 243, 252)
-            canvas.drawOval(RectF(holeX3 - hr3 * 1.48f, holeY3 - hr3 * 0.34f, holeX3 + hr3 * 1.48f, holeY3 + hr3 * 0.34f), paint)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#F472B6")
+            canvas.drawCircle(holeX3, holeY3, hr3 * pulse3, paint)
+            // Mitad delantera del anillo (pasa por delante del agujero)
+            canvas.save(); canvas.rotate(ringTilt, holeX3, holeY3)
+            paint.strokeWidth = 11f; paint.color = Color.argb(220, 165, 243, 252)
+            canvas.drawArc(RectF(holeX3 - hr3 * 1.55f, holeY3 - hr3 * 0.36f, holeX3 + hr3 * 1.55f, holeY3 + hr3 * 0.36f), 0f, 180f, false, paint)
             paint.strokeWidth = 4f; paint.color = Color.WHITE
-            canvas.drawOval(RectF(holeX3 - hr3 * 1.48f, holeY3 - hr3 * 0.34f, holeX3 + hr3 * 1.48f, holeY3 + hr3 * 0.34f), paint)
+            canvas.drawArc(RectF(holeX3 - hr3 * 1.55f, holeY3 - hr3 * 0.36f, holeX3 + hr3 * 1.55f, holeY3 + hr3 * 0.36f), 0f, 180f, false, paint)
             canvas.restore()
             // Carita kawaii del agujero negro
             paint.style = Paint.Style.FILL; paint.color = Color.WHITE
-            canvas.drawCircle(holeX3 - 26f, holeY3 - 6f, 12f, paint); canvas.drawCircle(holeX3 + 26f, holeY3 - 6f, 12f, paint)
-            paint.color = Color.parseColor("#160736")
-            canvas.drawCircle(holeX3 - 24f, holeY3 - 5f, 7f, paint); canvas.drawCircle(holeX3 + 24f, holeY3 - 5f, 7f, paint)
+            canvas.drawCircle(holeX3 - 26f, holeY3 - 8f, 13f, paint); canvas.drawCircle(holeX3 + 26f, holeY3 - 8f, 13f, paint)
+            paint.color = Color.BLACK
+            canvas.drawCircle(holeX3 - 24f, holeY3 - 7f, 7.5f, paint); canvas.drawCircle(holeX3 + 24f, holeY3 - 7f, 7.5f, paint)
             paint.color = Color.WHITE
-            canvas.drawCircle(holeX3 - 27f, holeY3 - 8f, 2.8f, paint); canvas.drawCircle(holeX3 + 21f, holeY3 - 8f, 2.8f, paint)
+            canvas.drawCircle(holeX3 - 27f, holeY3 - 10f, 3f, paint); canvas.drawCircle(holeX3 + 21f, holeY3 - 10f, 3f, paint)
             paint.color = Color.parseColor("#FF4D94")
-            canvas.drawOval(RectF(holeX3 - 11f, holeY3 + 8f, holeX3 + 11f, holeY3 + 22f), paint)
+            canvas.drawOval(RectF(holeX3 - 11f, holeY3 + 6f, holeX3 + 11f, holeY3 + 20f), paint)
 
-            // 4. Perrita Coronada a la IZQUIERDA sobre pedestal brillante (saltando animada)
-            val dogX = wf * 0.20f; val dogY = hf * 0.56f
-            val bob = kotlin.math.sin(animTime * 4.5f) * 9f
-            // Pedestal dorado y crema bajo la perrita
-            paint.color = Color.parseColor("#F59E0B"); canvas.drawOval(RectF(dogX - 78f, dogY + 62f, dogX + 78f, dogY + 98f), paint)
-            paint.color = Color.parseColor("#FFF8FB"); canvas.drawOval(RectF(dogX - 74f, dogY + 54f, dogX + 74f, dogY + 88f), paint)
-            canvas.save()
-            canvas.translate(dogX, dogY + bob)
-            canvas.scale(1.38f, 1.38f)
-            paint.color = Color.parseColor("#A47148"); canvas.drawOval(RectF(-66f, -34f, -34f, 22f), paint); canvas.drawOval(RectF(34f, -34f, 66f, 22f), paint)
-            paint.color = Color.parseColor("#FFF8F0"); canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#8D5524"); canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
+            // 4. Perrita Coronada sobre pedestal brillante (exacta a captura 2 con hocico blanco y mancha izquierda)
+            val dogX = wf * 0.21f; val dogY = hf * 0.55f
+            val bob = kotlin.math.sin(menuClock * 4.5f) * 10f
+            paint.color = Color.parseColor("#F59E0B"); canvas.drawOval(RectF(dogX - 84f, dogY + 68f, dogX + 84f, dogY + 106f), paint)
+            paint.color = Color.parseColor("#FFF8FB"); canvas.drawOval(RectF(dogX - 80f, dogY + 58f, dogX + 80f, dogY + 94f), paint)
+            canvas.save(); canvas.translate(dogX, dogY + bob); canvas.scale(1.48f, 1.48f)
+            paint.color = Color.parseColor("#8D5524"); canvas.drawOval(RectF(-64f, -32f, -34f, 22f), paint); canvas.drawOval(RectF(34f, -32f, 64f, 22f), paint)
+            paint.color = Color.parseColor("#FFFDF9"); canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#78350F"); canvas.drawOval(RectF(-38f, 16f, 38f, 76f), paint)
             canvas.drawLine(-14f, 48f, -14f, 72f, paint); canvas.drawLine(0f, 50f, 0f, 75f, paint); canvas.drawLine(14f, 48f, 14f, 72f, paint)
-            paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E63"); canvas.drawRoundRect(RectF(-34f, 12f, 34f, 26f), 8f, 8f, paint)
+            paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(-34f, 12f, 34f, 26f), 8f, 8f, paint)
             paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(0f, 22f, 8f, paint)
             paint.color = Color.parseColor("#FFFDF9"); canvas.drawCircle(0f, -22f, 46f, paint)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#8D5524"); canvas.drawCircle(0f, -22f, 46f, paint)
-            paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#A47148"); canvas.drawCircle(18f, -24f, 19f, paint)
+            // Mancha marron grande cubriendo el ojo IZQUIERDO (exacto a captura 2)
+            paint.color = Color.parseColor("#8D5524"); canvas.drawCircle(-19f, -25f, 21f, paint)
+            // Hocico blanco sobresaliente ovalado en el frente
+            paint.color = Color.WHITE; canvas.drawOval(RectF(-18f, -18f, 18f, 6f), paint)
+            // Corona dorada de 3 puntas
             val crP = Path().apply { moveTo(-24f, -62f); lineTo(-28f, -88f); lineTo(-12f, -74f); lineTo(0f, -92f); lineTo(12f, -74f); lineTo(28f, -88f); lineTo(24f, -62f); close() }
             paint.color = Color.parseColor("#FACC15"); canvas.drawPath(crP, paint)
             paint.color = Color.parseColor("#FF2E63"); canvas.drawCircle(0f, -72f, 4.5f, paint)
+            // Ojos brillantes, mejillas, naricita y sonrisa
             paint.color = Color.parseColor("#3D1A0A"); canvas.drawCircle(-18f, -24f, 6.5f, paint); canvas.drawCircle(18f, -24f, 6.5f, paint)
             paint.color = Color.WHITE; canvas.drawCircle(-20f, -27f, 2.5f, paint); canvas.drawCircle(16f, -27f, 2.5f, paint)
-            paint.color = Color.argb(185, 255, 105, 165); canvas.drawOval(RectF(-34f, -15f, -16f, -6f), paint); canvas.drawOval(RectF(16f, -15f, 34f, -6f), paint)
-            paint.color = Color.parseColor("#3D1A0A"); canvas.drawOval(RectF(-5f, -14f, 5f, -8f), paint)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.strokeCap = Paint.Cap.ROUND; canvas.drawArc(RectF(-10f, -10f, 10f, 2f), 15f, 150f, false, paint)
-            paint.style = Paint.Style.FILL
-            canvas.restore()
+            paint.color = Color.argb(185, 255, 105, 165); canvas.drawOval(RectF(-34f, -14f, -18f, -5f), paint); canvas.drawOval(RectF(18f, -14f, 34f, -5f), paint)
+            paint.color = Color.parseColor("#3D1A0A"); canvas.drawOval(RectF(-5f, -15f, 5f, -9f), paint)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.strokeCap = Paint.Cap.ROUND; canvas.drawArc(RectF(-9f, -11f, 9f, 0f), 15f, 150f, false, paint)
+            paint.style = Paint.Style.FILL; canvas.restore()
 
-            // 5. Tortitas 3D glaseadas saltando a la derecha en perspectiva (como en captura 2)
+            // 5. Tortitas 3D GRANDES (58f-68f) saltando a la derecha
             val flavors3 = CakeFlavor.values()
-            val cBounce1 = kotlin.math.abs(kotlin.math.sin(animTime * 3.6f)) * 12f
-            val cBounce2 = kotlin.math.abs(kotlin.math.sin(animTime * 3.6f + 1.2f)) * 14f
-            val cBounce3 = kotlin.math.abs(kotlin.math.sin(animTime * 3.6f + 2.4f)) * 10f
-            drawKawaiiCake(canvas, wf * 0.80f, hf * 0.51f - cBounce1, 38f, flavors3[3 % flavors3.size])
-            drawKawaiiCake(canvas, wf * 0.66f, hf * 0.62f - cBounce2, 48f, flavors3[0 % flavors3.size])
-            drawKawaiiCake(canvas, wf * 0.84f, hf * 0.65f - cBounce3, 44f, flavors3[1 % flavors3.size])
+            val cB1 = kotlin.math.abs(kotlin.math.sin(menuClock * 3.8f)) * 16f
+            val cB2 = kotlin.math.abs(kotlin.math.sin(menuClock * 3.8f + 1.2f)) * 18f
+            val cB3 = kotlin.math.abs(kotlin.math.sin(menuClock * 3.8f + 2.4f)) * 14f
+            drawKawaiiCake(canvas, wf * 0.80f, hf * 0.50f - cB1, 52f, flavors3[3 % flavors3.size])
+            drawKawaiiCake(canvas, wf * 0.65f, hf * 0.61f - cB2, 64f, flavors3[0 % flavors3.size])
+            drawKawaiiCake(canvas, wf * 0.85f, hf * 0.64f - cB3, 58f, flavors3[1 % flavors3.size])
 
-            // 6. Titulo SWEET / BLOCK HOLE exacto como en captura 2
+            // 6. Titulo SWEET / BLOCK HOLE + 4 idiomas + Boton ovalado verde PLAY
             paint.textAlign = Paint.Align.CENTER
             paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
             paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
@@ -1846,14 +1848,13 @@ jobs:
             paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#BAE6FD")
             canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.245f, paint)
 
-            // 7. Selector compacto de los 4 idiomas + Boton ovalado verde PLAY
             val langs = arrayOf("English", "Castellano", "Português", "中文")
             val lW = wf * 0.205f; val lGap = wf * 0.015f; val lStart = wf * 0.065f
-            val lTop = hf * 0.72f; val lBot = hf * 0.768f
+            val lTop = hf * 0.695f; val lBot = hf * 0.745f
             for (li in 0 until 4) {
                 val x1 = lStart + li * (lW + lGap); val x2 = x1 + lW
                 val active = (selLang == li)
-                paint.color = if (active) Color.parseColor("#FDE047") else Color.argb(180, 255, 255, 255)
+                paint.color = if (active) Color.parseColor("#FDE047") else Color.argb(200, 255, 255, 255)
                 canvas.drawRoundRect(RectF(x1, lTop, x2, lBot), 20f, 20f, paint)
                 paint.style = Paint.Style.STROKE; paint.strokeWidth = if (active) 4f else 2.5f
                 paint.color = if (active) Color.parseColor("#F59E0B") else Color.parseColor("#F472B6")
@@ -1863,27 +1864,30 @@ jobs:
                 canvas.drawText(langs[li], (x1 + x2) * 0.5f, (lTop + lBot) * 0.5f + 8f, paint)
             }
 
-            val btnL = wf * 0.20f; val btnR = wf * 0.80f
-            val btnT = hf * 0.79f; val btnB = hf * 0.88f
-            val btnPulse = 1f + kotlin.math.sin(animTime * 5.5f) * 0.025f
+            val btnL = wf * 0.18f; val btnR = wf * 0.82f
+            val btnT = hf * 0.77f; val btnB = hf * 0.87f
+            val btnPulse = 1f + kotlin.math.sin(menuClock * 5.5f) * 0.03f
             canvas.save(); canvas.scale(btnPulse, btnPulse, wf * 0.5f, (btnT + btnB) * 0.5f)
-            paint.color = Color.argb(110, 6, 78, 59); canvas.drawRoundRect(RectF(btnL, btnT + 8f, btnR, btnB + 10f), 55f, 55f, paint)
+            paint.color = Color.argb(120, 6, 78, 59); canvas.drawRoundRect(RectF(btnL, btnT + 8f, btnR, btnB + 10f), 55f, 55f, paint)
             val gBtn = RectF(btnL, btnT, btnR, btnB)
             paint.shader = LinearGradient(0f, gBtn.top, 0f, gBtn.bottom, Color.parseColor("#4ADE80"), Color.parseColor("#16A34A"), Shader.TileMode.CLAMP)
             canvas.drawRoundRect(gBtn, 55f, 55f, paint); paint.shader = null
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawRoundRect(gBtn, 55f, 55f, paint)
-            paint.style = Paint.Style.FILL; paint.color = Color.argb(130, 255, 255, 255)
+            paint.style = Paint.Style.FILL; paint.color = Color.argb(145, 255, 255, 255)
             canvas.drawRoundRect(RectF(gBtn.left + 24f, gBtn.top + 8f, gBtn.right - 24f, gBtn.top + 18f), 8f, 8f, paint)
             val playWords = arrayOf("▶ PLAY", "▶ JUGAR", "▶ JOGAR", "▶ 开始")
-            paint.textSize = 52f
+            paint.textSize = 54f
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#064E3B")
-            canvas.drawText(playWords[selLang], wf * 0.5f, (btnT + btnB) * 0.5f + 17f, paint)
+            canvas.drawText(playWords[selLang], wf * 0.5f, (btnT + btnB) * 0.5f + 18f, paint)
             paint.style = Paint.Style.FILL; paint.color = Color.WHITE
-            canvas.drawText(playWords[selLang], wf * 0.5f, (btnT + btnB) * 0.5f + 17f, paint)
+            canvas.drawText(playWords[selLang], wf * 0.5f, (btnT + btnB) * 0.5f + 18f, paint)
             canvas.restore()
+            postInvalidateOnAnimation()
             return
           }"""
           gv = gv.replace("        super.onDraw(canvas)", start_aaa, 1)
+
+
 
 
 
