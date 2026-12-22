@@ -1879,6 +1879,222 @@ jobs:
               hook_0 = "{\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            val tx = " + p_ote + ".x; val ty = " + p_ote + ".y\n            if (" + p_ote + ".action == MotionEvent.ACTION_DOWN) {\n                if (ty in (hfS * 0.68f)..(hfS * 0.76f)) {\n                    val idxL = ((tx - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (tx in (wfS * 0.15f)..(wfS * 0.85f) && ty in (hfS * 0.76f)..(hfS * 0.89f)) {\n                    lang = selLang; sound.bgmMode = 1; sound.startBgm(); sound.playBark(); startNewGame(); invalidate(); return true\n                }\n            }\n            return true\n        }"
               gv = gv[:b_ote] + hook_0 + gv[b_ote+1:]
 
+          # === INTEGRACION DE LOS 6 MINIJUEGOS (Menu desde Inicio + Ronda Bonus cada 2 niveles) ===
+          gv = gv.replace("private var selLang = 0", "private var selLang = 0\n    private var mgActive = 0\n    private var mgFromCampaign = false\n    private var mgTimer = 0f\n    private var mgScore = 0\n    private var mgCombo = 0\n    private var mgPlayerX = 0.5f\n    private var mgPlayerY = 0.5f\n    private var mgVelY = 0f\n    private var mgJumps = 0\n    private var mgRotIdx = 0\n    private val mgItems = mutableListOf<FloatArray>()\n    private val mgBoard = IntArray(9) { 0 }\n    private var mgTurn = 1\n    private var mgWinner = 0\n    private val mgStack = mutableListOf<FloatArray>()\n    private var mgSwingX = 0.5f\n    private var mgSwingDir = 1f\n    private var mgCurrW = 0.34f")
+          gv = gv.replace("levelCutsceneTimer = 0f; level++; linesCleared = 0; moveTimer = maxMoveTime; refillPit(); sound.playBark(); screenState = 1; return true", "levelCutsceneTimer = 0f; level++; linesCleared = 0; moveTimer = maxMoveTime; refillPit(); sound.playBark(); if (level % 2 == 1 && level > 1) { mgRotIdx = (mgRotIdx % 6) + 1; startMinigame(mgRotIdx, true) } else { screenState = 1 }; return true")
+
+          mg_helpers = """private fun startMinigame(id: Int, campaign: Boolean) {
+              mgActive = id; mgFromCampaign = campaign; mgTimer = 15f; mgScore = 0; mgCombo = 0
+              mgPlayerX = 0.5f; mgPlayerY = 0.5f; mgVelY = 0f; mgJumps = 0
+              mgItems.clear(); mgBoard.fill(0); mgTurn = 1; mgWinner = 0
+              mgStack.clear(); mgSwingX = 0.25f; mgSwingDir = 1f; mgCurrW = 0.36f
+              if (id == 3) { for (i in 0 until 6) mgItems.add(floatArrayOf(0f, 0f, 0f, i.toFloat())) }
+              if (id == 6) { mgStack.add(floatArrayOf(0.5f, 0.36f, 0f)) }
+              screenState = 5; invalidate()
+          }
+          private fun finishMinigame() {
+              score += mgScore; mgActive = 0
+              if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 } else { screenState = 0 }
+              invalidate()
+          }"""
+          gv = gv.replace("private fun startNewGame()", mg_helpers + "\n    fun startNewGame()")
+          mg_update_touch = """if (screenState == 5) {
+            val sDt = kotlin.math.min(dt, 0.05f)
+            if (mgActive in 1..4) {
+                mgTimer -= sDt
+                if (mgTimer <= 0f) { finishMinigame(); return }
+            }
+            if (mgActive == 1) {
+                if (kotlin.random.Random.nextFloat() < sDt * 2.8f) mgItems.add(floatArrayOf(0.1f + kotlin.random.Random.nextFloat() * 0.8f, 0.08f, if (kotlin.random.Random.nextFloat() < 0.22f) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                val it1 = mgItems.iterator()
+                while (it1.hasNext()) {
+                    val o = it1.next(); o[1] += sDt * 0.58f
+                    if (kotlin.math.abs(o[0] - mgPlayerX) < 0.11f && o[1] in 0.78f..0.88f) {
+                        if (o[2] == 0f) { mgCombo++; mgScore += 15 * mgCombo.coerceAtMost(5); sound.playEat() } else { mgCombo = 0; sound.playWhimper() }
+                        it1.remove()
+                    } else if (o[1] > 1.02f) it1.remove()
+                }
+            } else if (mgActive == 2) {
+                while (mgItems.size < 14) mgItems.add(floatArrayOf(0.1f + kotlin.random.Random.nextFloat() * 0.8f, 0.16f + kotlin.random.Random.nextFloat() * 0.72f, if (kotlin.random.Random.nextFloat() < 0.2f) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                val it2 = mgItems.iterator()
+                while (it2.hasNext()) {
+                    val o = it2.next()
+                    if (kotlin.math.hypot(o[0] - mgPlayerX, o[1] - mgPlayerY) < 0.13f) {
+                        mgScore += if (o[2] == 1f) 50 else 15; sound.playEat(); it2.remove()
+                    }
+                }
+            } else if (mgActive == 3) {
+                for (o in mgItems) {
+                    if (o[1] > 0f) { o[1] -= sDt; if (o[1] <= 0f) o[0] = 0f }
+                    else if (kotlin.random.Random.nextFloat() < sDt * 1.4f) { o[0] = 1f; o[1] = 1.15f; o[2] = if (kotlin.random.Random.nextFloat() < 0.24f) 1f else 0f }
+                }
+            } else if (mgActive == 4) {
+                mgVelY += 1.95f * sDt; mgPlayerY += mgVelY * sDt
+                if (mgPlayerY >= 0.72f) { mgPlayerY = 0.72f; mgVelY = 0f; mgJumps = 0 }
+                if (kotlin.random.Random.nextFloat() < sDt * 1.6f) mgItems.add(floatArrayOf(1.08f, if (kotlin.random.Random.nextFloat() < 0.55f) 0.72f else 0.50f, if (kotlin.random.Random.nextFloat() < 0.5f) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                val it4 = mgItems.iterator()
+                while (it4.hasNext()) {
+                    val o = it4.next(); o[0] -= sDt * 0.65f
+                    if (kotlin.math.abs(o[0] - 0.22f) < 0.08f && kotlin.math.abs(o[1] - mgPlayerY) < 0.09f) {
+                        if (o[2] == 0f) { mgScore += 25; sound.playEat() } else { mgScore = (mgScore - 20).coerceAtLeast(0); sound.playWhimper() }
+                        it4.remove()
+                    } else if (o[0] < -0.1f) it4.remove()
+                }
+            } else if (mgActive == 5 && mgTurn == 2 && mgWinner == 0) {
+                mgTimer -= sDt
+                if (mgTimer <= 14.4f) {
+                    val empty = (0 until 9).filter { mgBoard[it] == 0 }
+                    if (empty.isNotEmpty()) { mgBoard[empty.random()] = 2; sound.playPlace() }
+                    val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                    for (ln in lines) if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) mgWinner = mgBoard[ln[0]]
+                    if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                    mgTurn = 1
+                }
+            } else if (mgActive == 6 && mgWinner == 0) {
+                mgSwingX += mgSwingDir * sDt * (0.65f + mgStack.size * 0.04f)
+                if (mgSwingX > 0.82f) { mgSwingX = 0.82f; mgSwingDir = -1f }
+                if (mgSwingX < 0.18f) { mgSwingX = 0.18f; mgSwingDir = 1f }
+            }
+            return
+          }"""
+          gv = gv.replace("if (screenState <= 0) { animTime += kotlin.math.min(dt, 0.05f); return }", "if (screenState <= 0) { animTime += kotlin.math.min(dt, 0.05f); return }\n        " + mg_update_touch)
+
+          mg_touch_hook = """if (screenState == 4 && event.action == MotionEvent.ACTION_DOWN) {
+                val wfM = width.toFloat(); val hfM = height.toFloat()
+                if (event.y in (hfM * 0.86f)..(hfM * 0.94f)) { screenState = 0; invalidate(); return true }
+                for (idxM in 0 until 6) {
+                    val col = idxM % 2; val row = idxM / 2
+                    val cL = wfM * (0.07f + col * 0.45f); val cR = cL + wfM * 0.41f
+                    val cT = hfM * (0.20f + row * 0.21f); val cB = cT + hfM * 0.18f
+                    if (event.x in cL..cR && event.y in cT..cB) { sound.playBark(); startMinigame(idxM + 1, false); return true }
+                }
+                return true
+            }
+            if (screenState == 5) {
+                val wfM = width.toFloat(); val hfM = height.toFloat()
+                if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f) { finishMinigame(); return true }
+                if (mgActive == 1 && (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE)) { mgPlayerX = (event.x / wfM).coerceIn(0.12f, 0.88f); return true }
+                if (mgActive == 2 && (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE)) { mgPlayerX = (event.x / wfM).coerceIn(0.12f, 0.88f); mgPlayerY = (event.y / hfM).coerceIn(0.16f, 0.88f); return true }
+                if (mgActive == 3 && event.action == MotionEvent.ACTION_DOWN) {
+                    for (o in mgItems) if (o[0] == 1f) {
+                        val idxH = o[3].toInt(); val hx = wfM * (0.26f + (idxH % 2) * 0.48f); val hy = hfM * (0.32f + (idxH / 2) * 0.22f)
+                        if (kotlin.math.hypot(event.x - hx, event.y - hy) < 115f) {
+                            if (o[2] == 0f) { mgScore += 25; sound.playEat() } else { mgScore = (mgScore - 20).coerceAtLeast(0); sound.playWhimper() }
+                            o[0] = 0f; o[1] = 0f
+                        }
+                    }
+                    return true
+                }
+                if (mgActive == 4 && event.action == MotionEvent.ACTION_DOWN && mgJumps < 2) { mgVelY = -0.88f; mgJumps++; sound.playBark(); return true }
+                if (mgActive == 5 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) { if (mgWinner == 1) mgScore += 100; finishMinigame(); return true }
+                    if (mgTurn == 1) {
+                        val bL = wfM * 0.14f; val cell = (wfM * 0.72f) / 3f; val bT = hfM * 0.34f
+                        val c = ((event.x - bL) / cell).toInt(); val r = ((event.y - bT) / cell).toInt()
+                        if (c in 0..2 && r in 0..2 && mgBoard[r * 3 + c] == 0) {
+                            mgBoard[r * 3 + c] = 1; sound.playPlace()
+                            val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                            for (ln in lines) if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) mgWinner = mgBoard[ln[0]]
+                            if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                            if (mgWinner == 0) { mgTurn = 2; mgTimer = 15f }
+                        }
+                    }
+                    return true
+                }
+                if (mgActive == 6 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) { finishMinigame(); return true }
+                    val top = mgStack.last(); val diff = kotlin.math.abs(mgSwingX - top[0])
+                    if (diff < (top[1] + mgCurrW) * 0.48f) {
+                        val newW = (mgCurrW - diff * 0.65f).coerceAtLeast(0.10f)
+                        mgStack.add(floatArrayOf(mgSwingX, newW, (mgStack.size % 6).toFloat())); mgCurrW = newW; mgScore += 30; sound.playPlace()
+                    } else { mgWinner = 2; sound.playWhimper() }
+                    return true
+                }
+                return true
+            }"""
+          gv = gv.replace("if (screenState == 0) {", "if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN && event.x in (width * 0.24f)..(width * 0.76f) && event.y in (height * 0.89f)..(height * 0.96f)) { sound.playBark(); screenState = 4; invalidate(); return true }\n        " + mg_touch_hook + "\n        if (screenState == 0) {")
+          # Boton MINIGAMES en la pantalla de inicio (debajo de PLAY)
+          btn_mg_start = """val mgBtnL = wf * 0.24f; val mgBtnR = wf * 0.76f; val mgBtnT = hf * 0.89f; val mgBtnB = hf * 0.955f
+            paint.shader = LinearGradient(0f, mgBtnT, 0f, mgBtnB, Color.parseColor("#C084FC"), Color.parseColor("#7E22CE"), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(RectF(mgBtnL, mgBtnT, mgBtnR, mgBtnB), 40f, 40f, paint); paint.shader = null
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.WHITE
+            canvas.drawRoundRect(RectF(mgBtnL, mgBtnT, mgBtnR, mgBtnB), 40f, 40f, paint)
+            paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 36f; paint.color = Color.WHITE
+            canvas.drawText("★ MINIGAMES", wf * 0.5f, (mgBtnT + mgBtnB) * 0.5f + 12f, paint)
+            postInvalidateOnAnimation()"""
+          gv = gv.replace("postInvalidateOnAnimation()", btn_mg_start, 1)
+
+          # Renderizado del Selector de Minijuegos (screenState == 4) y de los 6 Minijuegos (screenState == 5)
+          mg_render = """if (screenState == 4 || screenState == 5) {
+              val wfM = width.toFloat(); val hfM = height.toFloat()
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#2E1065"), Color.parseColor("#6D28D9"), Color.parseColor("#DB2777")), null, Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+              paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+              if (screenState == 4) {
+                  paint.textSize = 54f; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.12f, paint)
+                  val titles = arrayOf("1. CAKE RAIN", "2. HOLE FRENZY", "3. WHACK TREAT", "4. PUPPY DASH", "5. TIC TAC TOE", "6. CAKE TOWER")
+                  for (i in 0 until 6) {
+                      val col = i % 2; val row = i / 2
+                      val cL = wfM * (0.07f + col * 0.45f); val cR = cL + wfM * 0.41f
+                      val cT = hfM * (0.20f + row * 0.21f); val cB = cT + hfM * 0.18f
+                      paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#FF75A8"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
+                      paint.style = Paint.Style.FILL; drawKawaiiCake(canvas, (cL + cR) * 0.5f, cT + (cB - cT) * 0.40f, 34f, CakeFlavor.values()[i % CakeFlavor.values().size])
+                      paint.textSize = 26f; paint.color = Color.parseColor("#4C0519"); canvas.drawText(titles[i], (cL + cR) * 0.5f, cB - 22f, paint)
+                  }
+                  paint.color = Color.parseColor("#F43F5E"); canvas.drawRoundRect(RectF(wfM * 0.25f, hfM * 0.86f, wfM * 0.75f, hfM * 0.94f), 36f, 36f, paint)
+                  paint.textSize = 38f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, hfM * 0.912f, paint)
+              } else {
+                  paint.textSize = 38f; paint.color = Color.WHITE
+                  val hudTxt = if (mgActive in 1..4) "TIME: ${kotlin.math.ceil(mgTimer).toInt()}s   PTS: $mgScore" else "PTS: $mgScore"
+                  canvas.drawText(hudTxt, wfM * 0.42f, hfM * 0.065f, paint)
+                  paint.color = Color.parseColor("#F43F5E"); canvas.drawRoundRect(RectF(wfM * 0.74f, hfM * 0.025f, wfM * 0.96f, hfM * 0.085f), 22f, 22f, paint)
+                  paint.textSize = 28f; paint.color = Color.WHITE; canvas.drawText("EXIT", wfM * 0.85f, hfM * 0.065f, paint)
+                  val flvs = CakeFlavor.values()
+                  if (mgActive == 1) {
+                      for (o in mgItems) { if (o[2] == 0f) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], 36f, flvs[o[3].toInt() % flvs.size]) else { paint.color = Color.DKGRAY; canvas.drawCircle(wfM * o[0], hfM * o[1], 28f, paint) } }
+                      drawAnimePuppy(canvas, wfM * mgPlayerX, hfM * 0.83f, 68f, true)
+                  } else if (mgActive == 2) {
+                      for (o in mgItems) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], if (o[2] == 1f) 42f else 30f, flvs[o[3].toInt() % flvs.size])
+                      drawAnimeBlackHole(canvas, wfM * mgPlayerX, hfM * mgPlayerY, 72f)
+                  } else if (mgActive == 3) {
+                      for (o in mgItems) {
+                          val idxH = o[3].toInt(); val hx = wfM * (0.26f + (idxH % 2) * 0.48f); val hy = hfM * (0.32f + (idxH / 2) * 0.22f)
+                          paint.color = Color.BLACK; canvas.drawOval(RectF(hx - 85f, hy - 48f, hx + 85f, hy + 48f), paint)
+                          if (o[0] == 1f) { if (o[2] == 0f) drawKawaiiCake(canvas, hx, hy - 14f, 44f, flvs[idxH % flvs.size]) else { paint.color = Color.RED; canvas.drawCircle(hx, hy - 14f, 36f, paint) } }
+                      }
+                  } else if (mgActive == 4) {
+                      paint.color = Color.parseColor("#FF85B3"); canvas.drawRect(0f, hfM * 0.78f, wfM, hfM, paint)
+                      drawAnimePuppy(canvas, wfM * 0.22f, hfM * mgPlayerY, 64f, true)
+                      for (o in mgItems) { if (o[2] == 0f) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], 34f, flvs[o[3].toInt() % flvs.size]) else drawAnimeBlackHole(canvas, wfM * o[0], hfM * o[1], 42f) }
+                  } else if (mgActive == 5) {
+                      val bL = wfM * 0.14f; val cell = (wfM * 0.72f) / 3f; val bT = hfM * 0.34f
+                      for (r in 0 until 3) for (c in 0 until 3) {
+                          val x1 = bL + c * cell; val y1 = bT + r * cell
+                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(x1 + 6f, y1 + 6f, x1 + cell - 6f, y1 + cell - 6f), 20f, 20f, paint)
+                          val v = mgBoard[r * 3 + c]
+                          if (v == 1) drawKawaiiCake(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.32f, flvs[0])
+                          else if (v == 2) drawAnimeBlackHole(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.32f)
+                      }
+                      if (mgWinner != 0) { paint.textSize = 46f; paint.color = Color.parseColor("#FDE047"); canvas.drawText(if (mgWinner == 1) "YOU WIN! (TAP)" else if (mgWinner == 2) "HOLE WINS! (TAP)" else "DRAW! (TAP)", wfM * 0.5f, hfM * 0.84f, paint) }
+                  } else if (mgActive == 6) {
+                      drawAnimePuppy(canvas, wfM * mgSwingX, hfM * 0.14f, 52f, true)
+                      paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawLine(wfM * mgSwingX, hfM * 0.18f, wfM * mgSwingX, hfM * 0.26f, paint)
+                      drawKawaiiCake(canvas, wfM * mgSwingX, hfM * 0.28f, wfM * mgCurrW * 0.45f, flvs[mgStack.size % flvs.size])
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]; val sy = hfM * (0.86f - i * 0.08f)
+                          if (sy > hfM * 0.32f) drawKawaiiCake(canvas, wfM * st[0], sy, wfM * st[1] * 0.45f, flvs[st[2].toInt() % flvs.size])
+                      }
+                      if (mgWinner != 0) { paint.textSize = 46f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("TOWER DONE! (TAP)", wfM * 0.5f, hfM * 0.50f, paint) }
+                  }
+              }
+              postInvalidateOnAnimation(); return
+          }
+          if (screenState == 3) drawGameOverOverlay(canvas)"""
+          gv = gv.replace("if (screenState == 3) drawGameOverOverlay(canvas)", mg_render)
+
 
           
           
