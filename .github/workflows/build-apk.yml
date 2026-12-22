@@ -1053,78 +1053,92 @@ jobs:
           
           # Rediseñar drawKawaiiCake con profundidad 3D (Opcion 1: bizcochuelo 2.5D, gotas de glaseado, cereza y carita)
           cake2d_3d = """private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {
-          val h3 = r * 0.56f
-          val baseY = cy + r * 0.24f
+          val h3 = r * 0.58f
+          val baseY = cy + r * 0.25f
           val topY = baseY - h3
+          val cMain = flavor.accent
+          val cDark = Color.rgb((Color.red(cMain) * 0.72f).toInt(), (Color.green(cMain) * 0.72f).toInt(), (Color.blue(cMain) * 0.72f).toInt())
+          val cLight = Color.rgb((Color.red(cMain) + (255 - Color.red(cMain)) * 0.35f).toInt(), (Color.green(cMain) + (255 - Color.green(cMain)) * 0.35f).toInt(), (Color.blue(cMain) + (255 - Color.blue(cMain)) * 0.35f).toInt())
+
           // 1. Sombra proyectada 3D sobre la baldosa
           paint.style = Paint.Style.FILL
-          paint.color = Color.argb(65, 110, 25, 65)
+          paint.color = Color.argb(75, 110, 25, 65)
           canvas.drawOval(RectF(cx - r * 0.96f, baseY - r * 0.42f + 5f, cx + r * 0.96f, baseY + r * 0.62f + 7f), paint)
 
-          // 2. Cuerpo cilindrico 3D del bizcochuelo con sombreado lateral
-          paint.shader = LinearGradient(cx - r, baseY, cx + r, baseY, flavor.accent, flavor.accent, Shader.TileMode.CLAMP)
-          
+          // 2. Cuerpo cilindrico 3D del bizcochuelo a todo color con sombreado
+          paint.shader = LinearGradient(cx - r, baseY, cx + r, baseY, cMain, cDark, Shader.TileMode.CLAMP)
           canvas.drawOval(RectF(cx - r * 0.92f, baseY - r * 0.54f, cx + r * 0.92f, baseY + r * 0.54f), paint)
           canvas.drawRect(RectF(cx - r * 0.92f, topY, cx + r * 0.92f, baseY), paint)
           paint.shader = null
 
           // 3. Franja de relleno cremoso en el medio del bizcochuelo
           paint.style = Paint.Style.STROKE
-          paint.strokeWidth = (r * 0.13f).coerceAtLeast(2.5f)
-          paint.color = Color.argb(225, 255, 250, 242)
-          val midY = (topY + baseY) * 0.5f
+          paint.strokeWidth = (r * 0.14f).coerceAtLeast(2.8f)
+          paint.color = Color.parseColor("#FFF7E6")
+          val midY = (topY + baseY) * 0.52f
           canvas.drawArc(RectF(cx - r * 0.92f, midY - r * 0.50f, cx + r * 0.92f, midY + r * 0.50f), 12f, 156f, false, paint)
 
-          // 4. Glaseado espeso superior con gotas redondeadas cayendo por el frente
+          // 4. Glaseado espeso COLORIDO con gotas redondeadas cayendo por el frente
           paint.style = Paint.Style.FILL
-          paint.color = Color.parseColor("#FFF8FB")
+          paint.color = cLight
           val drips = 5
           for (d in 0 until drips) {
             val ang = Math.toRadians(22.0 + d * 34.0)
             val dx = cx + kotlin.math.cos(ang).toFloat() * (r * 0.80f)
-            val dropLen = r * (0.24f + ((d * 3) % 3) * 0.09f)
+            val dropLen = r * (0.25f + ((d * 3) % 3) * 0.09f)
             val dr = (r * 0.13f).coerceAtLeast(2.2f)
             canvas.drawRoundRect(RectF(dx - dr, topY, dx + dr, topY + dropLen), dr, dr, paint)
           }
 
-          // 5. Tapa ovalada 3D de glaseado con borde cremoso y brillo humedo
+          // 5. Tapa ovalada 3D de glaseado vibrante con borde oscuro y reflejo blanco humedo
           canvas.drawOval(RectF(cx - r * 0.94f, topY - r * 0.55f, cx + r * 0.94f, topY + r * 0.55f), paint)
           paint.style = Paint.Style.STROKE
-          paint.strokeWidth = (r * 0.06f).coerceAtLeast(1.5f)
-          paint.color = flavor.accent
+          paint.strokeWidth = (r * 0.07f).coerceAtLeast(1.8f)
+          paint.color = cDark
           canvas.drawOval(RectF(cx - r * 0.94f, topY - r * 0.55f, cx + r * 0.94f, topY + r * 0.55f), paint)
           paint.style = Paint.Style.FILL
-          paint.color = Color.argb(210, 255, 255, 255)
-          canvas.drawArc(RectF(cx - r * 0.72f, topY - r * 0.40f, cx + r * 0.72f, topY + r * 0.40f), 195f, 115f, false, paint)
+          paint.color = Color.argb(195, 255, 255, 255)
+          canvas.drawArc(RectF(cx - r * 0.72f, topY - r * 0.38f, cx + r * 0.72f, topY + r * 0.38f), 198f, 110f, false, paint)
 
-          // 6. Cereza brillante con reflejo y hojita menta en la cima 3D
+          // 6. Chispitas de colores en la cobertura superior
+          val spCake = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"))
+          for (sp in 0 until 4) {
+            val spAng = Math.toRadians(35.0 + sp * 85.0)
+            val spX = cx + kotlin.math.cos(spAng).toFloat() * (r * 0.52f)
+            val spY = topY + kotlin.math.sin(spAng).toFloat() * (r * 0.28f)
+            paint.color = spCake[sp]
+            canvas.drawCircle(spX, spY, (r * 0.065f).coerceAtLeast(1.6f), paint)
+          }
+
+          // 7. Cereza brillante con reflejo y hojita menta en la cima 3D
           val cherryY = topY - r * 0.10f
-          paint.color = Color.parseColor("#FF2E63")
+          paint.color = Color.parseColor("#FF1E56")
           canvas.drawCircle(cx, cherryY, r * 0.22f, paint)
-          paint.color = Color.argb(220, 255, 255, 255)
+          paint.color = Color.argb(230, 255, 255, 255)
           canvas.drawCircle(cx - r * 0.07f, cherryY - r * 0.07f, r * 0.065f, paint)
           paint.color = Color.parseColor("#2EE872")
           canvas.drawOval(RectF(cx + r * 0.04f, cherryY - r * 0.30f, cx + r * 0.28f, cherryY - r * 0.13f), paint)
 
-          // 7. Carita kawaii animé en el frente del bizcochuelo 3D
-          val faceY = topY + h3 * 0.58f
+          // 8. Carita kawaii animé bien nitida en el frente del bizcochuelo 3D
+          val faceY = topY + h3 * 0.60f
           val eyeOff = r * 0.30f
-          paint.color = Color.parseColor("#4A2511")
-          canvas.drawCircle(cx - eyeOff, faceY, r * 0.09f, paint)
-          canvas.drawCircle(cx + eyeOff, faceY, r * 0.09f, paint)
+          paint.color = Color.parseColor("#3D1A0A")
+          canvas.drawCircle(cx - eyeOff, faceY, r * 0.095f, paint)
+          canvas.drawCircle(cx + eyeOff, faceY, r * 0.095f, paint)
           paint.color = Color.WHITE
-          canvas.drawCircle(cx - eyeOff - r * 0.025f, faceY - r * 0.025f, r * 0.035f, paint)
-          canvas.drawCircle(cx + eyeOff - r * 0.025f, faceY - r * 0.025f, r * 0.035f, paint)
-          paint.color = Color.argb(180, 255, 117, 160)
-          canvas.drawOval(RectF(cx - eyeOff - r * 0.15f, faceY + r * 0.05f, cx - eyeOff + r * 0.04f, faceY + r * 0.14f), paint)
-          canvas.drawOval(RectF(cx + eyeOff - r * 0.04f, faceY + r * 0.05f, cx + eyeOff + r * 0.15f, faceY + r * 0.14f), paint)
+          canvas.drawCircle(cx - eyeOff - r * 0.025f, faceY - r * 0.025f, r * 0.038f, paint)
+          canvas.drawCircle(cx + eyeOff - r * 0.025f, faceY - r * 0.025f, r * 0.038f, paint)
+          paint.color = Color.argb(195, 255, 105, 160)
+          canvas.drawOval(RectF(cx - eyeOff - r * 0.16f, faceY + r * 0.05f, cx - eyeOff + r * 0.04f, faceY + r * 0.15f), paint)
+          canvas.drawOval(RectF(cx + eyeOff - r * 0.04f, faceY + r * 0.05f, cx + eyeOff + r * 0.16f, faceY + r * 0.15f), paint)
           paint.style = Paint.Style.STROKE
-          paint.strokeWidth = (r * 0.065f).coerceAtLeast(1.8f)
+          paint.strokeWidth = (r * 0.07f).coerceAtLeast(2f)
           paint.strokeCap = Paint.Cap.ROUND
-          paint.color = Color.parseColor("#4A2511")
-          canvas.drawArc(RectF(cx - r * 0.10f, faceY + r * 0.02f, cx + r * 0.10f, faceY + r * 0.14f), 15f, 150f, false, paint)
+          paint.color = Color.parseColor("#3D1A0A")
+          canvas.drawArc(RectF(cx - r * 0.11f, faceY + r * 0.02f, cx + r * 0.11f, faceY + r * 0.15f), 15f, 150f, false, paint)
           paint.style = Paint.Style.FILL
           }"""
+
           pos_dkc = gv.find("private fun drawKawaiiCake(")
           if pos_dkc != -1:
               brace_dkc = gv.find("{", pos_dkc)
