@@ -1877,9 +1877,7 @@ jobs:
                       d_st -= 1
                       if d_st == 0: end_st = k + 1; break
               gv = gv[:brace_st] + new_start_body + gv[end_st:]
-
-          gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN) {\n                if (event.y in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    sound.playBark(); startNewGame(); invalidate(); return true\n                }\n            }\n            return true\n        }")
-          
+              gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN) {\n                if (event.y in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    lang = selLang; sound.bgmMode = 1; sound.startBgm(); sound.playBark(); startNewGame(); invalidate(); return true\n                }\n            }\n            return true\n        }")
 
 
               
@@ -1920,6 +1918,14 @@ jobs:
                           @JavascriptInterface fun spark() { soundEngine.playSparkleCrack() }
                           @JavascriptInterface fun startMenuMusic() { soundEngine.bgmMode = 0; soundEngine.startBgm() }
                           @JavascriptInterface fun bark() { soundEngine.playBark() }
+                          @JavascriptInterface fun showTitle() {
+                           runOnUiThread {
+                               introWeb.stopLoading()
+                               introWeb.loadUrl("about:blank")
+                               introWeb.visibility = View.GONE
+                           }
+          }
+          
                           @JavascriptInterface fun playGame(langIdx: Int) {
                               runOnUiThread {
                                   introWeb.stopLoading()
@@ -2008,10 +2014,9 @@ jobs:
           function go(){if(barkInt)clearInterval(barkInt);if(window.AndroidBridge)AndroidBridge.playGame(cur);}
           let spInt=setInterval(()=>{if(window.AndroidBridge)AndroidBridge.spark();['sp1','sp2'].forEach(id=>{let e=document.getElementById(id);if(e)e.setAttribute('opacity',Math.random()>.4?'1':'0.1');});},320);
           setTimeout(()=>{clearInterval(spInt);document.getElementById('splash').style.opacity='0';},4800);
-          setTimeout(()=>{document.getElementById('splash').style.display='none';document.getElementById('blackout').style.opacity='0';if(window.AndroidBridge)AndroidBridge.startMenuMusic();
-          barkInt=setInterval(()=>{let p=document.getElementById('puppy'),s=document.getElementById('smile');p.style.transform='translateY(-6px)';s.setAttribute('opacity','1');if(window.AndroidBridge)AndroidBridge.bark();setTimeout(()=>{p.style.transform='translateY(0)';s.setAttribute('opacity','0');},420);},2500);
-          },5600);
+          setTimeout(()=>{document.getElementById('splash').style.display='none';if(window.AndroidBridge)AndroidBridge.startMenuMusic();let h=document.getElementById('home');if(h)h.style.display='none';if(window.AndroidBridge&&AndroidBridge.showTitle)AndroidBridge.showTitle();},5600);
           </script></body></html>'''
+       
           open("app/src/main/assets/intro.html", "a").write(html)
           EOF
 
