@@ -1484,8 +1484,11 @@ jobs:
           gv = gv.replace("if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }", "if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }\n        if (screenState == 3) { loseCutsceneTimer += kotlin.math.min(dt, 0.05f); return }")
           gv = gv.replace("if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {", "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfB = width.toFloat(); val hfB = height.toFloat()\n            if (event.x in (wfB * 0.16f)..(wfB * 0.84f) && event.y in (hfB * 0.80f)..(hfB * 0.91f)) {\n                loseCutsceneTimer = 0f; startNewGame(); return true\n            }\n            return true\n        }\n        if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {")
 
-          # Ocultar perrita vieja en screenState == 3
-          gv = gv.replace("drawAnimePuppy(canvas, width * 0.5f", "if (screenState != 3) drawAnimePuppy(canvas, width * 0.5f")
+          # Ocultar perrita vieja en screenState == 3 (usa wf * 0.5f en onDraw)
+          gv = "\n".join(
+              "        if (screenState != 3) " + l.strip() if ("drawAnimePuppy(" in l and "fun " not in l and "0f, 0f" not in l and "pupCx" not in l) else l
+              for l in gv.splitlines()
+          )
 
           lose_cutscene = """private fun drawGameOverOverlay(canvas: Canvas) {
               val wfC = width.toFloat(); val hfC = height.toFloat()
@@ -1584,7 +1587,7 @@ jobs:
                   paint.color = Color.parseColor("#FF2E7E")
                   canvas.drawOval(RectF(holeCx - 40f, holeCy - 4f, holeCx + 40f, holeCy + mouthH), paint)
                   paint.color = Color.parseColor("#FF85B3")
-                  canvas.drawOval(RectF(holeCx - 24f, holeCy + mouthH * 0.45f, holeCx + 24f, holeCy + mouthH * 0.92f), paint)
+                  canvas.drawOval(RectF(holeCx - 24f, holeCy + mouthH * 0.45f, holeCx + 22f, holeCy + mouthH * 0.92f), paint)
               }
               if (swallowP < 0.99f) {
                   val rem = 1f - swallowP
@@ -1592,25 +1595,15 @@ jobs:
                   val orbitR = (wfC * 0.36f) * (rem * 0.85f + 0.15f * rem * rem)
                   val px = holeCx + kotlin.math.cos(spiralAngle).toFloat() * orbitR
                   val py = holeCy - 35f * rem + kotlin.math.sin(spiralAngle).toFloat() * orbitR * 0.85f
-                  val pScale = (1.45f * (0.22f + rem * 0.78f))
+                  val pScale = (1.50f * (0.22f + rem * 0.78f))
                   canvas.save()
                   canvas.translate(px, py)
                   canvas.rotate(swallowP * 420f)
                   canvas.scale(pScale, pScale)
-                  // Perrita coronada GRANDE Y DETALLADA llorando a mares
-                  drawAnimePuppy(canvas, 0f, 0f, 130f, true)
-                  // Ojitos apretados > < de llanto comico
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.strokeCap = Paint.Cap.ROUND; paint.color = Color.parseColor("#3D1A0A")
-                  canvas.drawLine(-48f, -24f, -26f, -14f, paint); canvas.drawLine(-26f, -14f, -48f, -4f, paint)
-                  canvas.drawLine(48f, -24f, 26f, -14f, paint); canvas.drawLine(26f, -14f, 48f, -4f, paint)
-                  // Chorros gruesos de lagrimas celestes y gotitas salpicando
-                  paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 125, 211, 252)
-                  val tearLen = 54f + kotlin.math.sin(loseCutsceneTimer * 22f) * 14f
-                  canvas.drawOval(RectF(-56f, -10f, -30f, -10f + tearLen), paint)
-                  canvas.drawOval(RectF(30f, -10f, 56f, -10f + tearLen), paint)
-                  paint.color = Color.WHITE
-                  canvas.drawCircle(-43f, 2f, 5.5f, paint); canvas.drawCircle(43f, 2f, 5.5f, paint)
-                  paint.color = Color.argb(220, 186, 230, 253)
+                  // Perrita completa (false = modo llorando con corona, collar, patitas y mancha marron en el ojo)
+                  drawAnimePuppy(canvas, 0f, 0f, 130f, false)
+                  // Gotitas extra salpicando alrededor
+                  paint.style = Paint.Style.FILL; paint.color = Color.argb(220, 186, 230, 253)
                   canvas.drawCircle(-68f, 16f, 8f, paint); canvas.drawCircle(68f, 16f, 8f, paint)
                   canvas.drawCircle(-76f, 36f, 6f, paint); canvas.drawCircle(76f, 36f, 6f, paint)
                   canvas.restore()
@@ -1642,7 +1635,6 @@ jobs:
               canvas.restore()
               return"""
           gv = gv.replace("private fun drawGameOverOverlay(canvas: Canvas) {", lose_cutscene)
-
 
 
 
