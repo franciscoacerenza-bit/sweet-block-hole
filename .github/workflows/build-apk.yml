@@ -1288,7 +1288,8 @@ jobs:
 
           # Cinematica entre niveles (Opcion 1: Sunset Dash Chase - Perrita persiguiendo al agujero negro)
           gv = gv.replace("private var holeEatPulse = 0f", "private var holeEatPulse = 0f\n    private var levelCutsceneTimer = 0f\n    private var prevLevelCut = 1")
-          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        if (level > prevLevelCut) { prevLevelCut = level; levelCutsceneTimer = 2.6f; sound.playLevelUp() }\n        if (levelCutsceneTimer > 0f) { levelCutsceneTimer = (levelCutsceneTimer - kotlin.math.min(dt, 0.05f)).coerceAtLeast(0f); moveTimer = maxMoveTime; return }")
+          gv = gv.replace("if (screenState != 1) return", "if (screenState != 1) return\n        if (level > prevLevelCut) { prevLevelCut = level; levelCutsceneTimer = 2.6f; sound.playBark() }\n        if (levelCutsceneTimer > 0f) { levelCutsceneTimer = (levelCutsceneTimer - kotlin.math.min(dt, 0.05f)).coerceAtLeast(0f); moveTimer = maxMoveTime; return }")
+          
           gv = gv.replace("} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {", "} else if (levelCutsceneTimer > 0f && screenState == 1) { if (event.action == MotionEvent.ACTION_DOWN) levelCutsceneTimer = 0f; return true } else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {")
 
           lvl_cutscene = """// Cinematica de cambio de nivel: Perrita persiguiendo al agujero negro en atardecer (Opcion 1)
