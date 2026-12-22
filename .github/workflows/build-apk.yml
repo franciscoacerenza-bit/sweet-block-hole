@@ -2025,76 +2025,161 @@ jobs:
             postInvalidateOnAnimation()"""
           gv = gv.replace("postInvalidateOnAnimation()", btn_mg_start, 1)
 
-          # Renderizado del Selector de Minijuegos (screenState == 4) y de los 6 Minijuegos (screenState == 5)
+          # Renderizado AAA de los 6 Minijuegos enganchado al inicio de onDraw (nada lo pisa)
           mg_render = """if (screenState == 4 || screenState == 5) {
               val wfM = width.toFloat(); val hfM = height.toFloat()
-              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
-              paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#2E1065"), Color.parseColor("#6D28D9"), Color.parseColor("#DB2777")), null, Shader.TileMode.CLAMP)
-              canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
-              paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+              val tM = System.currentTimeMillis() * 0.001f
+              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+              val flvs = CakeFlavor.values()
+
               if (screenState == 4) {
-                  paint.textSize = 54f; paint.color = Color.parseColor("#FDE047")
-                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.12f, paint)
-                  val titles = arrayOf("1. CAKE RAIN", "2. HOLE FRENZY", "3. WHACK TREAT", "4. PUPPY DASH", "5. TIC TAC TOE", "6. CAKE TOWER")
+                  paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#180E36"), Color.parseColor("#4C1D95"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                  canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                  for (st in 0 until 26) {
+                      val sx = wfM * (((st * 37 + 11) % 94 + 3) / 100f); val sy = hfM * (((st * 53 + 17) % 92 + 4) / 100f)
+                      paint.color = Color.argb((130 + kotlin.math.sin(tM * 4f + st) * 110).toInt().coerceIn(40, 250), 255, 255, 255)
+                      canvas.drawCircle(sx, sy, if (st % 3 == 0) 6f else 3.5f, paint)
+                  }
+                  paint.textSize = 58f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.parseColor("#4C0519")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.11f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.11f, paint)
+
+                  val titles = arrayOf("CAKE RAIN", "HOLE FRENZY", "WHACK TREAT", "PUPPY DASH", "TIC TAC TOE", "CAKE TOWER")
+                  val cTops = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#818CF8"), Color.parseColor("#34D399"), Color.parseColor("#FBBF24"), Color.parseColor("#F472B6"), Color.parseColor("#38BDF8"))
                   for (i in 0 until 6) {
                       val col = i % 2; val row = i / 2
                       val cL = wfM * (0.07f + col * 0.45f); val cR = cL + wfM * 0.41f
-                      val cT = hfM * (0.20f + row * 0.21f); val cB = cT + hfM * 0.18f
-                      paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#FF75A8"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
-                      paint.style = Paint.Style.FILL; drawKawaiiCake(canvas, (cL + cR) * 0.5f, cT + (cB - cT) * 0.40f, 34f, CakeFlavor.values()[i % CakeFlavor.values().size])
-                      paint.textSize = 26f; paint.color = Color.parseColor("#4C0519"); canvas.drawText(titles[i], (cL + cR) * 0.5f, cB - 22f, paint)
+                      val cT = hfM * (0.18f + row * 0.215f); val cB = cT + hfM * 0.185f
+                      paint.color = Color.argb(95, 20, 5, 45); canvas.drawRoundRect(RectF(cL, cT + 8f, cR, cB + 10f), 30f, 30f, paint)
+                      paint.color = Color.parseColor("#D97706"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 30f, 30f, paint)
+                      val gC = RectF(cL + 8f, cT + 8f, cR - 8f, cB - 10f)
+                      paint.shader = LinearGradient(0f, gC.top, 0f, gC.bottom, Color.parseColor("#FFF8FB"), cTops[i], Shader.TileMode.CLAMP)
+                      canvas.drawRoundRect(gC, 24f, 24f, paint); paint.shader = null
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.WHITE; canvas.drawRoundRect(gC, 24f, 24f, paint)
+                      paint.style = Paint.Style.FILL
+                      val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.40f
+                      if (i == 1 || i == 4) drawAnimeBlackHole(canvas, icX, icY, 38f)
+                      else drawKawaiiCake(canvas, icX, icY, 40f, flvs[i % flvs.size])
+                      paint.textSize = 27f
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#3B0764")
+                      canvas.drawText(titles[i], icX, cB - 22f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                      canvas.drawText(titles[i], icX, cB - 22f, paint)
                   }
-                  paint.color = Color.parseColor("#F43F5E"); canvas.drawRoundRect(RectF(wfM * 0.25f, hfM * 0.86f, wfM * 0.75f, hfM * 0.94f), 36f, 36f, paint)
-                  paint.textSize = 38f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, hfM * 0.912f, paint)
+                  val bL = wfM * 0.24f; val bR = wfM * 0.76f; val bT = hfM * 0.86f; val bB = hfM * 0.94f
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(bL, bT, bR, bB), 40f, 40f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE; canvas.drawRoundRect(RectF(bL, bT, bR, bB), 40f, 40f, paint)
+                  paint.style = Paint.Style.FILL; paint.textSize = 40f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 14f, paint)
               } else {
-                  paint.textSize = 38f; paint.color = Color.WHITE
-                  val hudTxt = if (mgActive in 1..4) "TIME: ${kotlin.math.ceil(mgTimer).toInt()}s   PTS: $mgScore" else "PTS: $mgScore"
-                  canvas.drawText(hudTxt, wfM * 0.42f, hfM * 0.065f, paint)
-                  paint.color = Color.parseColor("#F43F5E"); canvas.drawRoundRect(RectF(wfM * 0.74f, hfM * 0.025f, wfM * 0.96f, hfM * 0.085f), 22f, 22f, paint)
-                  paint.textSize = 28f; paint.color = Color.WHITE; canvas.drawText("EXIT", wfM * 0.85f, hfM * 0.065f, paint)
-                  val flvs = CakeFlavor.values()
                   if (mgActive == 1) {
-                      for (o in mgItems) { if (o[2] == 0f) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], 36f, flvs[o[3].toInt() % flvs.size]) else { paint.color = Color.DKGRAY; canvas.drawCircle(wfM * o[0], hfM * o[1], 28f, paint) } }
-                      drawAnimePuppy(canvas, wfM * mgPlayerX, hfM * 0.83f, 68f, true)
-                  } else if (mgActive == 2) {
-                      for (o in mgItems) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], if (o[2] == 1f) 42f else 30f, flvs[o[3].toInt() % flvs.size])
-                      drawAnimeBlackHole(canvas, wfM * mgPlayerX, hfM * mgPlayerY, 72f)
-                  } else if (mgActive == 3) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#E8C5F2"), Color.parseColor("#FFC4D6"), Color.parseColor("#FFF0C9")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FF75A8"); canvas.drawRect(0f, hfM * 0.87f, wfM, hfM, paint)
+                      paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, hfM * 0.86f, wfM, hfM * 0.88f, paint)
                       for (o in mgItems) {
-                          val idxH = o[3].toInt(); val hx = wfM * (0.26f + (idxH % 2) * 0.48f); val hy = hfM * (0.32f + (idxH / 2) * 0.22f)
-                          paint.color = Color.BLACK; canvas.drawOval(RectF(hx - 85f, hy - 48f, hx + 85f, hy + 48f), paint)
-                          if (o[0] == 1f) { if (o[2] == 0f) drawKawaiiCake(canvas, hx, hy - 14f, 44f, flvs[idxH % flvs.size]) else { paint.color = Color.RED; canvas.drawCircle(hx, hy - 14f, 36f, paint) } }
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) drawKawaiiCake(canvas, ox, oy, 42f, flvs[o[3].toInt() % flvs.size])
+                          else {
+                              paint.color = Color.parseColor("#1F2937"); canvas.drawCircle(ox, oy, 32f, paint)
+                              paint.color = Color.parseColor("#EF4444"); canvas.drawCircle(ox + 16f, oy - 26f, 8f, paint)
+                          }
+                      }
+                      drawAnimePuppy(canvas, wfM * mgPlayerX, hfM * 0.82f, 82f, true)
+                      if (mgCombo > 1) { paint.textSize = 36f; paint.color = Color.parseColor("#D97706"); canvas.drawText("COMBO x${mgCombo.coerceAtMost(5)}!", wfM * 0.5f, hfM * 0.14f, paint) }
+                  } else if (mgActive == 2) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#0F0A2A"), Color.parseColor("#2E1065"), Color.parseColor("#581C87")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f; paint.color = Color.argb(65, 244, 114, 182)
+                      for (g in 1..6) { canvas.drawLine(0f, hfM * (g / 7f), wfM, hfM * (g / 7f), paint); canvas.drawLine(wfM * (g / 7f), 0f, wfM * (g / 7f), hfM, paint) }
+                      paint.style = Paint.Style.FILL
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 1f) { paint.color = Color.argb(120, 253, 224, 71); canvas.drawCircle(ox, oy, 54f, paint) }
+                          drawKawaiiCake(canvas, ox, oy, if (o[2] == 1f) 46f else 34f, flvs[o[3].toInt() % flvs.size])
+                      }
+                      val hx2 = wfM * mgPlayerX; val hy2 = hfM * mgPlayerY
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.argb(170, 244, 114, 182)
+                      canvas.drawCircle(hx2, hy2, 92f + kotlin.math.sin(tM * 8f) * 8f, paint)
+                      paint.style = Paint.Style.FILL; drawAnimeBlackHole(canvas, hx2, hy2, 82f)
+                  } else if (mgActive == 3) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#FBCFE8"), Color.parseColor("#F472B6"), Color.parseColor("#DB2777")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      for (o in mgItems) {
+                          val idxH = o[3].toInt(); val hx = wfM * (0.27f + (idxH % 2) * 0.46f); val hy = hfM * (0.31f + (idxH / 2) * 0.22f)
+                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawOval(RectF(hx - 108f, hy - 62f, hx + 108f, hy + 62f), paint)
+                          paint.color = Color.parseColor("#090314"); canvas.drawOval(RectF(hx - 92f, hy - 48f, hx + 92f, hy + 48f), paint)
+                          if (o[0] == 1f) {
+                              if (o[2] == 0f) drawKawaiiCake(canvas, hx, hy - 18f, 52f, flvs[idxH % flvs.size])
+                              else { paint.color = Color.parseColor("#111827"); canvas.drawCircle(hx, hy - 18f, 44f, paint); paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(hx + 22f, hy - 54f, 10f, paint) }
+                          }
                       }
                   } else if (mgActive == 4) {
-                      paint.color = Color.parseColor("#FF85B3"); canvas.drawRect(0f, hfM * 0.78f, wfM, hfM, paint)
-                      drawAnimePuppy(canvas, wfM * 0.22f, hfM * mgPlayerY, 64f, true)
-                      for (o in mgItems) { if (o[2] == 0f) drawKawaiiCake(canvas, wfM * o[0], hfM * o[1], 34f, flvs[o[3].toInt() % flvs.size]) else drawAnimeBlackHole(canvas, wfM * o[0], hfM * o[1], 42f) }
+                      val rTop = hfM * 0.76f
+                      paint.shader = LinearGradient(0f, 0f, 0f, rTop, intArrayOf(Color.parseColor("#C084FC"), Color.parseColor("#F9A8D4"), Color.parseColor("#FEF08A")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, rTop, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FF4D8D"); canvas.drawRect(0f, rTop, wfM, hfM, paint)
+                      paint.color = Color.WHITE; canvas.drawRect(0f, rTop - 8f, wfM, rTop + 10f, paint)
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) drawKawaiiCake(canvas, ox, oy, 38f, flvs[o[3].toInt() % flvs.size])
+                          else drawAnimeBlackHole(canvas, ox, oy, 46f)
+                      }
+                      drawAnimePuppy(canvas, wfM * 0.22f, hfM * mgPlayerY, 74f, true)
                   } else if (mgActive == 5) {
-                      val bL = wfM * 0.14f; val cell = (wfM * 0.72f) / 3f; val bT = hfM * 0.34f
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#3B0764"), Color.parseColor("#701A75"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      drawAnimePuppy(canvas, wfM * 0.26f, hfM * 0.20f, 68f, true)
+                      drawAnimeBlackHole(canvas, wfM * 0.74f, hfM * 0.20f, 68f)
+                      paint.textSize = 34f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("VS", wfM * 0.50f, hfM * 0.21f, paint)
+                      val bL = wfM * 0.12f; val cell = (wfM * 0.76f) / 3f; val bT = hfM * 0.33f
+                      paint.color = Color.parseColor("#D97706"); canvas.drawRoundRect(RectF(bL - 12f, bT - 12f, bL + cell * 3f + 12f, bT + cell * 3f + 12f), 32f, 32f, paint)
                       for (r in 0 until 3) for (c in 0 until 3) {
                           val x1 = bL + c * cell; val y1 = bT + r * cell
-                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(x1 + 6f, y1 + 6f, x1 + cell - 6f, y1 + cell - 6f), 20f, 20f, paint)
+                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(x1 + 8f, y1 + 8f, x1 + cell - 8f, y1 + cell - 8f), 22f, 22f, paint)
                           val v = mgBoard[r * 3 + c]
-                          if (v == 1) drawKawaiiCake(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.32f, flvs[0])
-                          else if (v == 2) drawAnimeBlackHole(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.32f)
+                          if (v == 1) drawKawaiiCake(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.34f, flvs[0])
+                          else if (v == 2) drawAnimeBlackHole(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.34f)
                       }
-                      if (mgWinner != 0) { paint.textSize = 46f; paint.color = Color.parseColor("#FDE047"); canvas.drawText(if (mgWinner == 1) "YOU WIN! (TAP)" else if (mgWinner == 2) "HOLE WINS! (TAP)" else "DRAW! (TAP)", wfM * 0.5f, hfM * 0.84f, paint) }
+                      if (mgWinner != 0) {
+                          paint.color = Color.argb(215, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.12f, hfM * 0.81f, wfM * 0.88f, hfM * 0.91f), 32f, 32f, paint)
+                          paint.textSize = 42f; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(if (mgWinner == 1) "YOU WIN! (TAP)" else if (mgWinner == 2) "HOLE WINS! (TAP)" else "DRAW! (TAP)", wfM * 0.5f, hfM * 0.875f, paint)
+                      }
                   } else if (mgActive == 6) {
-                      drawAnimePuppy(canvas, wfM * mgSwingX, hfM * 0.14f, 52f, true)
-                      paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawLine(wfM * mgSwingX, hfM * 0.18f, wfM * mgSwingX, hfM * 0.26f, paint)
-                      drawKawaiiCake(canvas, wfM * mgSwingX, hfM * 0.28f, wfM * mgCurrW * 0.45f, flvs[mgStack.size % flvs.size])
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#1E1B4B"), Color.parseColor("#6D28D9"), Color.parseColor("#F472B6")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FFF5FA"); canvas.drawRect(0f, hfM * 0.89f, wfM, hfM, paint)
+                      val gx = wfM * mgSwingX
+                      paint.color = Color.parseColor("#FACC15"); canvas.drawRect(0f, hfM * 0.115f, wfM, hfM * 0.13f, paint)
+                      drawAnimePuppy(canvas, gx, hfM * 0.15f, 60f, true)
+                      paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawLine(gx, hfM * 0.19f, gx, hfM * 0.27f, paint)
+                      drawKawaiiCake(canvas, gx, hfM * 0.29f, wfM * mgCurrW * 0.48f, flvs[mgStack.size % flvs.size])
                       for (i in mgStack.indices) {
-                          val st = mgStack[i]; val sy = hfM * (0.86f - i * 0.08f)
-                          if (sy > hfM * 0.32f) drawKawaiiCake(canvas, wfM * st[0], sy, wfM * st[1] * 0.45f, flvs[st[2].toInt() % flvs.size])
+                          val st = mgStack[i]; val sy = hfM * (0.86f - i * 0.075f)
+                          if (sy > hfM * 0.34f) drawKawaiiCake(canvas, wfM * st[0], sy, wfM * st[1] * 0.48f, flvs[st[2].toInt() % flvs.size])
                       }
-                      if (mgWinner != 0) { paint.textSize = 46f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("TOWER DONE! (TAP)", wfM * 0.5f, hfM * 0.50f, paint) }
+                      if (mgWinner != 0) {
+                          paint.color = Color.argb(215, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.12f, hfM * 0.46f, wfM * 0.88f, hfM * 0.56f), 32f, 32f, paint)
+                          paint.textSize = 42f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("TOWER DONE! (TAP)", wfM * 0.5f, hfM * 0.525f, paint)
+                      }
                   }
+                  // HUD superior comun con pildora oscura y boton EXIT
+                  paint.color = Color.argb(175, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.04f, hfM * 0.02f, wfM * 0.71f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 34f; paint.color = Color.WHITE
+                  val hudTxt = if (mgActive in 1..4) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else "PTS $mgScore"
+                  canvas.drawText(hudTxt, wfM * 0.375f, hfM * 0.061f, paint)
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(wfM * 0.74f, hfM * 0.02f, wfM * 0.96f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 28f; paint.color = Color.WHITE; canvas.drawText("EXIT", wfM * 0.85f, hfM * 0.061f, paint)
               }
-              postInvalidateOnAnimation(); return
+              postInvalidateOnAnimation()
+              return
           }
-          if (screenState == 3) drawGameOverOverlay(canvas)"""
-          gv = gv.replace("if (screenState == 3) drawGameOverOverlay(canvas)", mg_render)
+          """
+          gv = gv.replace("if (screenState == 0) run ", mg_render + "        if (screenState == 0) run ")
 
 
           
