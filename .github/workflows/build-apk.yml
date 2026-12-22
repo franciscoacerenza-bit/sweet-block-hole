@@ -1886,7 +1886,11 @@ jobs:
           
 
           
-          
+          # Apagar el bloque viejo start_aaa y poner nuestro Palacio Nocturno Crepuscular (new_start_body) en su lugar
+          gv = gv.replace("if (screenState != 1 && screenState != 2 && screenState != 3) {\n            menuClock += 0.016f", "if (false) {\n            menuClock += 0.016f")
+          gv = gv.replace("        super.onDraw(canvas)", "        super.onDraw(canvas)\n        if (screenState == 0 || screenState == 4) " + new_start_body, 1)
+          gv = gv.replace("if (screenState != 1 && screenState != 2 && screenState != 3) {\n            if (event.action == MotionEvent.ACTION_DOWN) {", "if ((screenState == 0 || screenState == 4) && event.action == MotionEvent.ACTION_DOWN) {")
+
 
 
 
