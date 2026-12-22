@@ -2179,8 +2179,8 @@ jobs:
               return
           }
           """
-          gv = gv.replace("if (screenState == 0) run ", mg_render + "        if (screenState == 0) run ")
-
+          gv = gv.replace("private fun updateSimulation(dt: Float) {", "private fun updateSimulation(dt: Float) {\n        " + mg_update_touch)
+          
 
           
           
