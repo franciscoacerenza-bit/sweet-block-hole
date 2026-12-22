@@ -1169,14 +1169,15 @@ jobs:
                   elif gv[k] == "}":
                       d_cf -= 1
                       if d_cf == 0: end_cf = k + 1; break
-              new_cf = """{
-              STRAWBERRY(Color.parseColor("#FF4D94")),
-              CHOCOLATE(Color.parseColor("#6F3B24")),
-              MINT(Color.parseColor("#2EC4B6")),
-              ORANGE(Color.parseColor("#FF8C42")),
-              BLUEBERRY(Color.parseColor("#5E60CE")),
-              LEMON(Color.parseColor("#F4A200"))
+          new_cf = """{
+          STRAWBERRY(Color.parseColor("#FF85B3"), Color.parseColor("#FFC2DC"), Color.parseColor("#FF4D94")),
+          CHOCOLATE(Color.parseColor("#8D5524"), Color.parseColor("#C68642"), Color.parseColor("#5C2E14")),
+          MINT(Color.parseColor("#6EE7B7"), Color.parseColor("#A7F3D0"), Color.parseColor("#10B981")),
+          ORANGE(Color.parseColor("#FFB347"), Color.parseColor("#FFD194"), Color.parseColor("#FF7A1A")),
+          BLUEBERRY(Color.parseColor("#818CF8"), Color.parseColor("#C7D2FE"), Color.parseColor("#4F46E5")),
+          LEMON(Color.parseColor("#FDE047"), Color.parseColor("#FEF08A"), Color.parseColor("#EAB308"))
           }"""
+
               gv = gv[:brace_cf] + new_cf + gv[end_cf:]
 
 
