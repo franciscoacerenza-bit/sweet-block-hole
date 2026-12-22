@@ -1184,8 +1184,7 @@ jobs:
           gv = gv.replace("for (ck in pitCakes.sortedBy { it.y }) {", "for (ck in pitCakes.toList().sortedBy { it.y }) {")
           gv = gv.replace("val eatIt = pitCakes.iterator()", "val snap3D = pitCakes.toList(); val eatIt = snap3D.iterator()")
           gv = gv.replace("eatIt.remove()", "pitCakes.remove(ck)")
-          gv = gv.replace("if (zoom3D > 0.05f && screenState == 1) {", "if (zoom3D > 0.05f && screenState == 1) { try {")
-          gv = gv.replace("                  drawSparkles(canvas)", "                  } catch (_: Exception) {}\n                  drawSparkles(canvas)")
+          
 
 
 
