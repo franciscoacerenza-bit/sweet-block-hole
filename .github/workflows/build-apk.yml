@@ -1484,11 +1484,12 @@ jobs:
           gv = gv.replace("if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }", "if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }\n        if (screenState == 3) { loseCutsceneTimer += kotlin.math.min(dt, 0.05f); return }")
           gv = gv.replace("if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {", "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfB = width.toFloat(); val hfB = height.toFloat()\n            if (event.x in (wfB * 0.16f)..(wfB * 0.84f) && event.y in (hfB * 0.80f)..(hfB * 0.91f)) {\n                loseCutsceneTimer = 0f; startNewGame(); return true\n            }\n            return true\n        }\n        if (screenState == 2 && event.action == MotionEvent.ACTION_DOWN) {")
 
-          # Ocultar perrita vieja en screenState == 3 (usa wf * 0.5f en onDraw)
+          # Ocultar definitivamente la perrita vieja fija en screenState == 3
           gv = "\n".join(
-              "        if (screenState != 3) " + l.strip() if ("drawAnimePuppy(" in l and "fun " not in l and "0f, 0f" not in l and "pupCx" not in l) else l
+              "        if (screenState != 3) " + l.strip() if (("drawAnimePuppy(" in l or "Puppy(" in l) and "fun " not in l and "0f, 0f" not in l and "pupCx" not in l) else l
               for l in gv.splitlines()
           )
+          
 
           lose_cutscene = """private fun drawGameOverOverlay(canvas: Canvas) {
               val wfC = width.toFloat(); val hfC = height.toFloat()
