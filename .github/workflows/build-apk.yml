@@ -1286,13 +1286,15 @@ jobs:
               part2 = "\n".join("        // old white arc removed" if "drawArc(" in l else l for l in part2.splitlines())
               gv = part1 + part2
 
-          # Cinematica entre niveles reemplazando la pantalla vieja de Next Level (Opcion 1: Sunset Dash Chase)
+          # Cinematica entre niveles con perrita a tamano real (78f) + boton CONTINUAR (sin paso automatico)
           gv = gv.replace("private var holeEatPulse = 0f", "private var holeEatPulse = 0f\n    private var levelCutsceneTimer = 0f\n    private var prevScreenCut = 0")
-          gv = gv.replace("if (screenState != 1) return", "if (screenState == 2 && prevScreenCut == 1) { levelCutsceneTimer = 2.8f; sound.playBark() }\n        prevScreenCut = screenState\n        if (screenState == 2 && levelCutsceneTimer > 0f) {\n            levelCutsceneTimer = (levelCutsceneTimer - kotlin.math.min(dt, 0.05f)).coerceAtLeast(0f)\n            if (levelCutsceneTimer <= 0f) { level++; linesCleared = 0; moveTimer = maxMoveTime; refillPit(); screenState = 1 }\n            return\n        }\n        if (screenState != 1) return")
+          gv = gv.replace("if (screenState != 1) return", "if (screenState == 2 && prevScreenCut == 1) { levelCutsceneTimer = 0.01f; sound.playBark() }\n        prevScreenCut = screenState\n        if (screenState == 2) { levelCutsceneTimer += kotlin.math.min(dt, 0.05f); return }\n        if (screenState != 1) return")
+          gv = gv.replace("else if (event.action == MotionEvent.ACTION_DOWN && screenState == 2) {", "else if (event.action == MotionEvent.ACTION_DOWN && screenState == 2) {\n            val wfB = width.toFloat(); val hfB = height.toFloat()\n            if (x in (wfB * 0.20f)..(wfB * 0.80f) && y in (hfB * 0.81f)..(hfB * 0.91f)) {\n                levelCutsceneTimer = 0f; level++; linesCleared = 0; moveTimer = maxMoveTime; refillPit(); screenState = 1; return true\n            }\n            return true")
 
           lvl_cutscene = """private fun drawLevelCompleteOverlay(canvas: Canvas) {
           val wfC = width.toFloat(); val hfC = height.toFloat()
-          val p = (1f - (levelCutsceneTimer / 2.8f)).coerceIn(0f, 1f)
+          val p = ((levelCutsceneTimer * 0.42f) % 1f)
+          val popScale = (levelCutsceneTimer / 0.35f).coerceIn(0.1f, 1f)
           val nextLvl = level + 1
 
           // 1. Cielo de atardecer calido
@@ -1302,7 +1304,7 @@ jobs:
           paint.shader = null
 
           // 2. Camino de pasteleria y gelatina en perspectiva en la mitad inferior
-          val roadTop = hfC * 0.56f
+          val roadTop = hfC * 0.54f
           paint.shader = LinearGradient(0f, roadTop, 0f, hfC, Color.parseColor("#FF85B3"), Color.parseColor("#FF4D8D"), Shader.TileMode.CLAMP)
           canvas.drawRect(0f, roadTop, wfC, hfC, paint)
           paint.shader = null
@@ -1311,14 +1313,13 @@ jobs:
           paint.color = Color.argb(140, 255, 255, 255)
           for (ln in 0 until 6) {
             val lx = (((wfC * (1f - ((p * 2.5f + ln * 0.18f) % 1f))) + wfC) % wfC)
-            val ly = roadTop + 45f + ln * ((hfC - roadTop - 70f) / 5f)
+            val ly = roadTop + 40f + ln * ((hfC - roadTop - 85f) / 5f)
             canvas.drawRoundRect(RectF(lx - 45f, ly - 5f, lx + 45f, ly + 5f), 5f, 5f, paint)
           }
 
           // 3. Cartel superior kawaii arcade: LEVEL UP! -> LEVEL X
           val banL = wfC * 0.10f; val banR = wfC * 0.90f
           val banT = hfC * 0.08f; val banB = hfC * 0.23f
-          val popScale = (if (p < 0.15f) (p / 0.15f) else 1f).coerceIn(0.1f, 1f)
           canvas.save()
           canvas.scale(popScale, popScale, wfC * 0.5f, (banT + banB) * 0.5f)
           paint.color = Color.argb(75, 130, 35, 75)
@@ -1345,15 +1346,15 @@ jobs:
           canvas.drawText("LEVEL $nextLvl", wfC * 0.5f, banT + (banB - banT) * 0.84f, paint)
           canvas.restore()
 
-          // 4. Posiciones de persecucion: el agujero huye adelante y la perrita corre detras
-          val baseY = roadTop + (hfC - roadTop) * 0.42f
-          val holeCx = wfC * (0.28f + p * 0.68f)
-          val holeCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 14f)) * 42f
-          val pupCx = wfC * (-0.08f + p * 0.66f)
-          val pupCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 18f + 0.8f)) * 55f
+          // 4. Persecucion continua: el agujero huye adelante y la perrita GRANDE (78f) corre detras
+          val baseY = roadTop + (hfC - roadTop) * 0.34f
+          val holeCx = wfC * (-0.12f + p * 1.32f)
+          val holeCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 14f)) * 38f
+          val pupCx = holeCx - 210f
+          val pupCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 18f + 0.8f)) * 48f
 
           for (tr in 1..4) {
-            val tx = holeCx - tr * 36f; val ty = holeCy + kotlin.math.sin(p * 20f + tr) * 14f
+            val tx = holeCx - tr * 34f; val ty = holeCy + kotlin.math.sin(p * 20f + tr) * 14f
             paint.color = Color.argb(200 - tr * 35, 255, 240, 110)
             canvas.drawCircle(tx, ty, 11f - tr * 1.5f, paint)
           }
@@ -1373,27 +1374,46 @@ jobs:
           canvas.drawOval(RectF(holeCx - 11f, holeCy + 6f, holeCx + 11f, holeCy + 22f), paint)
 
           for (df in 0 until 4) {
-            val dx = pupCx - 45f - df * 26f
+            val dx = pupCx - 55f - df * 26f
             val dy = baseY + 42f - ((df * 7) % 14)
             paint.color = Color.argb(210 - df * 35, 255, 245, 252)
             canvas.drawCircle(dx, dy, 22f - df * 3f, paint)
           }
-          drawAnimePuppy(canvas, pupCx, pupCy, 1.35f, true)
-          
-          
-          
+          drawAnimePuppy(canvas, pupCx, pupCy, 78f, true)
 
+          // 5. Boton CONTINUAR estilo galleta glaseada verde menta abajo
+          val btnL = wfC * 0.20f; val btnR = wfC * 0.80f
+          val btnT = hfC * 0.81f; val btnB = hfC * 0.91f
+          paint.color = Color.argb(85, 90, 20, 55)
+          canvas.drawRoundRect(RectF(btnL, btnT + 8f, btnR, btnB + 10f), 32f, 32f, paint)
+          paint.color = Color.parseColor("#D97706")
+          canvas.drawRoundRect(RectF(btnL, btnT, btnR, btnB), 32f, 32f, paint)
+          val gBtn = RectF(btnL + 8f, btnT + 8f, btnR - 8f, btnB - 10f)
+          paint.shader = LinearGradient(0f, gBtn.top, 0f, gBtn.bottom, Color.parseColor("#6EE7B7"), Color.parseColor("#10B981"), Shader.TileMode.CLAMP)
+          canvas.drawRoundRect(gBtn, 25f, 25f, paint)
+          paint.shader = null
+          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE
+          canvas.drawRoundRect(gBtn, 25f, 25f, paint)
+          paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+          paint.textSize = 44f
+          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#064E3B")
+          canvas.drawText("CONTINUAR", wfC * 0.5f, (btnT + btnB) * 0.5f + 15f, paint)
+          paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+          canvas.drawText("CONTINUAR", wfC * 0.5f, (btnT + btnB) * 0.5f + 15f, paint)
+
+          // Confeti de corazones y estrellas cayendo
           val confCols = intArrayOf(Color.parseColor("#FF4D94"), Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#C77DFF"))
           for (cf in 0 until 22) {
             val cx = wfC * (((cf * 41 + 17) % 94 + 3) / 100f)
-            val cy = ((hfC * ((cf * 29 + 11) % 100) / 100f + p * hfC * 1.1f) % hfC)
+            val cy = ((hfC * ((cf * 29 + 11) % 100) / 100f + levelCutsceneTimer * 260f) % hfC)
             paint.color = confCols[cf % confCols.size]
-            canvas.save(); canvas.rotate(p * 360f + cf * 40f, cx, cy)
+            canvas.save(); canvas.rotate(levelCutsceneTimer * 180f + cf * 40f, cx, cy)
             canvas.drawRoundRect(RectF(cx - 9f, cy - 5f, cx + 9f, cy + 5f), 4f, 4f, paint)
             canvas.restore()
           }
           return"""
           gv = gv.replace("private fun drawLevelCompleteOverlay(canvas: Canvas) {", lvl_cutscene)
+
 
 
           
