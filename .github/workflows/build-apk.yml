@@ -1885,8 +1885,18 @@ jobs:
             postInvalidateOnAnimation()
             return
           }"""
-          start_no_super = start_aaa.replace("        super.onDraw(canvas)\n", "        super.onDraw(canvas)\n")
-          gv = gv.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n" + start_no_super, 1)
+          # Borrar directamente el bloque if (screenState == 0) de la pantalla vieja y poner la nueva
+          pos_old0 = gv.find("if (screenState == 0) {")
+          if pos_old0 != -1:
+              d0 = 0; end_old0 = pos_old0
+              for k in range(pos_old0, len(gv)):
+                  if gv[k] == "{": d0 += 1
+                  elif gv[k] == "}":
+                      d0 -= 1
+                      if d0 == 0: end_old0 = k + 1; break
+              clean_new0 = start_aaa.replace("        super.onDraw(canvas)\n", "").replace("if (screenState != 1 && screenState != 2 && screenState != 3) {", "if (screenState == 0) {")
+              gv = gv[:pos_old0] + clean_new0 + gv[end_old0:]
+
           
           
 
