@@ -1905,10 +1905,19 @@ jobs:
                       if d_fn == 0: fn_end = k + 1; break
               gv = gv[:fn_brace] + new_start_body + gv[fn_end:]
 
-          # Reemplazar de forma segura drawStartScreen y el boton PLAY sin cortar llaves
-          gv = gv.replace("private fun drawStartScreen(canvas: Canvas) {", "private fun drawStartScreen(canvas: Canvas) {\n        run " + new_start_body + "\n        return")
-          gv = gv.replace("fun drawStartScreen(canvas: Canvas) {", "fun drawStartScreen(canvas: Canvas) {\n        run " + new_start_body + "\n        return")
-          gv = gv.replace("if (screenState == 0) {", "if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN && event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) { sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true }")
+          # Reemplazo unico y limpio de drawStartScreen y boton PLAY
+          pos_fstart = gv.find("private fun drawStartScreen(")
+          if pos_fstart != -1:
+              brace_st = gv.find("{", pos_fstart)
+              d_st = 0; end_st = brace_st
+              for k in range(brace_st, len(gv)):
+                  if gv[k] == "{": d_st += 1
+                  elif gv[k] == "}":
+                      d_st -= 1
+                      if d_st == 0: end_st = k + 1; break
+              gv = gv[:brace_st] + new_start_body + gv[end_st:]
+          gv = gv.replace("if (screenState == 0) {\n            if (event.action == MotionEvent.ACTION_DOWN)", "if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN && event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) { sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true }\n            if (event.action == MotionEvent.ACTION_DOWN)")
+          
 
           
 
