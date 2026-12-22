@@ -1921,18 +1921,13 @@ jobs:
               canvas.drawText(playLbl, wf * 0.5f, (btnT + btnB) * 0.5f + 18f, paint)
               canvas.restore()
               return"""
-          pos_ss = gv.find("private fun drawStartScreen(canvas: Canvas) {")
-          if pos_ss != -1:
-              d_ss = 0; end_ss = pos_ss
-              for k in range(pos_ss, len(gv)):
-                  if gv[k] == "{": d_ss += 1
-                  elif gv[k] == "}":
-                      d_ss -= 1
-                      if d_ss == 0: end_ss = k + 1; break
-              clean_ss = start_aaa.rstrip()
-              if not clean_ss.endswith("}"):
-                  clean_ss = clean_ss + "\n          }"
-              gv = gv[:pos_ss] + clean_ss + gv[end_ss:]
+          # Enganchar Pantalla de Inicio AAA (Opcion 3) directamente en onDraw cuando screenState == 0
+          body_ss = start_aaa[start_aaa.find("{") + 1:].rstrip()
+          if body_ss.endswith("}"):
+              body_ss = body_ss[:-1]
+          hook_ss = "        super.onDraw(canvas)\n        if (screenState == 0) {\n" + body_ss + "\n        }\n"
+          gv = gv.replace("        super.onDraw(canvas)", hook_ss, 1)
+          
 
 
           
