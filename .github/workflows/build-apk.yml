@@ -1905,16 +1905,12 @@ jobs:
                       if d_fn == 0: fn_end = k + 1; break
               gv = gv[:fn_brace] + new_start_body + gv[fn_end:]
 
-          # Localizar el toque del inicio viejo buscando el segundo "Castellano" (en onTouchEvent) y enganchar nuestro boton PLAY e idiomas
-          idx_lang2 = gv.find('"Castellano"')
-          if idx_lang2 != -1:
-              touch_fn = gv.rfind("fun ", 0, idx_lang2)
-              touch_brace = gv.find("{", touch_fn)
-              touch_param = gv[gv.find("(", touch_fn)+1 : gv.find(":", touch_fn)].strip()
-              touch_hook = "{\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            val tx = " + touch_param + ".x; val ty = " + touch_param + ".y\n            if (" + touch_param + ".action == MotionEvent.ACTION_DOWN) {\n                if (ty in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((tx - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (tx in (wfS * 0.18f)..(wfS * 0.82f) && ty in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true\n                }\n            }\n            return true\n        }"
-              gv = gv[:touch_brace] + touch_hook + gv[touch_brace+1:]
+          # Reemplazar de forma segura drawStartScreen y el boton PLAY sin cortar llaves
+          gv = gv.replace("private fun drawStartScreen(canvas: Canvas) {", "private fun drawStartScreen(canvas: Canvas) {\n        run " + new_start_body + "\n        return")
+          gv = gv.replace("fun drawStartScreen(canvas: Canvas) {", "fun drawStartScreen(canvas: Canvas) {\n        run " + new_start_body + "\n        return")
+          gv = gv.replace("if (screenState == 0) {", "if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN && event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) { sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true }")
 
-
+          
 
           open(gv_p, "w").write(gv)
           EOF
