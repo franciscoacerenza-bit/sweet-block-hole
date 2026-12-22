@@ -954,8 +954,11 @@ jobs:
                       val startTX = (wfT - fullTrayW) * 0.5f
                       val gapT = 12f
                       val cardTW = (fullTrayW - gapT * 2f) / 3f
-                      val trayMidY = trayRect.centerY()
-                      val cardTH = (trayRect.height() * 0.75f).coerceAtLeast(cardTW * 0.92f)
+                      val areaTop = boardTop + cellSize * 8f + 22f
+                      val areaBot = pitRect.top - 12f
+                      val trayMidY = (areaTop + areaBot) * 0.5f
+                      val cardTH = ((areaBot - areaTop) * 0.75f).coerceAtLeast(cardTW * 0.85f)
+          
                       val tTop = trayMidY - cardTH * 0.5f
                       val tBot = trayMidY + cardTH * 0.5f
                       val spColsT = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"), Color.parseColor("#C77DFF"))
