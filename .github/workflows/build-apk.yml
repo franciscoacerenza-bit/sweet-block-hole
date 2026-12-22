@@ -2179,7 +2179,7 @@ jobs:
               return
           }
           """
-          gv = gv.replace("private fun updateSimulation(dt: Float) {", "private fun updateSimulation(dt: Float) {\n        " + mg_update_touch)
+          gv = gv.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        super.onDraw(canvas)\n        " + mg_render)
           
 
           
