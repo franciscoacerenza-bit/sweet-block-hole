@@ -1817,11 +1817,13 @@ jobs:
               canvas.drawOval(RectF(pedX - 72f, pedY - 30f, pedX + 72f, pedY + 4f), paint)
               paint.style = Paint.Style.FILL
               // Tortita estrella encima del pedestal + tortitas 3D en distintos planos del patio
-              drawKawaiiCake(canvas, pedX, pedY - 26f, 44f, CakeFlavor.STRAWBERRY)
-              drawKawaiiCake(canvas, wf * 0.24f, hf * 0.74f, 48f, CakeFlavor.MINT)
-              drawKawaiiCake(canvas, wf * 0.44f, hf * 0.71f, 44f, CakeFlavor.CHOCOLATE)
-              drawKawaiiCake(canvas, wf * 0.34f, hf * 0.48f, 28f, CakeFlavor.LEMON)
-              drawKawaiiCake(canvas, wf * 0.67f, hf * 0.49f, 30f, CakeFlavor.BLUEBERRY)
+              val flavors3 = CakeFlavor.values()
+              drawKawaiiCake(canvas, pedX, pedY - 26f, 44f, flavors3[0 % flavors3.size])
+              drawKawaiiCake(canvas, wf * 0.24f, hf * 0.74f, 48f, flavors3[1 % flavors3.size])
+              drawKawaiiCake(canvas, wf * 0.44f, hf * 0.71f, 44f, flavors3[2 % flavors3.size])
+              drawKawaiiCake(canvas, wf * 0.34f, hf * 0.48f, 28f, flavors3[3 % flavors3.size])
+              drawKawaiiCake(canvas, wf * 0.67f, hf * 0.49f, 30f, flavors3[4 % flavors3.size])
+
 
               // 5. Perrita Coronada completa en primer plano derecho saludando feliz
               val dogX = wf * 0.76f; val dogY = hf * 0.66f
@@ -1927,8 +1929,11 @@ jobs:
                   elif gv[k] == "}":
                       d_ss -= 1
                       if d_ss == 0: end_ss = k + 1; break
-              gv = gv[:pos_ss] + start_aaa.replace("return\"\"\"", "}\n\"\"\"") + gv[end_ss:]
-          
+              clean_ss = start_aaa.rstrip()
+              if not clean_ss.endswith("}"):
+                  clean_ss = clean_ss + "\n          }"
+              gv = gv[:pos_ss] + clean_ss + gv[end_ss:]
+
 
           
 
