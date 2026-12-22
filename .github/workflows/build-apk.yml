@@ -946,6 +946,86 @@ jobs:
                   // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
           gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", cookie_hud)
 
+          # Moldes de Galleta con Glace (Opcion 1) un 25% mas compactos para la bandeja inferior 2D
+          cookie_trays = """// Moldes de Galleta con Glace (-25%) encima del cielo de atardecer
+                  if (screenState == 1 && zoom3D < 0.2f) {
+                      val wfT = width.toFloat()
+                      val fullTrayW = (wfT - 48f) * 0.75f
+                      val startTX = (wfT - fullTrayW) * 0.5f
+                      val gapT = 12f
+                      val cardTW = (fullTrayW - gapT * 2f) / 3f
+                      val trayMidY = trayRect.centerY()
+                      val cardTH = (trayRect.height() * 0.75f).coerceAtLeast(cardTW * 0.92f)
+                      val tTop = trayMidY - cardTH * 0.5f
+                      val tBot = trayMidY + cardTH * 0.5f
+                      val spColsT = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"), Color.parseColor("#C77DFF"))
+                      for (i in 0 until 3) {
+                          val cl = startTX + i * (cardTW + gapT)
+                          val cr = cl + cardTW
+                          val s = slots[i]
+                          val ready = s != null && s.filledCount >= s.template.cells.size
+                          // Resplandor verde menta si la pieza esta lista para arrastrar
+                          if (ready) {
+                              paint.style = Paint.Style.FILL; paint.color = Color.argb(95, 46, 232, 114)
+                              canvas.drawRoundRect(RectF(cl - 7f, tTop - 7f, cr + 7f, tBot + 7f), 26f, 26f, paint)
+                          }
+                          // Sombra suave debajo de la galleta
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(65, 140, 45, 85)
+                          canvas.drawRoundRect(RectF(cl, tTop + 5f, cr, tBot + 6f), 20f, 20f, paint)
+                          // Base dorada de galleta de manteca horneada
+                          paint.color = Color.parseColor("#E6A15C")
+                          canvas.drawRoundRect(RectF(cl, tTop, cr, tBot), 20f, 20f, paint)
+                          // Cobertura brillante de glace (rosa crema o verde menta si esta lista)
+                          val gRect = RectF(cl + 5f, tTop + 5f, cr - 5f, tBot - 6f)
+                          val cTop = if (ready) Color.parseColor("#A7F3D0") else Color.parseColor("#FFF0F6")
+                          val cBot = if (ready) Color.parseColor("#34D399") else Color.parseColor("#FFC2DC")
+                          paint.shader = LinearGradient(0f, gRect.top, 0f, gRect.bottom, cTop, cBot, Shader.TileMode.CLAMP)
+                          canvas.drawRoundRect(gRect, 16f, 16f, paint)
+                          paint.shader = null
+                          // Borde cremoso blanco
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f
+                          paint.color = if (ready) Color.WHITE else Color.parseColor("#FF85B3")
+                          canvas.drawRoundRect(gRect, 16f, 16f, paint)
+                          // Reflejo blanco curvo superior para volumen 3D
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(190, 255, 255, 255)
+                          canvas.drawRoundRect(RectF(gRect.left + 10f, gRect.top + 5f, gRect.right - 10f, gRect.top + 12f), 6f, 6f, paint)
+                          // 8 chispitas de colores en los bordes del glace
+                          for (sp in 0 until 8) {
+                              val sx = gRect.left + 12f + ((sp * 31 + i * 13) % 84) / 100f * (gRect.width() - 24f)
+                              val sy = if (sp < 4) gRect.top + 10f else gRect.bottom - 10f
+                              canvas.save(); canvas.rotate((i * 41 + sp * 55) % 180f, sx, sy)
+                              paint.color = spColsT[(i + sp) % spColsT.size]
+                              canvas.drawRoundRect(RectF(sx - 5.5f, sy - 2.4f, sx + 5.5f, sy + 2.4f), 2.5f, 2.5f, paint)
+                              canvas.restore()
+                          }
+                          // Dibujar la pieza objetivo encima de la galleta (25% mas compacta)
+                          if (s != null && draggingSlotIndex != i) {
+                              val maxC = s.template.cells.maxOf { it.first } + 1
+                              val maxR = s.template.cells.maxOf { it.second } + 1
+                              val csTray = (kotlin.math.min(gRect.width() / 4.2f, gRect.height() / 4.2f)).coerceIn(22f, 38f)
+                              val ox = gRect.centerX() - (maxC * csTray) * 0.5f
+                              val oy = gRect.centerY() - (maxR * csTray) * 0.5f
+                              for (ci in s.template.cells.indices) {
+                                  val cell = s.template.cells[ci]
+                                  val ccx = ox + (cell.first + 0.5f) * csTray
+                                  val ccy = oy + (cell.second + 0.5f) * csTray
+                                  if (ci < s.filledCount) {
+                                      drawKawaiiCake(canvas, ccx, ccy, csTray * 0.44f, s.flavor)
+                                  } else {
+                                      paint.style = Paint.Style.FILL; paint.color = s.flavor.accent
+                                      paint.alpha = 70
+                                      canvas.drawCircle(ccx, ccy, csTray * 0.40f, paint)
+                                      paint.alpha = 255
+                                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = s.flavor.accent
+                                      canvas.drawCircle(ccx, ccy, csTray * 0.40f, paint)
+                                  }
+                              }
+                          }
+                      }
+                  }
+                  // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
+          gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", cookie_trays)
+          gv = gv.replace("val slotW = trayRect.width() / 3f", "val slotW = trayRect.width() / 3f; if (false)")
 
 
 
