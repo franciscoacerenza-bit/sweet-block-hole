@@ -1897,7 +1897,8 @@ jobs:
               if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 } else { screenState = 0 }
               invalidate()
           }"""
-          gv = gv.replace("private fun startNewGame()", mg_helpers + "\n    fun startNewGame()")
+          gv = gv.replace("fun startNewGame() {", mg_helpers + "\n    fun startNewGame() {")
+          
           mg_update_touch = """if (screenState == 5) {
             val sDt = kotlin.math.min(dt, 0.05f)
             if (mgActive in 1..4) {
