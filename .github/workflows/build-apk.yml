@@ -1885,19 +1885,18 @@ jobs:
             postInvalidateOnAnimation()
             return
           }"""
-          # Borrar directamente el bloque if (screenState == 0) de la pantalla vieja y poner la nueva
-          pos_old0 = gv.find("if (screenState == 0) {")
-          if pos_old0 != -1:
-              d0 = 0; end_old0 = pos_old0
-              for k in range(pos_old0, len(gv)):
+          # Reemplazar directamente la rama 0 -> { ... } de when (screenState) en onDraw
+          pos_w0 = gv.find("0 -> {")
+          if pos_w0 != -1:
+              d0 = 0; end_w0 = pos_w0
+              for k in range(pos_w0, len(gv)):
                   if gv[k] == "{": d0 += 1
                   elif gv[k] == "}":
                       d0 -= 1
-                      if d0 == 0: end_old0 = k + 1; break
-              clean_new0 = start_aaa.replace("        super.onDraw(canvas)\n", "").replace("if (screenState != 1 && screenState != 2 && screenState != 3) {", "if (screenState == 0) {")
-              gv = gv[:pos_old0] + clean_new0 + gv[end_old0:]
+                      if d0 == 0: end_w0 = k + 1; break
+              body_w0 = start_aaa[start_aaa.find("menuClock += 0.016f"):].rstrip()
+              gv = gv[:pos_w0] + "0 -> {\n" + body_w0 + "\n" + gv[end_w0:]
 
-          
           
 
 
