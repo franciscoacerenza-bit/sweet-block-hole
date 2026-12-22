@@ -1887,7 +1887,9 @@ jobs:
               gv = gv[:b_ote] + hook_0 + gv[b_ote+1:]
 
               
-
+          for idx_l, line_gv in enumerate(gv.splitlines()):
+              if "screenState == 0" in line_gv or "Sweet Block Hole" in line_gv or "override fun onDraw" in line_gv: print(f"LINE {idx_l}: {line_gv}")
+          
           
 
           open(gv_p, "w").write(gv)
