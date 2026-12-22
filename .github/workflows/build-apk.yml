@@ -1124,7 +1124,18 @@ jobs:
           canvas.drawArc(RectF(cx - r * 0.10f, faceY + r * 0.02f, cx + r * 0.10f, faceY + r * 0.14f), 15f, 150f, false, paint)
           paint.style = Paint.Style.FILL
           }"""
-          pos_dkc = gv.find("private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {")
+          pos_dkc = gv.find("private fun drawKawaiiCake(")
+          if pos_dkc != -1:
+              brace_dkc = gv.find("{", pos_dkc)
+              d_dkc = 0; end_dkc = brace_dkc
+              for k in range(brace_dkc, len(gv)):
+                  if gv[k] == "{": d_dkc += 1
+                  elif gv[k] == "}":
+                      d_dkc -= 1
+                      if d_dkc == 0: end_dkc = k + 1; break
+              body_dkc = cake2d_3d[cake2d_3d.find("{"):]
+              gv = gv[:brace_dkc] + body_dkc + gv[end_dkc:]
+
           if pos_dkc != -1:
               d_dkc = 0; end_dkc = pos_dkc
               for k in range(pos_dkc, len(gv)):
