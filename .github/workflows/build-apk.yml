@@ -1693,7 +1693,7 @@ jobs:
           gv = gv.replace("if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {", "if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.x in (wfS * 0.16f)..(wfS * 0.84f) && event.y in (hfS * 0.81f)..(hfS * 0.92f)) {\n                startNewGame(); return true\n            }\n            return true\n        }\n        if (false && screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {")
 
           start_aaa = """private fun drawStartScreen(canvas: Canvas) {
-              val wf = width.toFloat(); val hf = height.toFloat()
+              
               val horY = hf * 0.44f
               val isEs = java.util.Locale.getDefault().language == "es"
               val playLbl = if (isEs) "JUGAR" else "PLAY"
