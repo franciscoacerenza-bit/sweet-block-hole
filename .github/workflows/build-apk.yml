@@ -1866,8 +1866,8 @@ jobs:
               postInvalidateOnAnimation()
           }"""
           
-          # Reemplazar el metodo real de inicio: drawTitleScreen(canvas: Canvas) + toques en idiomas y PLAY
-          pos_title = gv.find("fun drawTitleScreen(")
+          # Reemplazar el inicio rosa original (drawTitle / drawTitleScreen) por Palacio Nocturno Crepuscular (Opcion 3)
+          pos_title = gv.find("fun drawTitle")
           if pos_title != -1:
               brace_st = gv.find("{", pos_title)
               d_st = 0; end_st = brace_st
@@ -1877,8 +1877,14 @@ jobs:
                       d_st -= 1
                       if d_st == 0: end_st = k + 1; break
               gv = gv[:brace_st] + new_start_body + gv[end_st:]
-              gv = gv.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            if (event.action == MotionEvent.ACTION_DOWN) {\n                if (event.y in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((event.x - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (event.x in (wfS * 0.18f)..(wfS * 0.82f) && event.y in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    lang = selLang; sound.bgmMode = 1; sound.startBgm(); sound.playBark(); startNewGame(); invalidate(); return true\n                }\n            }\n            return true\n        }")
 
+          # Enganchar toque de idiomas y PLAY al principio de onTouchEvent cuando screenState == 0
+          idx_ote = gv.find("override fun onTouchEvent(")
+          if idx_ote != -1:
+              b_ote = gv.find("{", idx_ote)
+              p_ote = gv[gv.find("(", idx_ote)+1 : gv.find(":", idx_ote)].strip()
+              hook_0 = "{\n        if (screenState == 0 && " + p_ote + ".action == MotionEvent.ACTION_DOWN) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            val tx = " + p_ote + ".x; val ty = " + p_ote + ".y\n            if (ty in (hfS * 0.68f)..(hfS * 0.76f)) {\n                val idxL = ((tx - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n            }\n            if (tx in (wfS * 0.15f)..(wfS * 0.85f) && ty in (hfS * 0.76f)..(hfS * 0.89f)) {\n                lang = selLang; sound.bgmMode = 1; sound.startBgm(); sound.playBark(); startNewGame(); invalidate(); return true\n            }\n            return true\n        }"
+              gv = gv[:b_ote] + hook_0 + gv[b_ote+1:]
 
               
 
