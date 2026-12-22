@@ -1892,6 +1892,27 @@ jobs:
           gv = gv.replace("if (screenState != 1 && screenState != 2 && screenState != 3) {\n            if (event.action == MotionEvent.ACTION_DOWN) {", "if ((screenState == 0 || screenState == 4) && event.action == MotionEvent.ACTION_DOWN) {")
 
 
+          # Localizar por el texto literal "Castellano" (que 100% esta en el inicio viejo) y reemplazar su metodo completo
+          idx_lang = gv.find('"Castellano"')
+          if idx_lang != -1:
+              fn_start = gv.rfind("fun ", 0, idx_lang)
+              fn_brace = gv.find("{", fn_start)
+              d_fn = 0; fn_end = fn_brace
+              for k in range(fn_brace, len(gv)):
+                  if gv[k] == "{": d_fn += 1
+                  elif gv[k] == "}":
+                      d_fn -= 1
+                      if d_fn == 0: fn_end = k + 1; break
+              gv = gv[:fn_brace] + new_start_body + gv[fn_end:]
+
+          # Localizar el toque del inicio viejo buscando el segundo "Castellano" (en onTouchEvent) y enganchar nuestro boton PLAY e idiomas
+          idx_lang2 = gv.find('"Castellano"')
+          if idx_lang2 != -1:
+              touch_fn = gv.rfind("fun ", 0, idx_lang2)
+              touch_brace = gv.find("{", touch_fn)
+              touch_param = gv[gv.find("(", touch_fn)+1 : gv.find(":", touch_fn)].strip()
+              touch_hook = "{\n        if (screenState == 0) {\n            val wfS = width.toFloat(); val hfS = height.toFloat()\n            val tx = " + touch_param + ".x; val ty = " + touch_param + ".y\n            if (" + touch_param + ".action == MotionEvent.ACTION_DOWN) {\n                if (ty in (hfS * 0.69f)..(hfS * 0.75f)) {\n                    val idxL = ((tx - wfS * 0.06f) / (wfS * 0.22f)).toInt()\n                    if (idxL in 0..3) { selLang = idxL; sound.playBark(); invalidate(); return true }\n                }\n                if (tx in (wfS * 0.18f)..(wfS * 0.82f) && ty in (hfS * 0.77f)..(hfS * 0.87f)) {\n                    sound.playBark(); startNewGame(); screenState = 1; invalidate(); return true\n                }\n            }\n            return true\n        }"
+              gv = gv[:touch_brace] + touch_hook + gv[touch_brace+1:]
 
 
 
