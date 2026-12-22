@@ -966,7 +966,7 @@ jobs:
           cookie_trays = """// Limpiar bandeja vieja y dibujar Moldes de Galleta con Glace (-25%)
                   if (screenState == 1 && zoom3D < 0.2f) {
                       val wfT = width.toFloat(); val hfT = height.toFloat()
-                      val clrTop = boardTop + cellSize * 8f + 26f
+                      val clrTop = boardTop + cellSize * 8f + 44f
                       val clrBot = pitRect.top - 4f
                       paint.style = Paint.Style.FILL
                       paint.shader = LinearGradient(0f, 0f, 0f, hfT, intArrayOf(Color.parseColor("#E8C5F2"), Color.parseColor("#FFC4D6"), Color.parseColor("#FFD6BA"), Color.parseColor("#FFF0C9")), floatArrayOf(0f, 0.35f, 0.68f, 1f), Shader.TileMode.CLAMP)
