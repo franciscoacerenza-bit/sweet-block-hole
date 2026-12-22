@@ -1159,6 +1159,26 @@ jobs:
                       d_dkc -= 1
                       if d_dkc == 0: end_dkc = k + 1; break
               gv = gv[:pos_dkc] + cake2d_3d + gv[end_dkc:]
+                    # Ampliar sabores de CakeFlavor para incluir Chocolate, Menta, Frutilla, Naranja, Arandano y Limon
+          pos_cf = gv.find("enum class CakeFlavor")
+          if pos_cf != -1:
+              brace_cf = gv.find("{", pos_cf)
+              d_cf = 0; end_cf = brace_cf
+              for k in range(brace_cf, len(gv)):
+                  if gv[k] == "{": d_cf += 1
+                  elif gv[k] == "}":
+                      d_cf -= 1
+                      if d_cf == 0: end_cf = k + 1; break
+              new_cf = """{
+              STRAWBERRY(Color.parseColor("#FF4D94")),
+              CHOCOLATE(Color.parseColor("#6F3B24")),
+              MINT(Color.parseColor("#2EC4B6")),
+              ORANGE(Color.parseColor("#FF8C42")),
+              BLUEBERRY(Color.parseColor("#5E60CE")),
+              LEMON(Color.parseColor("#F4A200"))
+          }"""
+              gv = gv[:brace_cf] + new_cf + gv[end_cf:]
+
 
 
           open(gv_p, "w").write(gv)
