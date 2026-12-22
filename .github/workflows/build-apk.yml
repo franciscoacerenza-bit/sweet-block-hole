@@ -1098,7 +1098,8 @@ jobs:
           canvas.drawOval(RectF(cx - r * 0.94f, topY - r * 0.55f, cx + r * 0.94f, topY + r * 0.55f), paint)
           paint.style = Paint.Style.FILL
           paint.color = Color.argb(195, 255, 255, 255)
-          canvas.drawArc(RectF(cx - r * 0.72f, topY - r * 0.38f, cx + r * 0.72f, topY + r * 0.38f), 198f, 110f, false, paint)
+          canvas.drawOval(RectF(cx - r * 0.56f, topY - r * 0.34f, cx + r * 0.22f, topY - r * 0.14f), paint)
+          
 
           // 6. Chispitas de colores en la cobertura superior
           val spCake = intArrayOf(Color.WHITE, Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#FF5C97"))
@@ -1251,39 +1252,30 @@ jobs:
                       }
                       canvas.restore()
 
-                      // 3. Contorno esponjoso continuo de NUBES REALES (lobulos grandes superpuestos rosa y celeste)
-                      val topPuffs = 11
-                      for (i in 0..topPuffs) {
-                          val t = i.toFloat() / topPuffs
-                          val isPink = (i / 2) % 2 == 0
-                          val cShadow = if (isPink) Color.parseColor("#FF9EC7") else Color.parseColor("#93C5FD")
-                          val cBody = if (isPink) Color.parseColor("#FFD1E6") else Color.parseColor("#D6F0FF")
-                          val cTop = if (isPink) Color.parseColor("#FFF5FA") else Color.parseColor("#F5FBFF")
-                          val rad = 34f + (i % 3) * 7f
-                          val bx = pL + pW * t
-                          for (by in floatArrayOf(pT - 2f, pB + 2f)) {
-                              paint.color = cShadow; canvas.drawCircle(bx, by + 5f, rad, paint)
-                              paint.color = cBody; canvas.drawCircle(bx, by, rad * 0.94f, paint)
-                              paint.color = cTop; canvas.drawCircle(bx - 4f, by - 6f, rad * 0.72f, paint)
-                          }
+                      // 3. Contorno continuo y mullido de NUBES REALES (fundidas por capas como en la vista previa)
+                      val pts = mutableListOf<FloatArray>()
+                      val nH = 18; val nV = 11
+                      for (i in 0..nH) { val x = pL + pW * (i.toFloat() / nH); val r = 28f + ((i * 7) % 3) * 6f; pts.add(floatArrayOf(x, pT, r)); pts.add(floatArrayOf(x, pB, r)) }
+                      for (j in 1 until nV) { val y = pT + pH * (j.toFloat() / nV); val r = 27f + ((j * 5) % 3) * 6f; pts.add(floatArrayOf(pL, y, r)); pts.add(floatArrayOf(pR, y, r)) }
+                      paint.style = Paint.Style.FILL
+                      // Capa 1: Borde exterior pastel continuo (rosa y celeste suave)
+                      for (k in pts.indices) {
+                          paint.color = if ((k / 3) % 2 == 0) Color.parseColor("#FF9EC7") else Color.parseColor("#93C5FD")
+                          canvas.drawCircle(pts[k][0], pts[k][1], pts[k][2] + 6f, paint)
                       }
-                      val sidePuffs = 7
-                      for (j in 1 until sidePuffs) {
-                          val t = j.toFloat() / sidePuffs
-                          val isPink = (j / 2) % 2 == 1
-                          val cShadow = if (isPink) Color.parseColor("#FF9EC7") else Color.parseColor("#93C5FD")
-                          val cBody = if (isPink) Color.parseColor("#FFD1E6") else Color.parseColor("#D6F0FF")
-                          val cTop = if (isPink) Color.parseColor("#FFF5FA") else Color.parseColor("#F5FBFF")
-                          val rad = 33f + (j % 2) * 8f
-                          val py = pT + pH * t
-                          for (px in floatArrayOf(pL - 2f, pR + 2f)) {
-                              paint.color = cShadow; canvas.drawCircle(px, py + 5f, rad, paint)
-                              paint.color = cBody; canvas.drawCircle(px, py, rad * 0.94f, paint)
-                              paint.color = cTop; canvas.drawCircle(px - 4f, py - 6f, rad * 0.72f, paint)
-                          }
+                      // Capa 2: Cuerpo esponjoso pastel fundido
+                      for (k in pts.indices) {
+                          paint.color = if ((k / 3) % 2 == 0) Color.parseColor("#FFD6E8") else Color.parseColor("#D6F0FF")
+                          canvas.drawCircle(pts[k][0], pts[k][1], pts[k][2] + 1f, paint)
+                      }
+                      // Capa 3: Relleno blanco cremoso continuo interior
+                      paint.color = Color.parseColor("#FFF7FB")
+                      for (k in pts.indices) {
+                          canvas.drawCircle(pts[k][0], pts[k][1] - 2f, pts[k][2] - 5f, paint)
                       }
                   }
                   // Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)"""
+
           gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", galaxy_pit2d)
 
 
