@@ -1279,11 +1279,13 @@ jobs:
 
           gv = gv.replace("// Brillo y volumen 3D estilo Baldosa de Gelatina Translucida (Opcion 3)", galaxy_pit2d)
 
-          # Quitar arcos blancos residuales del dibujado viejo de pitCakes
-          gv = "\n".join(
-              "        // old pit arc removed" if ("drawArc(" in l and "180f" not in l and "156f" not in l and "150f" not in l and "110f" not in l) else l
-              for l in gv.splitlines()
-          )
+          # Eliminar definitivamente el drawArc blanco suelto del codigo viejo de v4
+          pos_ds = gv.find("fun drawSlotPiece")
+          if pos_ds != -1:
+              part1, part2 = gv[:pos_ds], gv[pos_ds:]
+              part2 = "\n".join("        // old white arc removed" if "drawArc(" in l else l for l in part2.splitlines())
+              gv = part1 + part2
+          
           
 
 
