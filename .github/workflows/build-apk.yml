@@ -1678,6 +1678,16 @@ jobs:
               canvas.restore()
               return"""
           gv = gv.replace("private fun drawGameOverOverlay(canvas: Canvas) {", lose_cutscene)
+
+          # Asegurar que drawGameOverOverlay sea lo ultimo que se dibuja en screenState == 3 (tapa la perrita vieja)
+          gv = gv.replace("if (screenState == 3) drawGameOverOverlay(canvas)", "// moved to end of onDraw")
+          gv = gv.replace("        if (screenState == 3) drawGameOverOverlay(canvas)", "// moved to end of onDraw")
+          gv = gv.replace("        super.onDraw(canvas)", "        super.onDraw(canvas)")
+          pos_ondraw_end = gv.find("private fun updateSimulation")
+          if pos_ondraw_end != -1:
+              last_brace = gv.rfind("}", 0, pos_ondraw_end)
+              gv = gv[:last_brace] + "        if (screenState == 3) drawGameOverOverlay(canvas)\n    " + gv[last_brace:]
+
           
 
           
