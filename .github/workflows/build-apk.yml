@@ -1062,7 +1062,8 @@ jobs:
           canvas.drawOval(RectF(cx - r * 0.96f, baseY - r * 0.42f + 5f, cx + r * 0.96f, baseY + r * 0.62f + 7f), paint)
 
           // 2. Cuerpo cilindrico 3D del bizcochuelo con sombreado lateral
-          paint.shader = LinearGradient(cx - r, baseY, cx + r, baseY, flavor.main, flavor.accent, Shader.TileMode.CLAMP)
+          paint.shader = LinearGradient(cx - r, baseY, cx + r, baseY, flavor.accent, flavor.accent, Shader.TileMode.CLAMP)
+          
           canvas.drawOval(RectF(cx - r * 0.92f, baseY - r * 0.54f, cx + r * 0.92f, baseY + r * 0.54f), paint)
           canvas.drawRect(RectF(cx - r * 0.92f, topY, cx + r * 0.92f, baseY), paint)
           paint.shader = null
