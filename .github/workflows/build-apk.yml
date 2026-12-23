@@ -2715,7 +2715,60 @@ jobs:
           # Mostrar progreso de lineas en formato X/Y (ej. 1/3) en la tarjetita LINES
           gv = gv.replace('val vals = arrayOf("$level", "$linesCleared", "$score")', 'val vals = arrayOf("$level", "$linesCleared/$linesTarget", "$score")')
           
+          # === ZONA 3D OPCION 2: Cosmic Nebula Vortex (Espacio profundo + Nebulosas + Disco de Acrecion 3D) ===
+          old_3d_bg = """paint.shader = LinearGradient(mL, mT, mR, mB, intArrayOf(Color.parseColor("#F8BBD0"), Color.parseColor("#D1C4E9"), Color.parseColor("#B2EBF2")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(mL, mT, mR, mB, paint)
+                      paint.shader = null
+                      paint.color = Color.argb(145, 255, 138, 188); canvas.drawCircle(mL + mapHalfW * 0.55f, mT + mapHalfH * 0.45f, wf * 0.42f, paint)
+                      paint.color = Color.argb(135, 167, 139, 250); canvas.drawCircle(mL + mapHalfW * 1.45f, mT + mapHalfH * 0.85f, wf * 0.48f, paint)
+                      paint.color = Color.argb(130, 103, 232, 249); canvas.drawCircle(mL + mapHalfW * 0.85f, mT + mapHalfH * 1.55f, wf * 0.44f, paint)
+                      paint.color = Color.argb(135, 255, 179, 217); canvas.drawCircle(mL + mapHalfW * 1.55f, mT + mapHalfH * 1.55f, wf * 0.38f, paint)"""
 
+          new_3d_bg = """paint.shader = LinearGradient(mL, mT, mR, mB, intArrayOf(Color.parseColor("#070216"), Color.parseColor("#18083B"), Color.parseColor("#350C5C"), Color.parseColor("#12052E")), floatArrayOf(0f, 0.35f, 0.72f, 1f), Shader.TileMode.CLAMP)
+                      canvas.drawRect(mL, mT, mR, mB, paint)
+                      paint.shader = null
+                      // Nebulosas galacticas difuminadas en violeta, magenta y cyan
+                      paint.shader = RadialGradient(mL + mapHalfW * 0.55f, mT + mapHalfH * 0.45f, wf * 0.52f, Color.argb(135, 192, 38, 211), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawCircle(mL + mapHalfW * 0.55f, mT + mapHalfH * 0.45f, wf * 0.52f, paint)
+                      paint.shader = RadialGradient(mL + mapHalfW * 1.45f, mT + mapHalfH * 0.85f, wf * 0.58f, Color.argb(125, 124, 58, 237), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawCircle(mL + mapHalfW * 1.45f, mT + mapHalfH * 0.85f, wf * 0.58f, paint)
+                      paint.shader = RadialGradient(mL + mapHalfW * 0.85f, mT + mapHalfH * 1.55f, wf * 0.50f, Color.argb(115, 56, 189, 248), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawCircle(mL + mapHalfW * 0.85f, mT + mapHalfH * 1.55f, wf * 0.50f, paint)
+                      paint.shader = null
+                      // Polvo estelar de fondo
+                      for (ds in 0 until 36) {
+                          val sx = mL + (mapHalfW * 2f) * (((ds * 41 + 19) % 94 + 3) / 100f)
+                          val sy = mT + (mapHalfH * 2f) * (((ds * 59 + 13) % 94 + 3) / 100f)
+                          paint.color = Color.argb(170, 255, 255, 255)
+                          canvas.drawCircle(sx, sy, if (ds % 3 == 0) 3.5f else 2f, paint)
+                      }"""
+          gv = gv.replace(old_3d_bg, new_3d_bg)
+
+          # Disco de acrecion luminoso girando en 3D alrededor del agujero negro (mitad trasera + mitad delantera)
+          accretion_back = """val hr3 = holeRadius * 4.2f
+                      val accTilt = -16f + kotlin.math.sin(animTime * 2.5f) * 4f
+                      canvas.save(); canvas.rotate(accTilt, cxScreen, cyScreen)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.color = Color.argb(165, 125, 211, 252)
+                      canvas.drawArc(RectF(cxScreen - hr3 * 1.62f, cyScreen - hr3 * 0.42f, cxScreen + hr3 * 1.62f, cyScreen + hr3 * 0.42f), 180f, 180f, false, paint)
+                      paint.strokeWidth = 7f; paint.color = Color.argb(210, 253, 224, 71)
+                      canvas.drawArc(RectF(cxScreen - hr3 * 1.44f, cyScreen - hr3 * 0.34f, cxScreen + hr3 * 1.44f, cyScreen + hr3 * 0.34f), 180f, 180f, false, paint)
+                      canvas.restore()"""
+          gv = gv.replace("val hr3 = holeRadius * 4.2f", accretion_back, 1)
+
+          accretion_front = """val hEyeX = hr3 * 0.34f; val hEyeY = cyScreen - hr3 * 0.08f"""
+          accretion_front_rep = """canvas.save(); canvas.rotate(accTilt, cxScreen, cyScreen)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.color = Color.argb(195, 125, 211, 252)
+                      canvas.drawArc(RectF(cxScreen - hr3 * 1.62f, cyScreen - hr3 * 0.42f, cxScreen + hr3 * 1.62f, cyScreen + hr3 * 0.42f), 0f, 180f, false, paint)
+                      paint.strokeWidth = 6f; paint.color = Color.WHITE
+                      canvas.drawArc(RectF(cxScreen - hr3 * 1.44f, cyScreen - hr3 * 0.34f, cxScreen + hr3 * 1.44f, cyScreen + hr3 * 0.34f), 0f, 180f, false, paint)
+                      paint.style = Paint.Style.FILL
+                      canvas.restore()
+                      val hEyeX = hr3 * 0.34f; val hEyeY = cyScreen - hr3 * 0.08f"""
+          gv = gv.replace(accretion_front, accretion_front_rep, 1)
+
+
+
+          
           open(gv_p, "w").write(gv)
           EOF
       - name: Step 2A - MainActivity
