@@ -2797,6 +2797,119 @@ jobs:
           # Mostrar tambien el BEST de cada juego en las tarjetas del menu MINIGAMES
           gv = gv.replace('canvas.drawText(titles[i], icX, cB - 22f, paint)', 'canvas.drawText(titles[i], icX, cB - 38f, paint)\n                      paint.textSize = 21f; paint.color = Color.parseColor("#FDE047")\n                      canvas.drawText("👑 BEST: ${mgBest[i]}", icX, cB - 14f, paint)')
 
+          # === PANTALLA MINIGAMES OPCION 5: Starlight Crystal Tiles (Iconos gigantes + BEST grande y nitido) ===
+          old_mg_menu = """if (screenState == 4) {
+                  paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#180E36"), Color.parseColor("#4C1D95"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                  canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                  for (st in 0 until 26) {
+                      val sx = wfM * (((st * 37 + 11) % 94 + 3) / 100f); val sy = hfM * (((st * 53 + 17) % 92 + 4) / 100f)
+                      paint.color = Color.argb((130 + kotlin.math.sin(tM * 4f + st) * 110).toInt().coerceIn(40, 250), 255, 255, 255)
+                      canvas.drawCircle(sx, sy, if (st % 3 == 0) 6f else 3.5f, paint)
+                  }
+                  paint.textSize = 58f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.parseColor("#4C0519")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.11f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.11f, paint)
+
+                  val titles = arrayOf("CAKE RAIN", "HOLE FRENZY", "WHACK TREAT", "PUPPY DASH", "TIC TAC TOE", "CAKE TOWER")
+                  val cTops = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#818CF8"), Color.parseColor("#34D399"), Color.parseColor("#FBBF24"), Color.parseColor("#F472B6"), Color.parseColor("#38BDF8"))
+                  for (i in 0 until 6) {
+                      val col = i % 2; val row = i / 2
+                      val cL = wfM * (0.07f + col * 0.45f); val cR = cL + wfM * 0.41f
+                      val cT = hfM * (0.18f + row * 0.215f); val cB = cT + hfM * 0.185f
+                      paint.color = Color.argb(95, 20, 5, 45); canvas.drawRoundRect(RectF(cL, cT + 8f, cR, cB + 10f), 30f, 30f, paint)
+                      paint.color = Color.parseColor("#D97706"); canvas.drawRoundRect(RectF(cL, cT, cR, cB), 30f, 30f, paint)
+                      val gC = RectF(cL + 8f, cT + 8f, cR - 8f, cB - 10f)
+                      paint.shader = LinearGradient(0f, gC.top, 0f, gC.bottom, Color.parseColor("#FFF8FB"), cTops[i], Shader.TileMode.CLAMP)
+                      canvas.drawRoundRect(gC, 24f, 24f, paint); paint.shader = null
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.WHITE; canvas.drawRoundRect(gC, 24f, 24f, paint)
+                      paint.style = Paint.Style.FILL
+                      val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.40f
+                      if (i == 1 || i == 4) drawAnimeBlackHole(canvas, icX, icY, 38f)
+                      else drawKawaiiCake(canvas, icX, icY, 40f, flvs[i % flvs.size])
+                      paint.textSize = 27f
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#3B0764")
+                      canvas.drawText(titles[i], icX, cB - 38f, paint)
+                      paint.textSize = 21f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawText("👑 BEST: ${mgBest[i]}", icX, cB - 14f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                      canvas.drawText(titles[i], icX, cB - 22f, paint)
+                  }
+                  val bL = wfM * 0.24f; val bR = wfM * 0.76f; val bT = hfM * 0.86f; val bB = hfM * 0.94f
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(bL, bT, bR, bB), 40f, 40f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE; canvas.drawRoundRect(RectF(bL, bT, bR, bB), 40f, 40f, paint)
+                  paint.style = Paint.Style.FILL; paint.textSize = 40f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 14f, paint)
+              }"""
+
+          new_mg_menu = """if (screenState == 4) {
+                  paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#180E36"), Color.parseColor("#4C1D95"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                  canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                  for (st in 0 until 28) {
+                      val sx = wfM * (((st * 37 + 11) % 94 + 3) / 100f); val sy = hfM * (((st * 53 + 17) % 92 + 4) / 100f)
+                      paint.color = Color.argb((140 + kotlin.math.sin(tM * 4f + st) * 110).toInt().coerceIn(45, 255), 255, 255, 255)
+                      canvas.drawCircle(sx, sy, if (st % 3 == 0) 7f else 4f, paint)
+                  }
+                  paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                  paint.isFakeBoldText = true
+                  paint.textSize = 62f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 12f; paint.color = Color.parseColor("#4C0519")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.095f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.095f, paint)
+
+                  val titles = arrayOf("CAKE RAIN", "HOLE FRENZY", "WHACK TREAT", "PUPPY DASH", "TIC TAC TOE", "CAKE TOWER")
+                  val jTop = intArrayOf(Color.parseColor("#FFF0F7"), Color.parseColor("#EEF2FF"), Color.parseColor("#ECFDF5"), Color.parseColor("#FFFBEB"), Color.parseColor("#FDF2F8"), Color.parseColor("#F0F9FF"))
+                  val jBot = intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#818CF8"), Color.parseColor("#34D399"), Color.parseColor("#FBBF24"), Color.parseColor("#F472B6"), Color.parseColor("#38BDF8"))
+                  for (i in 0 until 6) {
+                      val col = i % 2; val row = i / 2
+                      val cL = wfM * (0.055f + col * 0.465f); val cR = cL + wfM * 0.425f
+                      val cT = hfM * (0.145f + row * 0.232f); val cB = cT + hfM * 0.212f
+                      val tileR = RectF(cL, cT, cR, cB)
+                      // Sombra y cuerpo de Baldosa de Gelatina Translucida 3D
+                      paint.style = Paint.Style.FILL; paint.color = Color.argb(105, 24, 8, 48)
+                      canvas.drawRoundRect(RectF(cL, cT + 9f, cR, cB + 11f), 34f, 34f, paint)
+                      paint.shader = LinearGradient(0f, cT, 0f, cB, jTop[i], jBot[i], Shader.TileMode.CLAMP)
+                      canvas.drawRoundRect(tileR, 34f, 34f, paint); paint.shader = null
+                      // Sombra interna inferior y reflejo humedo superior tipo cristal/gelatina
+                      paint.color = Color.argb(55, 76, 5, 25)
+                      canvas.drawRoundRect(RectF(cL + 10f, cB - 38f, cR - 10f, cB - 8f), 20f, 20f, paint)
+                      paint.color = Color.argb(215, 255, 255, 255)
+                      canvas.drawRoundRect(RectF(cL + 18f, cT + 10f, cR - 18f, cT + 28f), 14f, 14f, paint)
+                      canvas.drawCircle(cL + 28f, cT + 38f, 7f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.argb(235, 255, 255, 255)
+                      canvas.drawRoundRect(tileR, 34f, 34f, paint)
+                      paint.style = Paint.Style.FILL
+
+                      // Icono GIGANTE (+85%) centrado en la mitad superior de la baldosa
+                      val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.36f
+                      if (i == 0 || i == 3) drawAnimePuppy(canvas, icX, icY + 10f, 92f, true)
+                      else if (i == 1 || i == 4) drawAnimeBlackHole(canvas, icX, icY, 76f)
+                      else drawKawaiiCake(canvas, icX, icY + 6f, 74f, flvs[i % flvs.size])
+
+                      // Titulo grande y limpio sin encimarse
+                      paint.textSize = 33f
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#3B0764")
+                      canvas.drawText(titles[i], icX, cB - 66f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                      canvas.drawText(titles[i], icX, cB - 66f, paint)
+
+                      // Pildora inferior dedicada exclusivamente a BEST (grande y super legible)
+                      val pL = cL + 20f; val pR = cR - 20f; val pT = cB - 52f; val pB = cB - 14f
+                      paint.color = Color.argb(200, 46, 16, 101)
+                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 20f, 20f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 20f, 20f, paint)
+                      paint.style = Paint.Style.FILL; paint.textSize = 30f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawText("👑 BEST: ${mgBest[i]}", icX, (pT + pB) * 0.5f + 10f, paint)
+                  }
+
+                  val bL = wfM * 0.22f; val bR = wfM * 0.78f; val bT = hfM * 0.86f; val bB = hfM * 0.945f
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(bL, bT, bR, bB), 44f, 44f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.WHITE; canvas.drawRoundRect(RectF(bL, bT, bR, bB), 44f, 44f, paint)
+                  paint.style = Paint.Style.FILL; paint.textSize = 46f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint)
+              }"""
+          gv = gv.replace(old_mg_menu, new_mg_menu)
 
 
 
