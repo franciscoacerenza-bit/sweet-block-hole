@@ -2770,7 +2770,8 @@ jobs:
           gv = gv.replace("if (mgActive in 1..4) {\n                      mgTimer -= sDt\n                      if (mgTimer <= 0f) { finishMinigame(); return }\n                  }", "if (mgActive in 1..4 && mgFromCampaign) {\n                      mgTimer -= sDt\n                      if (mgTimer <= 0f) { finishMinigame(); return }\n                  }")
           gv = gv.replace('val hudTxt = if (mgActive in 1..4) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else "PTS $mgScore"', 'val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else if (mgActive in 1..4) "∞ ENDLESS  •  PTS $mgScore" else "PTS $mgScore"')
 
-
+          gv = gv.replace("if (mgActive in 1..4) {", "if (mgActive in 1..4 && mgFromCampaign) {")
+          
           
           open(gv_p, "w").write(gv)
           EOF
