@@ -139,7 +139,8 @@ jobs:
           }
           EOF
           
-          pip install pillow
+          pip install pillow cairosvg
+          
        
 
           python3 - << 'EOF'
@@ -2936,7 +2937,122 @@ jobs:
           
           gv = gv.replace("val tM = System.currentTimeMillis() * 0.001f", "val tM = System.currentTimeMillis() * 0.001f\n              " + new_mg_menu.replace('canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint)', 'canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint); postInvalidateOnAnimation(); return'))
 
-          
+          # === RENDERIZAR PERRITA OPCION 3 (STICKER POP) Y AGUJERO OPCION 1 (STICKER VORTEX) EN ALTA RESOLUCION ===
+          import cairosvg, os
+          os.makedirs("app/src/main/res/drawable", exist_ok=True)
+          pup_defs = '''<defs>
+            <g id="pup_body">
+              <ellipse cx="256" cy="378" rx="92" ry="88" fill="#FFF8F0" stroke="#3D1A0A" stroke-width="12"/>
+              <path d="M180 395 Q256 425 332 395 Q325 455 256 458 Q187 455 180 395 Z" fill="#F3E2CE"/>
+              <line x1="215" y1="418" x2="215" y2="458" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <line x1="256" y1="422" x2="256" y2="462" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <line x1="297" y1="418" x2="297" y2="458" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <rect x="174" y="302" width="164" height="32" rx="16" fill="#FF2E63" stroke="#3D1A0A" stroke-width="11"/>
+              <circle cx="256" cy="336" r="22" fill="#FACC15" stroke="#3D1A0A" stroke-width="10"/>
+              <circle cx="250" cy="330" r="6" fill="#FFF"/>
+              <ellipse cx="122" cy="238" rx="38" ry="74" transform="rotate(16 122 238)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+              <ellipse cx="390" cy="238" rx="38" ry="74" transform="rotate(-16 390 238)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+              <circle cx="256" cy="212" r="118" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+              <path d="M150 250 A118 118 0 0 0 362 250 A118 110 0 0 1 150 250 Z" fill="#F5E6D3"/>
+              <circle cx="304" cy="202" r="46" fill="#A47148"/>
+              <polygon points="196,108 184,48 226,82 256,34 286,82 328,48 316,108" fill="#FACC15" stroke="#3D1A0A" stroke-width="12" stroke-linejoin="round"/>
+              <circle cx="256" cy="84" r="12" fill="#FF2E63" stroke="#3D1A0A" stroke-width="6"/>
+            </g>
+          </defs>'''
+
+          svg_pup_happy = f'''<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">{pup_defs}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><use href="#pup_body"/></g>
+            <use href="#pup_body"/>
+            <circle cx="208" cy="206" r="21" fill="#3D1A0A"/><circle cx="304" cy="206" r="21" fill="#3D1A0A"/>
+            <circle cx="201" cy="198" r="8" fill="#FFF"/><circle cx="297" cy="198" r="8" fill="#FFF"/>
+            <circle cx="215" cy="213" r="4" fill="#FFF"/><circle cx="311" cy="213" r="4" fill="#FFF"/>
+            <ellipse cx="174" cy="236" rx="22" ry="13" fill="#FF75A8" opacity="0.85"/>
+            <ellipse cx="338" cy="236" rx="22" ry="13" fill="#FF75A8" opacity="0.85"/>
+            <ellipse cx="256" cy="234" rx="15" ry="10" fill="#3D1A0A"/>
+            <path d="M234 252 Q245 268 256 252 Q267 268 278 252" stroke="#3D1A0A" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M244 258 Q256 286 268 258 Z" fill="#FF5C8A" stroke="#3D1A0A" stroke-width="7"/>
+          </svg>'''
+
+          svg_pup_cry = f'''<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">{pup_defs}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><use href="#pup_body"/></g>
+            <use href="#pup_body"/>
+            <rect x="186" y="210" width="32" height="125" rx="14" fill="#38BDF8" opacity="0.88"/>
+            <rect x="294" y="210" width="32" height="125" rx="14" fill="#38BDF8" opacity="0.88"/>
+            <polyline points="186,192 222,208 186,224" fill="none" stroke="#3D1A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="326,192 290,208 326,224" fill="none" stroke="#3D1A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="256" cy="236" rx="15" ry="10" fill="#3D1A0A"/>
+            <ellipse cx="256" cy="268" rx="26" ry="20" fill="#FF4D8D" stroke="#3D1A0A" stroke-width="9"/>
+            <circle cx="110" cy="295" r="14" fill="#7DD3FC"/><circle cx="402" cy="295" r="14" fill="#7DD3FC"/>
+          </svg>'''
+
+          hole_defs = '''<defs>
+            <radialGradient id="hg" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#05010D"/>
+              <stop offset="68%" stop-color="#19073B"/>
+              <stop offset="90%" stop-color="#6D28D9"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </radialGradient>
+            <g id="hole_core">
+              <circle cx="256" cy="256" r="184" fill="url(#hg)" stroke="#3B0764" stroke-width="14"/>
+              <ellipse cx="256" cy="256" rx="218" ry="62" transform="rotate(-16 256 256)" fill="none" stroke="#7DD3FC" stroke-width="16"/>
+              <ellipse cx="256" cy="256" rx="218" ry="62" transform="rotate(-16 256 256)" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+            </g>
+          </defs>'''
+
+          svg_hole_idle = f'''<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">{hole_defs}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"><use href="#hole_core"/></g>
+            <use href="#hole_core"/>
+            <circle cx="196" cy="236" r="32" fill="#FFFFFF" stroke="#1E0636" stroke-width="8"/>
+            <circle cx="316" cy="236" r="32" fill="#FFFFFF" stroke="#1E0636" stroke-width="8"/>
+            <circle cx="202" cy="238" r="17" fill="#1E0636"/><circle cx="322" cy="238" r="17" fill="#1E0636"/>
+            <circle cx="193" cy="228" r="7" fill="#FFF"/><circle cx="313" cy="228" r="7" fill="#FFF"/>
+            <ellipse cx="156" cy="274" rx="24" ry="13" fill="#FF6B9D" opacity="0.85"/>
+            <ellipse cx="356" cy="274" rx="24" ry="13" fill="#FF6B9D" opacity="0.85"/>
+            <path d="M224 286 Q256 326 288 286 Z" fill="#FF3D85" stroke="#FFFFFF" stroke-width="6"/>
+          </svg>'''
+
+          cairosvg.svg2png(bytestring=svg_pup_happy.encode(), write_to="app/src/main/res/drawable/pup_happy.png", output_width=512, output_height=512)
+          cairosvg.svg2png(bytestring=svg_pup_cry.encode(), write_to="app/src/main/res/drawable/pup_cry.png", output_width=512, output_height=512)
+          cairosvg.svg2png(bytestring=svg_hole_idle.encode(), write_to="app/src/main/res/drawable/hole_idle.png", output_width=512, output_height=512)
+          # Cargar Bitmaps vectoriales de alta definicion en GameView y usarlos en drawAnimePuppy y drawAnimeBlackHole
+          gv = gv.replace("private var dogSkin = 0", "private var dogSkin = 0\n    private val bmpPupHappy by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.pup_happy) }\n    private val bmpPupCry by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.pup_cry) }\n    private val bmpHoleIdle by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.hole_idle) }")
+
+          bmp_pup_fn = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {
+          val bmp = if (happy) bmpPupHappy else bmpPupCry
+          if (bmp != null) {
+            val r = size * 1.18f
+            canvas.drawBitmap(bmp, null, RectF(cx - r, cy - r, cx + r, cy + r), paint)
+          }"""
+          gv = gv.replace("private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {", bmp_pup_fn + "\n        if (false) {")
+          # Cerrar el bloque if (false) al final de drawAnimePuppy
+          p_ap = gv.find("private fun drawAnimePuppy(")
+          if p_ap != -1:
+              b_ap = gv.find("{", p_ap)
+              d_ap = 0; e_ap = b_ap
+              for k in range(b_ap, len(gv)):
+                  if gv[k] == "{": d_ap += 1
+                  elif gv[k] == "}":
+                      d_ap -= 1
+                      if d_ap == 0: e_ap = k; break
+              gv = gv[:e_ap] + "\n        }\n    " + gv[e_ap:]
+
+          bmp_hole_fn = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+          if (bmpHoleIdle != null) {
+            val hr = r * 1.32f
+            canvas.drawBitmap(bmpHoleIdle, null, RectF(cx - hr, cy - hr, cx + hr, cy + hr), paint)
+          }"""
+          gv = gv.replace("private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {", bmp_hole_fn + "\n        if (false) {")
+          p_ah = gv.find("private fun drawAnimeBlackHole(")
+          if p_ah != -1:
+              b_ah = gv.find("{", p_ah)
+              d_ah = 0; e_ah = b_ah
+              for k in range(b_ah, len(gv)):
+                  if gv[k] == "{": d_ah += 1
+                  elif gv[k] == "}":
+                      d_ah -= 1
+                      if d_ah == 0: e_ah = k; break
+              gv = gv[:e_ah] + "\n        }\n    " + gv[e_ah:]
+
           
           
           open(gv_p, "w").write(gv)
