@@ -3024,9 +3024,9 @@ jobs:
           # Dibujar Bitmaps vectoriales en drawAnimePuppy y drawAnimeBlackHole con return directo (sin tocar llaves)
           gv = gv.replace("private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {", "private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {\n        val bmpP = if (happy) bmpPupHappy else bmpPupCry\n        if (bmpP != null) { val r = size * 1.18f; canvas.drawBitmap(bmpP, null, RectF(cx - r, cy - r, cx + r, cy + r), paint); return }")
           gv = gv.replace("private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {", "private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {\n        if (bmpHoleIdle != null) { val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(cx - hr, cy - hr, cx + hr, cy + hr), paint); return }")
-          # Conectar Bitmaps vectoriales SVG usando los parametros reales (x, y) y sin abrir llaves extras
+             # Dibujar Bitmaps vectoriales SVG en drawAnimePuppy, drawAnimeBlackHole, Inicio y Tablero 2D (cero llaves nuevas)
           for fn_name, bmp_code in [
-              ("fun drawAnimePuppy(", "val bmpP = if (happy) bmpPupHappy else bmpPupCry; if (bmpP != null) { val r = size * 1.18f; canvas.drawBitmap(bmpP, null, RectF(x - r, y - r, x + r, y + r), paint); return }; "),
+              ("fun drawAnimePuppy(", "if (bmpPupHappy != null) { val r = size * 1.18f; canvas.drawBitmap(bmpPupHappy, null, RectF(x - r, y - r, x + r, y + r), paint); return }; "),
               ("fun drawAnimeBlackHole(", "if (bmpHoleIdle != null) { val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return }; ")
           ]:
               p_fn = gv.find(fn_name)
@@ -3034,14 +3034,9 @@ jobs:
                   b_fn = gv.find("{", p_fn)
                   gv = gv[:b_fn+1] + "\n        " + bmp_code + gv[b_fn+1:]
 
-          # Reemplazar perrita y agujero negro inline de la Pantalla de Inicio por los Bitmaps SVG
-          gv = gv.replace("val holeX3 = wf * 0.50f; val holeY3 = hf * 0.43f", "val holeX3 = wf * 0.50f; val holeY3 = hf * 0.43f\n              if (bmpHoleIdle != null) { val hrB = wf * 0.23f; canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint) } else run {")
-          gv = gv.replace("val dogX = wf * 0.21f; val dogY = hf * 0.55f", "}\n              val dogX = wf * 0.21f; val dogY = hf * 0.55f")
-          gv = gv.replace("canvas.save(); canvas.translate(dogX, dogY + bob); canvas.scale(1.48f, 1.48f)", "if (bmpPupHappy != null) { val drB = wf * 0.165f; canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.85f, dogX + drB, dogY + bob + drB * 1.15f), paint) } else run {\n              canvas.save(); canvas.translate(dogX, dogY + bob); canvas.scale(1.48f, 1.48f)")
-          gv = gv.replace("paint.style = Paint.Style.FILL; canvas.restore()\n\n              val flavors3", "paint.style = Paint.Style.FILL; canvas.restore()\n              }\n\n              val flavors3")
-
-          # Dibujar Perrita SVG encima del tablero 2D (tapa la vieja sin abrir llaves)
+          gv = gv.replace("val flavors3 = CakeFlavor.values()", "if (bmpHoleIdle != null) { val hrB = wf * 0.23f; canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint) }\n              if (bmpPupHappy != null) { val drB = wf * 0.165f; canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.85f, dogX + drB, dogY + bob + drB * 1.15f), paint) }\n              val flavors3 = CakeFlavor.values()")
           gv = gv.replace("val crY = cy - sz * 0.58f", "val crY = cy - sz * 0.58f\n                      if (bmpPupHappy != null) { val r2d = sz * 0.72f; canvas.drawBitmap(bmpPupHappy, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }")
+       
 
 
           
