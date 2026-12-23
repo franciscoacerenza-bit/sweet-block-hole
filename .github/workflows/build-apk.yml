@@ -3037,6 +3037,157 @@ jobs:
           gv = gv.replace("val flavors3 = CakeFlavor.values()", "if (bmpHoleIdle != null) { val hrB = wf * 0.23f; canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint) }\n              if (bmpPupHappy != null) { val drB = wf * 0.165f; canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.85f, dogX + drB, dogY + bob + drB * 1.15f), paint) }\n              val flavors3 = CakeFlavor.values()")
           gv = gv.replace("val crY = cy - sz * 0.58f", "val crY = cy - sz * 0.58f\n                      if (bmpPupHappy != null) { val r2d = sz * 0.72f; canvas.drawBitmap(bmpPupHappy, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }")
        
+          # === RENDERIZAR LAS 6 TORTITAS STICKER POP + PALACIO NOCTURNO REALISTA (50% DESTELLOS Y CORAZONES) ===
+          cake_specs = [
+              ("cake_0", "#FF5C9D", "#FFC2DC", "#D81B60"),
+              ("cake_1", "#8D5524", "#D4A373", "#4A2511"),
+              ("cake_2", "#10B981", "#A7F3D0", "#065F46"),
+              ("cake_3", "#F97316", "#FED7AA", "#9A3412"),
+              ("cake_4", "#6366F1", "#C7D2FE", "#312E81"),
+              ("cake_5", "#EAB308", "#FEF08A", "#854D0E")
+          ]
+          for cname, c_main, c_light, c_dark in cake_specs:
+              svg_ck = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">
+                <defs>
+                  <g id="ck_g">
+                    <ellipse cx="256" cy="340" rx="164" ry="82" fill="{c_dark}" stroke="#3D1A0A" stroke-width="13"/>
+                    <rect x="92" y="216" width="328" height="124" fill="{c_main}" stroke="#3D1A0A" stroke-width="13"/>
+                    <ellipse cx="256" cy="340" rx="164" ry="82" fill="{c_main}"/>
+                    <path d="M92 276 Q256 348 420 276" fill="none" stroke="#FFF8E7" stroke-width="24" stroke-linecap="round"/>
+                    <ellipse cx="256" cy="216" rx="166" ry="84" fill="{c_light}" stroke="#3D1A0A" stroke-width="13"/>
+                    <path d="M108 228 Q128 296 148 238 Q174 316 202 246 Q234 324 264 248 Q296 312 324 244 Q354 298 378 236 Q396 276 406 226" fill="{c_light}" stroke="#3D1A0A" stroke-width="11" stroke-linejoin="round"/>
+                    <ellipse cx="215" cy="182" rx="64" ry="22" transform="rotate(-14 215 182)" fill="#FFFFFF" opacity="0.82"/>
+                    <circle cx="256" cy="154" r="38" fill="#FF1E56" stroke="#3D1A0A" stroke-width="11"/>
+                    <circle cx="244" cy="142" r="11" fill="#FFFFFF"/>
+                    <ellipse cx="294" cy="134" rx="28" ry="14" transform="rotate(-24 294 134)" fill="#2EE872" stroke="#3D1A0A" stroke-width="9"/>
+                    <circle cx="204" cy="322" r="16" fill="#3D1A0A"/><circle cx="308" cy="322" r="16" fill="#3D1A0A"/>
+                    <circle cx="199" cy="316" r="6" fill="#FFF"/><circle cx="303" cy="316" r="6" fill="#FFF"/>
+                    <ellipse cx="174" cy="342" rx="18" ry="10" fill="#FF75A8" opacity="0.85"/>
+                    <ellipse cx="338" cy="342" rx="18" ry="10" fill="#FF75A8" opacity="0.85"/>
+                    <path d="M238 340 Q256 364 274 340" stroke="#3D1A0A" stroke-width="10" fill="none" stroke-linecap="round"/>
+                  </g>
+                </defs>
+                <g stroke="#FFFFFF" stroke-width="32" stroke-linejoin="round"><use href="#ck_g"/></g>
+                <use href="#ck_g"/>
+              </svg>'''
+              cairosvg.svg2png(bytestring=svg_ck.encode(), write_to=f"app/src/main/res/drawable/{cname}.png", output_width=512, output_height=512)
+
+          # Palacio Nocturno Realista (Starlight Mirror Courtyard) con 50% destellos y corazones
+          svg_palace = f'''<svg xmlns="{ns_svg}" width="720" height="1560" viewBox="0 0 720 1560">
+            <defs>
+              <linearGradient id="skyReal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#030614"/>
+                <stop offset="35%" stop-color="#0B1538"/>
+                <stop offset="72%" stop-color="#28164B"/>
+                <stop offset="100%" stop-color="#5B1D56"/>
+              </linearGradient>
+              <linearGradient id="marbleFlr" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1E103C"/>
+                <stop offset="45%" stop-color="#120929"/>
+                <stop offset="100%" stop-color="#070314"/>
+              </linearGradient>
+              <radialGradient id="roseGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.9"/>
+                <stop offset="55%" stop-color="#F472B6" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="720" height="860" fill="url(#skyReal)"/>
+            <!-- Via Lactea sutil -->
+            <ellipse cx="360" cy="340" rx="460" ry="130" transform="rotate(-24 360 340)" fill="#818CF8" opacity="0.12"/>
+            <!-- Luna creciente dorada -->
+            <circle cx="575" cy="145" r="42" fill="#FEF08A"/>
+            <circle cx="556" cy="134" r="36" fill="#070E29"/>
+            <!-- Estrellas astronomicas realistas -->
+            <g fill="#FFFFFF" opacity="0.85">
+              <circle cx="88" cy="95" r="2.2"/><circle cx="164" cy="175" r="3"/><circle cx="240" cy="82" r="2"/><circle cx="430" cy="110" r="2.8"/>
+              <circle cx="640" cy="235" r="2.4"/><circle cx="118" cy="295" r="2.6"/><circle cx="615" cy="365" r="3"/><circle cx="290" cy="215" r="2.2"/>
+            </g>
+            <!-- Silueta de cupulas y torres palaciegas en el horizonte -->
+            <path d="M0 850 L0 640 Q60 560 120 640 L120 550 Q190 450 260 550 L260 470 Q360 350 460 470 L460 550 Q530 450 600 550 L600 640 Q660 560 720 640 L720 850 Z" fill="#180D36" stroke="#F472B6" stroke-width="3" opacity="0.85"/>
+            <!-- Roseton vitral iluminado central -->
+            <circle cx="360" cy="560" r="145" fill="url(#roseGlow)"/>
+            <circle cx="360" cy="560" r="98" fill="#2E1065" stroke="#FACC15" stroke-width="8"/>
+            <circle cx="360" cy="560" r="74" fill="none" stroke="#F472B6" stroke-width="5"/>
+            <circle cx="360" cy="560" r="46" fill="#FDE047" opacity="0.75"/>
+            <g stroke="#FACC15" stroke-width="4" opacity="0.85">
+              <line x1="262" y1="560" x2="458" y2="560"/><line x1="360" y1="462" x2="360" y2="658"/>
+              <line x1="291" y1="491" x2="429" y2="629"/><line x1="429" y1="491" x2="291" y2="629"/>
+            </g>
+            <!-- Columnas estriadas 3D con volutas doradas y faroles -->
+            <g>
+              <rect x="44" y="420" width="54" height="430" fill="#FFF1F7" stroke="#831843" stroke-width="4"/>
+              <rect x="622" y="420" width="54" height="430" fill="#FFF1F7" stroke="#831843" stroke-width="4"/>
+              <rect x="172" y="470" width="38" height="380" fill="#FCE7F3" stroke="#831843" stroke-width="3"/>
+              <rect x="510" y="470" width="38" height="380" fill="#FCE7F3" stroke="#831843" stroke-width="3"/>
+              <rect x="30" y="402" width="82" height="24" rx="10" fill="#FACC15" stroke="#92400E" stroke-width="3"/>
+              <rect x="608" y="402" width="82" height="24" rx="10" fill="#FACC15" stroke="#92400E" stroke-width="3"/>
+              <rect x="30" y="836" width="82" height="24" rx="10" fill="#FACC15" stroke="#92400E" stroke-width="3"/>
+              <rect x="608" y="836" width="82" height="24" rx="10" fill="#FACC15" stroke="#92400E" stroke-width="3"/>
+              <!-- Faroles magicos calidos -->
+              <circle cx="191" cy="545" r="26" fill="#FDE047" opacity="0.35"/><rect x="179" y="530" width="24" height="30" rx="8" fill="#FEF08A" stroke="#D97706" stroke-width="3"/>
+              <circle cx="529" cy="545" r="26" fill="#FDE047" opacity="0.35"/><rect x="517" y="530" width="24" height="30" rx="8" fill="#FEF08A" stroke="#D97706" stroke-width="3"/>
+            </g>
+            <!-- Piso de marmol reflectante en perspectiva -->
+            <rect x="0" y="850" width="720" height="710" fill="url(#marbleFlr)"/>
+            <ellipse cx="360" cy="960" rx="280" ry="120" fill="#F472B6" opacity="0.18"/>
+            <g stroke="#F472B6" stroke-width="2" opacity="0.32">
+              <line x1="360" y1="850" x2="0" y2="1560"/><line x1="360" y1="850" x2="180" y2="1560"/><line x1="360" y1="850" x2="360" y2="1560"/>
+              <line x1="360" y1="850" x2="540" y2="1560"/><line x1="360" y1="850" x2="720" y2="1560"/>
+              <line x1="0" y1="920" x2="720" y2="920"/><line x1="0" y1="1040" x2="720" y2="1040"/><line x1="0" y1="1220" x2="720" y2="1220"/>
+            </g>
+          </svg>'''
+          cairosvg.svg2png(bytestring=svg_palace.encode(), write_to="app/src/main/res/drawable/start_palace_bg.png", output_width=720, output_height=1560)
+          # Cargar Bitmaps de las 6 tortitas Sticker Pop y del Palacio Nocturno en GameView
+          cake_bmps_decl = """private val bmpHoleIdle by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.hole_idle) }
+          private val bmpPalaceBg by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.start_palace_bg) }
+          private val bmpCakes by lazy { arrayOf(
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_0),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_1),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_2),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_3),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_4),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cake_5)
+          ) }"""
+          gv = gv.replace("private val bmpHoleIdle by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.hole_idle) }", cake_bmps_decl)
+
+          # Usar los Bitmaps de tortitas Sticker Pop en drawKawaiiCake
+          gv = gv.replace("private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {", "private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {\n        val bCk = bmpCakes.getOrNull(flavor.ordinal % bmpCakes.size)\n        if (bCk != null) { val rr = r * 1.24f; canvas.drawBitmap(bCk, null, RectF(cx - rr, cy - rr, cx + rr, cy + rr), paint); return }")
+
+          # Pintar el Palacio Nocturno Realista + 50% destellos, estrellas fugaces y corazones flotantes en Inicio
+          palace_hook = """val horY = hf * 0.54f
+              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              if (bmpPalaceBg != null) {
+                  canvas.drawBitmap(bmpPalaceBg, null, RectF(0f, 0f, wf, hf), paint)
+                  // Estrella fugaz cruzando el cielo nocturno
+                  val shP = (menuClock * 0.32f) % 1.6f
+                  if (shP < 1f) {
+                      val sx1 = wf * (0.92f - shP * 0.85f); val sy1 = hf * (0.08f + shP * 0.26f)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.strokeCap = Paint.Cap.ROUND
+                      paint.shader = LinearGradient(sx1, sy1, sx1 + 110f, sy1 - 36f, Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                      canvas.drawLine(sx1, sy1, sx1 + 110f, sy1 - 36f, paint); paint.shader = null; paint.style = Paint.Style.FILL
+                      paint.color = Color.WHITE; canvas.drawCircle(sx1, sy1, 6f, paint)
+                  }
+                  // 50% Destellos estelares y corazones luminosos flotando
+                  for (dc in 0 until 14) {
+                      val dx = wf * (((dc * 43 + 17) % 90 + 5) / 100f)
+                      val dy = hf * (((dc * 31 + 11) % 72 + 6) / 100f) - kotlin.math.sin(menuClock * 2.2f + dc) * 10f
+                      val da = (135 + kotlin.math.sin(menuClock * 3.8f + dc * 1.3f) * 105).toInt().coerceIn(50, 245)
+                      if (dc % 2 == 0) {
+                          paint.color = Color.argb(da, 255, 105, 180)
+                          val hs = 11f
+                          canvas.drawCircle(dx - hs * 0.45f, dy, hs * 0.55f, paint); canvas.drawCircle(dx + hs * 0.45f, dy, hs * 0.55f, paint)
+                          val hp = Path().apply { moveTo(dx - hs, dy + hs * 0.15f); lineTo(dx + hs, dy + hs * 0.15f); lineTo(dx, dy + hs * 1.15f); close() }
+                          canvas.drawPath(hp, paint)
+                      } else {
+                          paint.color = if (dc % 4 == 1) Color.argb(da, 253, 224, 71) else Color.argb(da, 255, 255, 255)
+                          val sr = 12f
+                          val sp = Path().apply { moveTo(dx, dy - sr); lineTo(dx + sr * 0.3f, dy - sr * 0.3f); lineTo(dx + sr, dy); lineTo(dx + sr * 0.3f, dy + sr * 0.3f); lineTo(dx, dy + sr); lineTo(dx - sr * 0.3f, dy + sr * 0.3f); lineTo(dx - sr, dy); lineTo(dx - sr * 0.3f, dy - sr * 0.3f); close() }
+                          canvas.drawPath(sp, paint)
+                      }
+                  }
+              }"""
+          gv = gv.replace("val horY = hf * 0.54f\n              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL", palace_hook, 1)
 
 
           
