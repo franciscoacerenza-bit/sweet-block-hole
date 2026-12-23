@@ -2904,7 +2904,9 @@ jobs:
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.WHITE; canvas.drawRoundRect(RectF(bL, bT, bR, bB), 44f, 44f, paint)
                   paint.style = Paint.Style.FILL; paint.textSize = 46f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint)
               }"""
-          pos_s4 = gv.find('if (screenState == 4) {\n                  paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#180E36")')
+          idx_mg_title = gv.find('"★ MINIGAMES ★"')
+          pos_s4 = gv.rfind("if (screenState == 4) {", 0, idx_mg_title) if idx_mg_title != -1 else -1
+          
           if pos_s4 != -1:
               d_s4 = 0; end_s4 = pos_s4
               for k in range(pos_s4, len(gv)):
