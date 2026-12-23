@@ -3010,7 +3010,10 @@ jobs:
             <ellipse cx="356" cy="274" rx="24" ry="13" fill="#FF6B9D" opacity="0.85"/>
             <path d="M224 286 Q256 326 288 286 Z" fill="#FF3D85" stroke="#FFFFFF" stroke-width="6"/>
           </svg>'''
-
+          svg_pup_happy = svg_pup_happy.replace('xmlns="http://w3.org"', 'xmlns="http://w3.org"')
+          svg_pup_cry = svg_pup_cry.replace('xmlns="http://w3.org"', 'xmlns="http://w3.org"')
+          svg_hole_idle = svg_hole_idle.replace('xmlns="http://w3.org"', 'xmlns="http://w3.org"')
+          
           cairosvg.svg2png(bytestring=svg_pup_happy.encode(), write_to="app/src/main/res/drawable/pup_happy.png", output_width=512, output_height=512)
           cairosvg.svg2png(bytestring=svg_pup_cry.encode(), write_to="app/src/main/res/drawable/pup_cry.png", output_width=512, output_height=512)
           cairosvg.svg2png(bytestring=svg_hole_idle.encode(), write_to="app/src/main/res/drawable/hole_idle.png", output_width=512, output_height=512)
