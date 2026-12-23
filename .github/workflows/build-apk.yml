@@ -139,7 +139,8 @@ jobs:
           }
           EOF
           
-
+          pip install pillow
+       
 
           python3 - << 'EOF'
           gv_p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
