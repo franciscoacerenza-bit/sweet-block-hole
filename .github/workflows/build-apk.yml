@@ -3021,43 +3021,10 @@ jobs:
           # Cargar Bitmaps vectoriales de alta definicion en GameView y usarlos en drawAnimePuppy y drawAnimeBlackHole
           gv = gv.replace("private var dogSkin = 0", "private var dogSkin = 0\n    private val bmpPupHappy by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.pup_happy) }\n    private val bmpPupCry by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.pup_cry) }\n    private val bmpHoleIdle by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.hole_idle) }")
 
-          bmp_pup_fn = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {
-          val bmp = if (happy) bmpPupHappy else bmpPupCry
-          if (bmp != null) {
-            val r = size * 1.18f
-            canvas.drawBitmap(bmp, null, RectF(cx - r, cy - r, cx + r, cy + r), paint)
-          }"""
-          gv = gv.replace("private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {", bmp_pup_fn + "\n        if (false) {")
-          # Cerrar el bloque if (false) al final de drawAnimePuppy
-          p_ap = gv.find("private fun drawAnimePuppy(")
-          if p_ap != -1:
-              b_ap = gv.find("{", p_ap)
-              d_ap = 0; e_ap = b_ap
-              for k in range(b_ap, len(gv)):
-                  if gv[k] == "{": d_ap += 1
-                  elif gv[k] == "}":
-                      d_ap -= 1
-                      if d_ap == 0: e_ap = k; break
-              gv = gv[:e_ap] + "\n        }\n    " + gv[e_ap:]
+          # Dibujar Bitmaps vectoriales en drawAnimePuppy y drawAnimeBlackHole con return directo (sin tocar llaves)
+          gv = gv.replace("private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {", "private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {\n        val bmpP = if (happy) bmpPupHappy else bmpPupCry\n        if (bmpP != null) { val r = size * 1.18f; canvas.drawBitmap(bmpP, null, RectF(cx - r, cy - r, cx + r, cy + r), paint); return }")
+          gv = gv.replace("private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {", "private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {\n        if (bmpHoleIdle != null) { val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(cx - hr, cy - hr, cx + hr, cy + hr), paint); return }")
 
-          bmp_hole_fn = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {
-          if (bmpHoleIdle != null) {
-            val hr = r * 1.32f
-            canvas.drawBitmap(bmpHoleIdle, null, RectF(cx - hr, cy - hr, cx + hr, cy + hr), paint)
-          }"""
-          gv = gv.replace("private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {", bmp_hole_fn + "\n        if (false) {")
-          p_ah = gv.find("private fun drawAnimeBlackHole(")
-          if p_ah != -1:
-              b_ah = gv.find("{", p_ah)
-              d_ah = 0; e_ah = b_ah
-              for k in range(b_ah, len(gv)):
-                  if gv[k] == "{": d_ah += 1
-                  elif gv[k] == "}":
-                      d_ah -= 1
-                      if d_ah == 0: e_ah = k; break
-              gv = gv[:e_ah] + "\n        }\n    " + gv[e_ah:]
-
-          
           
           open(gv_p, "w").write(gv)
           EOF
