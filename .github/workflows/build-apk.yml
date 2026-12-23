@@ -2570,6 +2570,71 @@ jobs:
           gv = gv.replace("if (screenState == 4 || screenState == 5) {", shop_draw, 1)
 
  
+          # Generar Icono Oficial Opcion 3 (Duo Kawaii Cara a Cara) en todas las resoluciones Android
+          import glob, math
+          from PIL import Image, ImageDraw
+          S = 512
+          img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+          d = ImageDraw.Draw(img)
+          # Fondo dividido en diagonal: arriba-izq rosa pastel, abajo-der galaxia violeta
+          d.polygon([(0, 0), (S, 0), (0, S)], fill="#FF85B3")
+          d.polygon([(S, 0), (S, S), (0, S)], fill="#2E1065")
+          # Estrellitas en zona galaxia y chispitas en zona rosa
+          for st in range(18):
+              sx = int(((st * 67 + 29) % 440) + 36)
+              sy = int(((st * 89 + 41) % 440) + 36)
+              if sx + sy > S:
+                  d.ellipse([sx - 4, sy - 4, sx + 4, sy + 4], fill="#FDE047" if st % 2 == 0 else "#FFFFFF")
+              else:
+                  d.ellipse([sx - 5, sy - 5, sx + 5, sy + 5], fill="#FFF0F7")
+
+          # 1. Perrita Coronada (arriba a la izquierda)
+          px, py = 162, 178
+          d.ellipse([px - 88, py - 24, px - 42, py + 58], fill="#A47148", outline="#5C3A21", width=5)
+          d.ellipse([px + 42, py - 24, px + 88, py + 58], fill="#A47148", outline="#5C3A21", width=5)
+          d.ellipse([px - 68, py - 64, px + 68, py + 68], fill="#FFFDF9", outline="#5C3A21", width=6)
+          d.ellipse([px + 6, py - 34, px + 54, py + 14], fill="#A47148")
+          # Corona dorada con gema
+          d.polygon([(px - 36, py - 58), (px - 44, py - 102), (px - 18, py - 80), (px, py - 110), (px + 18, py - 80), (px + 44, py - 102), (px + 36, py - 58)], fill="#FACC15", outline="#B45309")
+          d.ellipse([px - 7, py - 80, px + 7, py - 66], fill="#FF2E63")
+          # Ojos, mejillas, nariz y sonrisa
+          d.ellipse([px - 34, py - 18, px - 14, py + 2], fill="#3D1A0A")
+          d.ellipse([px + 14, py - 18, px + 34, py + 2], fill="#3D1A0A")
+          d.ellipse([px - 30, py - 15, px - 22, py - 7], fill="#FFFFFF")
+          d.ellipse([px + 18, py - 15, px + 26, py - 7], fill="#FFFFFF")
+          d.ellipse([px - 50, py + 2, px - 26, py + 16], fill="#FF75A8")
+          d.ellipse([px + 26, py + 2, px + 50, py + 16], fill="#FF75A8")
+          d.ellipse([px - 9, py + 2, px + 9, py + 14], fill="#3D1A0A")
+          d.arc([px - 16, py + 8, px + 16, py + 28], start=15, end=165, fill="#3D1A0A", width=5)
+          # 2. Agujero Negro Kawaii (abajo a la derecha)
+          hx, hy = 352, 352
+          d.ellipse([hx - 114, hy - 114, hx + 114, hy + 114], fill="#7C3AED")
+          d.ellipse([hx - 100, hy - 100, hx + 100, hy + 100], fill="#090314", outline="#F472B6", width=7)
+          d.arc([hx - 134, hy - 44, hx + 134, hy + 44], start=15, end=165, fill="#7DD3FC", width=10)
+          d.ellipse([hx - 42, hy - 22, hx - 14, hy + 6], fill="#FFFFFF")
+          d.ellipse([hx + 14, hy - 22, hx + 42, hy + 6], fill="#FFFFFF")
+          d.ellipse([hx - 34, hy - 14, hx - 18, hy + 2], fill="#1E0836")
+          d.ellipse([hx + 22, hy - 14, hx + 38, hy + 2], fill="#1E0836")
+          d.ellipse([hx - 18, hy + 12, hx + 18, hy + 34], fill="#FF4D94")
+
+          # 3. Linea diagonal dorada y destello estelar en el centro
+          d.line([(S, 0), (0, S)], fill="#FDE047", width=14)
+          cx, cy = S // 2, S // 2
+          d.polygon([(cx, cy - 48), (cx + 14, cy - 14), (cx + 48, cy), (cx + 14, cy + 14), (cx, cy + 48), (cx - 14, cy + 14), (cx - 48, cy), (cx - 14, cy - 14)], fill="#FFF066", outline="#D97706")
+
+          # Guardar en todas las carpetas mipmap (normal y redondo)
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          for dens, px_sz in sizes.items():
+              for path_ic in glob.glob(f"app/src/main/res/mipmap-{dens}/ic_launcher*.png"):
+                  resized = img.resize((px_sz, px_sz), Image.LANCZOS)
+                  if "round" in path_ic:
+                      mask = Image.new("L", (px_sz, px_sz), 0)
+                      ImageDraw.Draw(mask).ellipse([0, 0, px_sz, px_sz], fill=255)
+                      out = Image.new("RGBA", (px_sz, px_sz), (0, 0, 0, 0))
+                      out.paste(resized, (0, 0), mask)
+                      out.save(path_ic)
+                  else:
+                      resized.save(path_ic)
 
           
 
