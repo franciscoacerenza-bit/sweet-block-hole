@@ -3313,31 +3313,29 @@ jobs:
 
           import android.content.Context
           import android.media.AudioAttributes
-          import android.media.AudioFormat
-          import android.media.AudioTrack
           import android.media.MediaPlayer
           import android.media.SoundPool
-          import kotlin.math.PI
-          import kotlin.math.exp
-          import kotlin.math.sin
 
-          class SoundEngine(private val context: Context) {
+          class SoundEngine(private val ctx: Context? = null) {
+          companion object { var appCtx: Context? = null }
+          private val context: Context get() = ctx ?: appCtx!!
           var bgmMode = 0
-          private var muted = false
+          var muted = false
+           set(value) {
+            field = value
+            if (value) stopBgm() else startBgm()
+          }
           private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-          private val sp = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attrs).build()
-          private val idEat = sp.load(context, R.raw.sfx_eat, 1)
-          private val idPlace = sp.load(context, R.raw.sfx_place, 1)
-          private val idClear = sp.load(context, R.raw.sfx_clear, 1)
-          private val idBark = sp.load(context, R.raw.sfx_bark, 1)
+          private val sp by lazy { SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attrs).build() }
+          private val idEat by lazy { sp.load(context, R.raw.sfx_eat, 1) }
+          private val idPlace by lazy { sp.load(context, R.raw.sfx_place, 1) }
+          private val idClear by lazy { sp.load(context, R.raw.sfx_clear, 1) }
+          private val idBark by lazy { sp.load(context, R.raw.sfx_bark, 1) }
           private var mpBgm: MediaPlayer? = null
           private var curResId = 0
 
           fun isMuted(): Boolean = muted
-          fun setMuted(m: Boolean) {
-          muted = m
-          if (muted) stopBgm() else startBgm()
-          }
+          fun setMuted(m: Boolean) { muted = m }
 
           fun startBgm() {
           if (muted) return
@@ -3359,7 +3357,7 @@ jobs:
           fun stopBgm() {
           try { mpBgm?.pause() } catch (_: Exception) {}
           }
-
+ 
           fun playEat() { if (!muted) sp.play(idEat, 0.90f, 0.90f, 1, 0, 1.0f) }
           fun playComboEat(step: Int) {
           if (!muted) {
@@ -3370,15 +3368,17 @@ jobs:
           fun playPlace() { if (!muted) sp.play(idPlace, 0.90f, 0.90f, 1, 0, 1.0f) }
           fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1.0f) }
           fun playBark() { if (!muted) sp.play(idBark, 0.90f, 0.90f, 2, 0, 1.0f) }
+          fun playSingleBark() { playBark() }
           fun playKiss() { if (!muted) sp.play(idClear, 0.70f, 0.70f, 1, 0, 1.25f) }
           fun playWhimper() { if (!muted) sp.play(idPlace, 0.75f, 0.75f, 1, 0, 0.65f) }
           fun playSparkleCrack() { if (!muted) sp.play(idClear, 0.80f, 0.80f, 1, 0, 1.35f) }
           }
           """
           open(se_p, "w").write(clean_se)
-          gv = gv.replace("SoundEngine()", "SoundEngine(context)")
+          gv = gv.replace("init {", "init { SoundEngine.appCtx = context.applicationContext; ")
           ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
-          open(ma_p, "w").write(open(ma_p).read().replace("SoundEngine()", "SoundEngine(this)"))
+          open(ma_p, "w").write(open(ma_p).read().replace("super.onCreate(savedInstanceState)", "SoundEngine.appCtx = applicationContext; super.onCreate(savedInstanceState)"))
+          open(gv_p, "w").write(gv)
 
 
 
