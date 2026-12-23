@@ -3335,7 +3335,7 @@ jobs:
           private var curResId = 0
 
           fun isMuted(): Boolean = muted
-          fun setMuted(m: Boolean) { muted = m }
+          
 
           fun startBgm() {
           if (muted) return
