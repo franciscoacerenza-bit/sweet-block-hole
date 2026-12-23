@@ -3155,40 +3155,60 @@ jobs:
           gv = gv.replace("private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {", "private fun drawKawaiiCake(canvas: Canvas, cx: Float, cy: Float, r: Float, flavor: CakeFlavor) {\n        val bCk = bmpCakes.getOrNull(flavor.ordinal % bmpCakes.size)\n        if (bCk != null) { val rr = r * 1.24f; canvas.drawBitmap(bCk, null, RectF(cx - rr, cy - rr, cx + rr, cy + rr), paint); return }")
 
           # Pintar el Palacio Nocturno Realista + 50% destellos, estrellas fugaces y corazones flotantes en Inicio
-          palace_hook = """val horY = hf * 0.54f
+          
+          # Reemplazar por completo el fondo viejo, el agujero viejo y la perrita vieja en Inicio (sin contornos detras)
+          pos_bg_start = gv.find("val horY = hf * 0.54f")
+          pos_cakes_start = gv.find("val flavors3 = CakeFlavor.values()", pos_bg_start) if pos_bg_start != -1 else -1
+          if pos_bg_start != -1 and pos_cakes_start != -1:
+              clean_palace_and_chars = """val horY = hf * 0.54f
               paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
               if (bmpPalaceBg != null) {
                   canvas.drawBitmap(bmpPalaceBg, null, RectF(0f, 0f, wf, hf), paint)
-                  // Estrella fugaz cruzando el cielo nocturno
-                  val shP = (menuClock * 0.32f) % 1.6f
-                  if (shP < 1f) {
-                      val sx1 = wf * (0.92f - shP * 0.85f); val sy1 = hf * (0.08f + shP * 0.26f)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.strokeCap = Paint.Cap.ROUND
-                      paint.shader = LinearGradient(sx1, sy1, sx1 + 110f, sy1 - 36f, Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP)
-                      canvas.drawLine(sx1, sy1, sx1 + 110f, sy1 - 36f, paint); paint.shader = null; paint.style = Paint.Style.FILL
-                      paint.color = Color.WHITE; canvas.drawCircle(sx1, sy1, 6f, paint)
+              }
+              // Estrella fugaz cruzando el cielo nocturno realista
+              val shP = (menuClock * 0.32f) % 1.6f
+              if (shP < 1f) {
+                  val sx1 = wf * (0.92f - shP * 0.85f); val sy1 = hf * (0.08f + shP * 0.26f)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.strokeCap = Paint.Cap.ROUND
+                  paint.shader = LinearGradient(sx1, sy1, sx1 + 110f, sy1 - 36f, Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                  canvas.drawLine(sx1, sy1, sx1 + 110f, sy1 - 36f, paint); paint.shader = null; paint.style = Paint.Style.FILL
+                  paint.color = Color.WHITE; canvas.drawCircle(sx1, sy1, 6f, paint)
+              }
+              // 50% Destellos estelares y corazones luminosos flotando
+              for (dc in 0 until 14) {
+                  val dx = wf * (((dc * 43 + 17) % 90 + 5) / 100f)
+                  val dy = hf * (((dc * 31 + 11) % 72 + 6) / 100f) - kotlin.math.sin(menuClock * 2.2f + dc) * 10f
+                  val da = (135 + kotlin.math.sin(menuClock * 3.8f + dc * 1.3f) * 105).toInt().coerceIn(50, 245)
+                  if (dc % 2 == 0) {
+                      paint.color = Color.argb(da, 255, 105, 180)
+                      val hs = 11f
+                      canvas.drawCircle(dx - hs * 0.45f, dy, hs * 0.55f, paint); canvas.drawCircle(dx + hs * 0.45f, dy, hs * 0.55f, paint)
+                      val hp = Path().apply { moveTo(dx - hs, dy + hs * 0.15f); lineTo(dx + hs, dy + hs * 0.15f); lineTo(dx, dy + hs * 1.15f); close() }
+                      canvas.drawPath(hp, paint)
+                  } else {
+                      paint.color = if (dc % 4 == 1) Color.argb(da, 253, 224, 71) else Color.argb(da, 255, 255, 255)
+                      val sr = 12f
+                      val sp = Path().apply { moveTo(dx, dy - sr); lineTo(dx + sr * 0.3f, dy - sr * 0.3f); lineTo(dx + sr, dy); lineTo(dx + sr * 0.3f, dy + sr * 0.3f); lineTo(dx, dy + sr); lineTo(dx - sr * 0.3f, dy + sr * 0.3f); lineTo(dx - sr, dy); lineTo(dx - sr * 0.3f, dy - sr * 0.3f); close() }
+                      canvas.drawPath(sp, paint)
                   }
-                  // 50% Destellos estelares y corazones luminosos flotando
-                  for (dc in 0 until 14) {
-                      val dx = wf * (((dc * 43 + 17) % 90 + 5) / 100f)
-                      val dy = hf * (((dc * 31 + 11) % 72 + 6) / 100f) - kotlin.math.sin(menuClock * 2.2f + dc) * 10f
-                      val da = (135 + kotlin.math.sin(menuClock * 3.8f + dc * 1.3f) * 105).toInt().coerceIn(50, 245)
-                      if (dc % 2 == 0) {
-                          paint.color = Color.argb(da, 255, 105, 180)
-                          val hs = 11f
-                          canvas.drawCircle(dx - hs * 0.45f, dy, hs * 0.55f, paint); canvas.drawCircle(dx + hs * 0.45f, dy, hs * 0.55f, paint)
-                          val hp = Path().apply { moveTo(dx - hs, dy + hs * 0.15f); lineTo(dx + hs, dy + hs * 0.15f); lineTo(dx, dy + hs * 1.15f); close() }
-                          canvas.drawPath(hp, paint)
-                      } else {
-                          paint.color = if (dc % 4 == 1) Color.argb(da, 253, 224, 71) else Color.argb(da, 255, 255, 255)
-                          val sr = 12f
-                          val sp = Path().apply { moveTo(dx, dy - sr); lineTo(dx + sr * 0.3f, dy - sr * 0.3f); lineTo(dx + sr, dy); lineTo(dx + sr * 0.3f, dy + sr * 0.3f); lineTo(dx, dy + sr); lineTo(dx - sr * 0.3f, dy + sr * 0.3f); lineTo(dx - sr, dy); lineTo(dx - sr * 0.3f, dy - sr * 0.3f); close() }
-                          canvas.drawPath(sp, paint)
-                      }
-                  }
-              }"""
-          gv = gv.replace("val horY = hf * 0.54f\n              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL", palace_hook, 1)
-
+              }
+              // Unicamente los Stickers SVG limpios (sin dibujos viejos detras)
+              val holeX3 = wf * 0.50f; val holeY3 = hf * 0.44f
+              val hPulse = 1f + kotlin.math.sin(menuClock * 4f) * 0.035f
+              if (bmpHoleIdle != null) {
+                  val hrB = wf * 0.225f * hPulse
+                  canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint)
+              }
+              val dogX = wf * 0.21f; val dogY = hf * 0.56f
+              val bob = kotlin.math.sin(menuClock * 4.5f) * 10f
+              paint.color = Color.parseColor("#F59E0B"); canvas.drawOval(RectF(dogX - 84f, dogY + 72f, dogX + 84f, dogY + 108f), paint)
+              paint.color = Color.parseColor("#FFF8FB"); canvas.drawOval(RectF(dogX - 80f, dogY + 62f, dogX + 80f, dogY + 96f), paint)
+              if (bmpPupHappy != null) {
+                  val drB = wf * 0.175f
+                  canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.88f, dogX + drB, dogY + bob + drB * 1.12f), paint)
+              }
+              """
+              gv = gv[:pos_bg_start] + clean_palace_and_chars + gv[pos_cakes_start:]
 
           
           open(gv_p, "w").write(gv)
