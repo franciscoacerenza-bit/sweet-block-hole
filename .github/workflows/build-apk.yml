@@ -3307,43 +3307,80 @@ jobs:
               bell = (np.sin(2 * np.pi * 2480.0 * shift * tj) + 0.65 * np.sin(2 * np.pi * 3720.0 * shift * tj) + 0.4 * np.sin(2 * np.pi * 5180.0 * shift * tj)) * np.exp(-tj * 24.0)
               bark_sig[mask_j] += bell * j_amp
           save_wav("sfx_bark", bark_sig, rev_mix=0.10, vol=0.90)
-          # Conectar SoundPool + MediaPlayer en SoundEngine.kt para reproducir los WAV de estudio
+          # Reemplazar SoundEngine.kt por una clase limpia con SoundPool + MediaPlayer para los WAV reales
           se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
-          se = open(se_p).read()
-          sp_init = """private var muted = false"""
-          sp_init_rep = """private var muted = false
-          private val sp = android.media.SoundPool.Builder().setMaxStreams(8).build()
+          clean_se = """package com.sweet.blockhole
+
+          import android.content.Context
+          import android.media.AudioAttributes
+          import android.media.AudioFormat
+          import android.media.AudioTrack
+          import android.media.MediaPlayer
+          import android.media.SoundPool
+          import kotlin.math.PI
+          import kotlin.math.exp
+          import kotlin.math.sin
+
+          class SoundEngine(private val context: Context) {
+          var bgmMode = 0
+          private var muted = false
+          private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+          private val sp = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attrs).build()
           private val idEat = sp.load(context, R.raw.sfx_eat, 1)
           private val idPlace = sp.load(context, R.raw.sfx_place, 1)
           private val idClear = sp.load(context, R.raw.sfx_clear, 1)
           private val idBark = sp.load(context, R.raw.sfx_bark, 1)
-          private var mpBgm: android.media.MediaPlayer? = null
-          private var curResId = 0"""
-          se = se.replace(sp_init, sp_init_rep, 1)
+          private var mpBgm: MediaPlayer? = null
+          private var curResId = 0
 
-          se = se.replace("fun playEat() {", "fun playEat() { if (!muted) sp.play(idEat, 0.9f, 0.9f, 1, 0, 1f); return\n        if (false) {")
-          se = se.replace("fun playComboEat(step: Int) {", "fun playComboEat(step: Int) { if (!muted) { val rate = Math.pow(1.05946, (step % 8).toDouble()).toFloat(); sp.play(idEat, 0.92f, 0.92f, 1, 0, rate) }; return\n        if (false) {")
-          se = se.replace("fun playPlace() {", "fun playPlace() { if (!muted) sp.play(idPlace, 0.9f, 0.9f, 1, 0, 1f); return\n        if (false) {")
-          se = se.replace("fun playClear(lines: Int) {", "fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1f); return\n        if (false) {")
-          se = se.replace("fun playBark() {", "fun playBark() { if (!muted) sp.play(idBark, 0.95f, 0.95f, 2, 0, 1f); return\n        if (false) {")
+          fun isMuted(): Boolean = muted
+          fun setMuted(m: Boolean) {
+          muted = m
+          if (muted) stopBgm() else startBgm()
+          }
 
-          bgm_wav_hook = """fun startBgm() {
+          fun startBgm() {
           if (muted) return
           val targetRes = if (bgmMode == 0) R.raw.bgm_menu else R.raw.bgm_game
-          if (mpBgm != null && curResId == targetRes) { if (mpBgm?.isPlaying == false) mpBgm?.start(); return }
+          if (mpBgm != null && curResId == targetRes) {
+            try { if (mpBgm?.isPlaying == false) mpBgm?.start() } catch (_: Exception) {}
+            return
+          }
           try {
             mpBgm?.stop(); mpBgm?.release()
-            mpBgm = android.media.MediaPlayer.create(context, targetRes)
+            mpBgm = MediaPlayer.create(context, targetRes)
             mpBgm?.isLooping = true
             mpBgm?.setVolume(0.55f, 0.55f)
             mpBgm?.start()
             curResId = targetRes
           } catch (_: Exception) {}
-          return
-          if (false) {"""
-          se = se.replace("fun startBgm() {", bgm_wav_hook, 1)
-          se = se.replace("fun stopBgm() {", "fun stopBgm() { try { mpBgm?.pause() } catch (_: Exception) {}\n        ")
-          open(se_p, "w").write(se)
+          }
+
+          fun stopBgm() {
+          try { mpBgm?.pause() } catch (_: Exception) {}
+          }
+
+          fun playEat() { if (!muted) sp.play(idEat, 0.90f, 0.90f, 1, 0, 1.0f) }
+          fun playComboEat(step: Int) {
+          if (!muted) {
+            val rate = Math.pow(1.059463, (step % 8).toDouble()).toFloat().coerceIn(0.8f, 1.8f)
+            sp.play(idEat, 0.92f, 0.92f, 1, 0, rate)
+          }
+          }
+          fun playPlace() { if (!muted) sp.play(idPlace, 0.90f, 0.90f, 1, 0, 1.0f) }
+          fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1.0f) }
+          fun playBark() { if (!muted) sp.play(idBark, 0.90f, 0.90f, 2, 0, 1.0f) }
+          fun playKiss() { if (!muted) sp.play(idClear, 0.70f, 0.70f, 1, 0, 1.25f) }
+          fun playWhimper() { if (!muted) sp.play(idPlace, 0.75f, 0.75f, 1, 0, 0.65f) }
+          fun playSparkleCrack() { if (!muted) sp.play(idClear, 0.80f, 0.80f, 1, 0, 1.35f) }
+          }
+          """
+          open(se_p, "w").write(clean_se)
+          gv = gv.replace("SoundEngine()", "SoundEngine(context)")
+          ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
+          open(ma_p, "w").write(open(ma_p).read().replace("SoundEngine()", "SoundEngine(this)"))
+
+
 
 
           
