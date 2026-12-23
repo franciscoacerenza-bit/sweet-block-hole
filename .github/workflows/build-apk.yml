@@ -3368,7 +3368,7 @@ jobs:
           fun playPlace() { if (!muted) sp.play(idPlace, 0.90f, 0.90f, 1, 0, 1.0f) }
           fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1.0f) }
           fun playBark() { if (!muted) sp.play(idBark, 0.90f, 0.90f, 2, 0, 1.0f) }
-          fun playSingleBark(pitch: Float = 1.0f) { playBark() }
+          fun playSingleBark(pitch: Number = 1.0f) { playBark() }
           
           fun playKiss() { if (!muted) sp.play(idClear, 0.70f, 0.70f, 1, 0, 1.25f) }
           fun playWhimper() { if (!muted) sp.play(idPlace, 0.75f, 0.75f, 1, 0, 0.65f) }
