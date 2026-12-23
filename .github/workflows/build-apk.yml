@@ -2930,8 +2930,10 @@ jobs:
 
           # Definir flvs, quitar la llave extra antes de else if (i == 3) y ejecutar justo debajo de val tM
           new_mg_menu = new_mg_menu.replace("if (screenState == 4) {", "if (screenState == 4) {\n                  val flvs = CakeFlavor.values()")
-          new_mg_menu = "}\n                  } else if (i == 3)".join(new_mg_menu.split("}\n                      } else if (i == 3)"))
-          new_mg_menu = new_mg_menu.replace("}\n                  } else if (i == 3)", "} else if (i == 3)")
+          import re
+          new_mg_menu = re.sub(r'\}\s*\}\s*else if \(i == 3\)', '} else if (i == 3)', new_mg_menu)
+
+          
           gv = gv.replace("val tM = System.currentTimeMillis() * 0.001f", "val tM = System.currentTimeMillis() * 0.001f\n              " + new_mg_menu.replace('canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint)', 'canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint); postInvalidateOnAnimation(); return'))
 
           
