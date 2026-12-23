@@ -2766,6 +2766,9 @@ jobs:
                       val hEyeX = hr3 * 0.34f; val hEyeY = cyScreen - hr3 * 0.08f"""
           gv = gv.replace(accretion_front, accretion_front_rep, 1)
 
+          # Minijuegos infinitos (Endless) desde el menu principal, y cronometrados a 15s en campaña
+          gv = gv.replace("if (mgActive in 1..4) {\n                      mgTimer -= sDt\n                      if (mgTimer <= 0f) { finishMinigame(); return }\n                  }", "if (mgActive in 1..4 && mgFromCampaign) {\n                      mgTimer -= sDt\n                      if (mgTimer <= 0f) { finishMinigame(); return }\n                  }")
+          gv = gv.replace('val hudTxt = if (mgActive in 1..4) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else "PTS $mgScore"', 'val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else if (mgActive in 1..4) "∞ ENDLESS  •  PTS $mgScore" else "PTS $mgScore"')
 
 
           
