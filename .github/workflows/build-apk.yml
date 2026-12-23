@@ -2929,19 +2929,9 @@ jobs:
               }"""
 
           
-          idx_mg_title = gv.find('"★ MINIGAMES ★"')
-          pos_s4 = gv.rfind("if (screenState == 4) {", 0, idx_mg_title) if idx_mg_title != -1 else -1
+          # Inyectar el nuevo menu (new_mg_menu) al inicio de onDraw cuando screenState == 4 sin tocar llaves del resto
+          gv = gv.replace("if (screenState == 4 || screenState == 5) {", new_mg_menu[:-1] + "\n              postInvalidateOnAnimation(); return\n          }\n          if (screenState == 4 || screenState == 5) {", 1)
           
-          if pos_s4 != -1:
-              d_s4 = 0; end_s4 = pos_s4
-              for k in range(pos_s4, len(gv)):
-                  if gv[k] == "{": d_s4 += 1
-                  elif gv[k] == "}":
-                      d_s4 -= 1
-                      if d_s4 == 0: end_s4 = k + 1; break
-              gv = gv[:pos_s4] + new_mg_menu + gv[end_s4:]
-
-              
 
 
 
