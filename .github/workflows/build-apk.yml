@@ -2811,92 +2811,115 @@ jobs:
                   paint.isFakeBoldText = true
                   paint.textSize = 60f
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.parseColor("#4C0519")
-                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.088f, paint)
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.085f, paint)
                   paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
-                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.088f, paint)
+                  canvas.drawText("★ MINIGAMES ★", wfM * 0.5f, hfM * 0.085f, paint)
 
                   val titles = arrayOf("CAKE RAIN", "HOLE FRENZY", "WHACK TREAT", "PUPPY DASH", "TIC TAC TOE", "CAKE TOWER")
-                  val cTop = intArrayOf(Color.parseColor("#FFD6E8"), Color.parseColor("#E0E7FF"), Color.parseColor("#D1FAE5"), Color.parseColor("#FEF3C7"), Color.parseColor("#FCE7F3"), Color.parseColor("#E0F2FE"))
-                  val cBot = intArrayOf(Color.parseColor("#FF6B9D"), Color.parseColor("#818CF8"), Color.parseColor("#10B981"), Color.parseColor("#F59E0B"), Color.parseColor("#EC4899"), Color.parseColor("#0EA5E9"))
+                  val cTop = intArrayOf(Color.parseColor("#FFF0F7"), Color.parseColor("#EEF2FF"), Color.parseColor("#ECFDF5"), Color.parseColor("#FFFBEB"), Color.parseColor("#FDF2F8"), Color.parseColor("#F0F9FF"))
+                  val cBot = intArrayOf(Color.parseColor("#FF5C9D"), Color.parseColor("#818CF8"), Color.parseColor("#10B981"), Color.parseColor("#F59E0B"), Color.parseColor("#EC4899"), Color.parseColor("#0EA5E9"))
                   val cBdr = intArrayOf(Color.parseColor("#FACC15"), Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE)
 
                   for (i in 0 until 6) {
                       val col = i % 2; val row = i / 2
-                      val cL = wfM * (0.055f + col * 0.465f); val cR = cL + wfM * 0.425f
-                      val cT = hfM * (0.125f + row * 0.242f); val cB = cT + hfM * 0.224f
+                      val cL = wfM * (0.05f + col * 0.47f); val cR = cL + wfM * 0.43f
+                      val cT = hfM * (0.118f + row * 0.246f); val cB = cT + hfM * 0.228f
                       val tileR = RectF(cL, cT, cR, cB)
-                      paint.alpha = 255; paint.style = Paint.Style.FILL
-                      paint.color = Color.argb(115, 15, 5, 35)
-                      canvas.drawRoundRect(RectF(cL, cT + 8f, cR, cB + 10f), 36f, 36f, paint)
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      paint.textAlign = Paint.Align.CENTER
+                      paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                      paint.isFakeBoldText = true
+
+                      // Sombra y cuerpo luminoso opaco exacto a captura 2
+                      paint.color = Color.argb(120, 12, 4, 30)
+                      canvas.drawRoundRect(RectF(cL, cT + 8f, cR, cB + 10f), 38f, 38f, paint)
                       paint.shader = LinearGradient(0f, cT, 0f, cB, cTop[i], cBot[i], Shader.TileMode.CLAMP)
-                      canvas.drawRoundRect(tileR, 36f, 36f, paint); paint.shader = null
-                      paint.color = Color.argb(150, 255, 255, 255)
-                      canvas.drawRoundRect(RectF(cL + 18f, cT + 10f, cR - 18f, cT + 26f), 12f, 12f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = cBdr[i]
-                      canvas.drawRoundRect(tileR, 36f, 36f, paint)
+                      canvas.drawRoundRect(tileR, 38f, 38f, paint); paint.shader = null
+                      paint.color = Color.argb(175, 255, 255, 255)
+                      canvas.drawRoundRect(RectF(cL + 22f, cT + 10f, cR - 22f, cT + 26f), 12f, 12f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = cBdr[i]
+                      canvas.drawRoundRect(tileR, 38f, 38f, paint)
                       paint.style = Paint.Style.FILL
 
                       val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.30f
+                      val ink = Color.parseColor("#3D1A0A")
                       if (i == 0) {
-                          drawKawaiiCake(canvas, icX, icY + 12f, 78f, flvs[0])
+                          // 1. CAKE RAIN: Torta rosa glaseada DOBLE DE GRANDE (130f) con fresa y trazo oscuro nitido
+                          drawKawaiiCake(canvas, icX, icY + 14f, 130f, flvs[0])
                       } else if (i == 1) {
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#6366F1")
-                          canvas.drawCircle(icX, icY + 6f, 82f, paint)
-                          paint.strokeWidth = 5f; paint.color = Color.parseColor("#7DD3FC")
-                          canvas.drawCircle(icX, icY + 6f, 72f, paint)
+                          // 2. HOLE FRENZY: Agujero negro GIGANTE con doble aro neón y estrella dorada
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.parseColor("#4F46E5")
+                          canvas.drawCircle(icX, icY + 8f, 118f, paint)
+                          paint.strokeWidth = 7f; paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawCircle(icX, icY + 8f, 102f, paint)
                           paint.style = Paint.Style.FILL
-                          drawAnimeBlackHole(canvas, icX, icY + 6f, 58f)
-                          paint.color = Color.parseColor("#FACC15")
-                          canvas.drawCircle(icX - 66f, icY - 26f, 14f, paint)
+                          drawAnimeBlackHole(canvas, icX, icY + 8f, 84f)
+                          val sx = icX - 94f; val sy = icY - 38f; val sr = 24f
+                          val spP = Path().apply { moveTo(sx, sy - sr); lineTo(sx + sr * 0.32f, sy - sr * 0.32f); lineTo(sx + sr, sy); lineTo(sx + sr * 0.32f, sy + sr * 0.32f); lineTo(sx, sy + sr); lineTo(sx - sr * 0.32f, sy + sr * 0.32f); lineTo(sx - sr, sy); lineTo(sx - sr * 0.32f, sy - sr * 0.32f); close() }
+                          paint.color = Color.parseColor("#FACC15"); canvas.drawPath(spP, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = ink; canvas.drawPath(spP, paint); paint.style = Paint.Style.FILL
                       } else if (i == 2) {
+                          // 3. WHACK TREAT: Torta menta GIGANTE saliendo de crater oscuro
                           paint.color = Color.parseColor("#064E3B")
-                          canvas.drawOval(RectF(icX - 86f, icY + 16f, icX + 86f, icY + 56f), paint)
-                          drawKawaiiCake(canvas, icX, icY + 4f, 66f, flvs[2 % flvs.size])
+                          canvas.drawOval(RectF(icX - 122f, icY + 24f, icX + 122f, icY + 76f), paint)
+                          drawKawaiiCake(canvas, icX, icY + 4f, 114f, flvs[2 % flvs.size])
+                      }
                       } else if (i == 3) {
-                          drawAnimePuppy(canvas, icX, icY + 12f, 92f, true)
-                          val crP = Path().apply { moveTo(icX - 24f, icY - 52f); lineTo(icX - 28f, icY - 76f); lineTo(icX - 10f, icY - 64f); lineTo(icX, icY - 82f); lineTo(icX + 10f, icY - 64f); lineTo(icX + 28f, icY - 76f); lineTo(icX + 24f, icY - 52f); close() }
+                          // 4. PUPPY DASH: Perrita coronada GIGANTE (156f) con corona y trazo definido
+                          drawAnimePuppy(canvas, icX, icY + 18f, 156f, true)
+                          val crP = Path().apply { moveTo(icX - 38f, icY - 76f); lineTo(icX - 44f, icY - 114f); lineTo(icX - 16f, icY - 94f); lineTo(icX, icY - 122f); lineTo(icX + 16f, icY - 94f); lineTo(icX + 44f, icY - 114f); lineTo(icX + 38f, icY - 76f); close() }
                           paint.color = Color.parseColor("#FACC15"); canvas.drawPath(crP, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = ink; canvas.drawPath(crP, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E63"); canvas.drawCircle(icX, icY - 90f, 8f, paint)
                       } else if (i == 4) {
-                          val bSz = 128f; val bL = icX - bSz * 0.5f; val bT = icY - bSz * 0.44f
+                          // 5. TIC TAC TOE: Tablero 3x3 GIGANTE (186f) con X, O y agujero negro
+                          val bSz = 186f; val bL = icX - bSz * 0.5f; val bT = icY - bSz * 0.42f
                           paint.color = Color.parseColor("#FFF5FA")
-                          canvas.drawRoundRect(RectF(bL, bT, bL + bSz, bT + bSz), 18f, 18f, paint)
-                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#F472B6")
-                          canvas.drawRoundRect(RectF(bL, bT, bL + bSz, bT + bSz), 18f, 18f, paint)
+                          canvas.drawRoundRect(RectF(bL, bT, bL + bSz, bT + bSz), 24f, 24f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#F472B6")
+                          canvas.drawRoundRect(RectF(bL, bT, bL + bSz, bT + bSz), 24f, 24f, paint)
                           val c3 = bSz / 3f
                           for (g in 1..2) {
-                              canvas.drawLine(bL + c3 * g, bT + 6f, bL + c3 * g, bT + bSz - 6f, paint)
-                              canvas.drawLine(bL + 6f, bT + c3 * g, bL + bSz - 6f, bT + c3 * g, paint)
+                              canvas.drawLine(bL + c3 * g, bT + 8f, bL + c3 * g, bT + bSz - 8f, paint)
+                              canvas.drawLine(bL + 8f, bT + c3 * g, bL + bSz - 8f, bT + c3 * g, paint)
                           }
-                          paint.strokeWidth = 5f; paint.color = Color.parseColor("#E11D48")
-                          canvas.drawLine(bL + 10f, bT + 10f, bL + c3 - 10f, bT + c3 - 10f, paint)
-                          canvas.drawLine(bL + c3 - 10f, bT + 10f, bL + 10f, bT + c3 - 10f, paint)
-                          canvas.drawLine(bL + c3 * 2 + 10f, bT + c3 * 2 + 10f, bL + bSz - 10f, bT + bSz - 10f, paint)
-                          canvas.drawLine(bL + bSz - 10f, bT + c3 * 2 + 10f, bL + c3 * 2 + 10f, bT + bSz - 10f, paint)
+                          paint.strokeWidth = 7f; paint.color = Color.parseColor("#E11D48")
+                          canvas.drawLine(bL + 14f, bT + 14f, bL + c3 - 14f, bT + c3 - 14f, paint)
+                          canvas.drawLine(bL + c3 - 14f, bT + 14f, bL + 14f, bT + c3 - 14f, paint)
+                          canvas.drawLine(bL + c3 * 2 + 14f, bT + c3 * 2 + 14f, bL + bSz - 14f, bT + bSz - 14f, paint)
+                          canvas.drawLine(bL + bSz - 14f, bT + c3 * 2 + 14f, bL + c3 * 2 + 14f, bT + bSz - 14f, paint)
                           paint.color = Color.parseColor("#EAB308")
-                          canvas.drawCircle(bL + c3 * 2.5f, bT + c3 * 0.5f, 12f, paint)
+                          canvas.drawCircle(bL + c3 * 2.5f, bT + c3 * 0.5f, 18f, paint)
                           paint.style = Paint.Style.FILL
-                          drawAnimeBlackHole(canvas, icX, bT + bSz * 0.5f, 18f)
+                          drawAnimeBlackHole(canvas, icX, bT + bSz * 0.5f, 26f)
                       } else {
-                          drawKawaiiCake(canvas, icX, icY + 34f, 64f, flvs[4 % flvs.size])
-                          drawKawaiiCake(canvas, icX, icY + 6f, 52f, flvs[5 % flvs.size])
-                          drawKawaiiCake(canvas, icX, icY - 20f, 40f, flvs[0])
-                          paint.color = Color.parseColor("#FACC15")
-                          canvas.drawCircle(icX, icY - 52f, 14f, paint)
+                          // 6. CAKE TOWER: Torre GIGANTE de 3 tortas apiladas con estrella dorada
+                          drawKawaiiCake(canvas, icX, icY + 52f, 106f, flvs[4 % flvs.size])
+                          drawKawaiiCake(canvas, icX, icY + 8f, 86f, flvs[5 % flvs.size])
+                          drawKawaiiCake(canvas, icX, icY - 32f, 66f, flvs[0])
+                          val sy = icY - 82f; val sr = 24f
+                          val stTop = Path().apply { moveTo(icX, sy - sr); lineTo(icX + sr * 0.32f, sy - sr * 0.32f); lineTo(icX + sr, sy); lineTo(icX + sr * 0.32f, sy + sr * 0.32f); lineTo(icX, sy + sr); lineTo(icX - sr * 0.32f, sy + sr * 0.32f); lineTo(icX - sr, sy); lineTo(icX - sr * 0.32f, sy - sr * 0.32f); close() }
+                          paint.color = Color.parseColor("#FACC15"); canvas.drawPath(stTop, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = ink; canvas.drawPath(stTop, paint); paint.style = Paint.Style.FILL
                       }
 
-                      paint.style = Paint.Style.FILL; paint.textSize = 33f; paint.color = Color.parseColor("#2E1065")
-                      canvas.drawText(titles[i], icX, cB - 86f, paint)
+                      // Titulo en color oscuro nitido
+                      paint.style = Paint.Style.FILL; paint.textSize = 35f; paint.color = Color.parseColor("#2E1065")
+                      canvas.drawText(titles[i], icX, cB - 98f, paint)
 
-                      val pL = cL + 18f; val pR = cR - 18f; val pT = cB - 72f; val pB = cB - 14f
+                      // Pildora ovalada alta morada con corona arriba de BEST + numero grande (exacta a captura 2)
+                      val pL = cL + 18f; val pR = cR - 18f; val pT = cB - 84f; val pB = cB - 14f
                       paint.color = Color.parseColor("#3B0764")
-                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 30f, 30f, paint)
-                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#FACC15")
-                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 30f, 30f, paint)
+                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 38f, 38f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#FACC15")
+                      canvas.drawRoundRect(RectF(pL, pT, pR, pB), 38f, 38f, paint)
                       paint.style = Paint.Style.FILL
+                      paint.textSize = 22f; paint.color = Color.parseColor("#FACC15")
+                      canvas.drawText("👑", icX - 54f, pT + 27f, paint)
                       paint.textSize = 24f; paint.color = Color.parseColor("#FDE047")
-                      canvas.drawText("👑 BEST", icX - 52f, (pT + pB) * 0.5f + 9f, paint)
-                      paint.textSize = 38f; paint.color = Color.WHITE
-                      canvas.drawText("${mgBest[i]}", icX + 42f, (pT + pB) * 0.5f + 13f, paint)
+                      canvas.drawText("BEST", icX - 54f, pB - 14f, paint)
+                      paint.textSize = 42f; paint.color = Color.WHITE
+                      canvas.drawText("${mgBest[i]}", icX + 38f, (pT + pB) * 0.5f + 14f, paint)
                   }
 
                   val bL = wfM * 0.22f; val bR = wfM * 0.78f; val bT = hfM * 0.875f; val bB = hfM * 0.955f
@@ -2904,6 +2927,8 @@ jobs:
                   paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.WHITE; canvas.drawRoundRect(RectF(bL, bT, bR, bB), 44f, 44f, paint)
                   paint.style = Paint.Style.FILL; paint.textSize = 46f; paint.color = Color.WHITE; canvas.drawText("BACK", wfM * 0.5f, (bT + bB) * 0.5f + 16f, paint)
               }"""
+
+          
           idx_mg_title = gv.find('"★ MINIGAMES ★"')
           pos_s4 = gv.rfind("if (screenState == 4) {", 0, idx_mg_title) if idx_mg_title != -1 else -1
           
