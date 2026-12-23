@@ -2423,36 +2423,78 @@ jobs:
           }"""
           gv = gv.replace("if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN && event.x in (width * 0.24f)..(width * 0.76f) && event.y in (height * 0.89f)..(height * 0.96f)) { sound.playBark(); screenState = 4; invalidate(); return true }", shop_touch)
 
-          # Pantalla SHOP (screenState == 6) + dibujar accesorios equipados sobre la perrita y el agujero negro
+          # Pantalla SHOP (screenState == 6) con personajes GRANDES y cada accesorio visible en su tarjeta
           shop_draw = """if (screenState == 6) {
               val wfS = width.toFloat(); val hfS = height.toFloat()
               paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
               paint.shader = LinearGradient(0f, 0f, 0f, hfS, intArrayOf(Color.parseColor("#3B0764"), Color.parseColor("#831843"), Color.parseColor("#D97706")), null, Shader.TileMode.CLAMP)
               canvas.drawRect(0f, 0f, wfS, hfS, paint); paint.shader = null
               paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
-              paint.textSize = 52f; paint.color = Color.parseColor("#FDE047")
+              paint.textSize = 54f; paint.color = Color.parseColor("#FDE047")
               canvas.drawText("🛍 SWEET SHOP", wfS * 0.5f, hfS * 0.10f, paint)
-              paint.textSize = 32f; paint.color = Color.WHITE
+              paint.textSize = 34f; paint.color = Color.WHITE
               canvas.drawText("🪙 COINS: $sweetCoins", wfS * 0.5f, hfS * 0.15f, paint)
               val names = arrayOf("CHEF HAT", "ARCADE GLASSES", "BUNNY EARS", "CHOCO HOLE", "RAINBOW HOLE", "COTTON HOLE")
               val prices = intArrayOf(100, 200, 300, 150, 250, 350)
               for (i in 0 until 6) {
                   val col = i % 2; val row = i / 2
-                  val cL = wfS * (0.07f + col * 0.45f); val cR = cL + wfS * 0.41f
-                  val cT = hfS * (0.20f + row * 0.21f); val cB = cT + hfS * 0.185f
+                  val cL = wfS * (0.06f + col * 0.46f); val cR = cL + wfS * 0.42f
+                  val cT = hfS * (0.19f + row * 0.215f); val cB = cT + hfS * 0.19f
                   val owned = (unlockedMask and (1 shl i)) != 0
                   val equipped = (i < 3 && dogSkin == i + 1) || (i >= 3 && holeSkin == i - 2)
                   paint.color = if (equipped) Color.parseColor("#DCFCE7") else Color.parseColor("#FFF5FA")
-                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
-                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f
+                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 30f, 30f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f
                   paint.color = if (equipped) Color.parseColor("#16A34A") else Color.parseColor("#F59E0B")
-                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
+                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 30f, 30f, paint)
                   paint.style = Paint.Style.FILL
                   val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.40f
-                  if (i < 3) drawAnimePuppy(canvas, icX, icY, 44f, true) else drawAnimeBlackHole(canvas, icX, icY, 42f)
-                  paint.textSize = 23f; paint.color = Color.parseColor("#4C0519")
+                  if (i < 3) {
+                      drawAnimePuppy(canvas, icX, icY + 12f, 92f, true)
+                      if (i == 0) {
+                          // Gorro de Chef Pastelero grande encima
+                          paint.color = Color.WHITE
+                          canvas.drawCircle(icX - 24f, icY - 62f, 22f, paint); canvas.drawCircle(icX, icY - 70f, 26f, paint); canvas.drawCircle(icX + 24f, icY - 62f, 22f, paint)
+                          canvas.drawRoundRect(RectF(icX - 30f, icY - 56f, icX + 30f, icY - 34f), 8f, 8f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.parseColor("#CBD5E1")
+                          canvas.drawRoundRect(RectF(icX - 30f, icY - 56f, icX + 30f, icY - 34f), 8f, 8f, paint); paint.style = Paint.Style.FILL
+                      } else if (i == 1) {
+                          // Gafas Arcade Neon
+                          paint.color = Color.parseColor("#0F172A")
+                          canvas.drawRoundRect(RectF(icX - 42f, icY - 22f, icX - 4f, icY - 2f), 6f, 6f, paint)
+                          canvas.drawRoundRect(RectF(icX + 4f, icY - 22f, icX + 42f, icY - 2f), 6f, 6f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#00F0FF")
+                          canvas.drawRoundRect(RectF(icX - 42f, icY - 22f, icX - 4f, icY - 2f), 6f, 6f, paint)
+                          canvas.drawRoundRect(RectF(icX + 4f, icY - 22f, icX + 42f, icY - 2f), 6f, 6f, paint)
+                          canvas.drawLine(icX - 4f, icY - 14f, icX + 4f, icY - 14f, paint); paint.style = Paint.Style.FILL
+                      } else {
+                          // Orejas de Conejito Rosa
+                          paint.color = Color.parseColor("#FF85B3")
+                          canvas.drawOval(RectF(icX - 36f, icY - 102f, icX - 10f, icY - 34f), paint)
+                          canvas.drawOval(RectF(icX + 10f, icY - 102f, icX + 36f, icY - 34f), paint)
+                          paint.color = Color.parseColor("#FFE4F1")
+                          canvas.drawOval(RectF(icX - 28f, icY - 92f, icX - 18f, icY - 44f), paint)
+                          canvas.drawOval(RectF(icX + 18f, icY - 92f, icX + 28f, icY - 44f), paint)
+                      }
+                  } else {
+                      if (i == 3) {
+                          paint.color = Color.parseColor("#5C2E14"); canvas.drawCircle(icX, icY, 84f, paint)
+                          paint.color = Color.parseColor("#A47148"); canvas.drawCircle(icX, icY, 72f, paint)
+                      } else if (i == 4) {
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(icX, icY, 84f, paint)
+                          paint.strokeWidth = 6f; paint.color = Color.parseColor("#38BDF8"); canvas.drawCircle(icX, icY, 74f, paint); paint.style = Paint.Style.FILL
+                      } else {
+                          for (p in 0 until 8) {
+                              val ang = p * Math.PI / 4.0
+                              paint.color = if (p % 2 == 0) Color.parseColor("#FFB8D6") else Color.parseColor("#BAE6FD")
+                              canvas.drawCircle(icX + kotlin.math.cos(ang).toFloat() * 64f, icY + kotlin.math.sin(ang).toFloat() * 64f, 26f, paint)
+                          }
+                      }
+                      drawAnimeBlackHole(canvas, icX, icY, 62f)
+                  }
+                  paint.textSize = 25f; paint.color = Color.parseColor("#4C0519")
                   canvas.drawText(names[i], icX, cB - 48f, paint)
-                  paint.textSize = 24f; paint.color = if (equipped) Color.parseColor("#15803D") else Color.parseColor("#D97706")
+                  paint.textSize = 26f; paint.color = if (equipped) Color.parseColor("#15803D") else Color.parseColor("#D97706")
                   canvas.drawText(if (equipped) "✓ EQUIPPED" else if (owned) "EQUIP" else "🪙 ${prices[i]}", icX, cB - 18f, paint)
               }
               paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(wfS * 0.24f, hfS * 0.86f, wfS * 0.76f, hfS * 0.94f), 40f, 40f, paint)
@@ -2462,21 +2504,35 @@ jobs:
           if (screenState == 4 || screenState == 5) {"""
           gv = gv.replace("if (screenState == 4 || screenState == 5) {", shop_draw, 1)
 
-          # Renderizar los accesorios equipados sobre la perrita y el agujero negro en toda la app
+          # Renderizar los 3 accesorios de la perrita y los 3 del agujero negro tambien dentro de las partidas
           skin_fx = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {"""
           skin_fx_rep = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {
-          if (dogSkin == 1) { paint.style = Paint.Style.FILL; paint.color = Color.WHITE; canvas.drawCircle(cx, cy - size * 0.88f, size * 0.34f, paint); canvas.drawRect(RectF(cx - size * 0.24f, cy - size * 0.82f, cx + size * 0.24f, cy - size * 0.56f), paint) }
-          else if (dogSkin == 3) { paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(cx - size * 0.32f, cy - size * 1.25f, cx - size * 0.08f, cy - size * 0.55f), paint); canvas.drawOval(RectF(cx + size * 0.08f, cy - size * 1.25f, cx + size * 0.32f, cy - size * 0.55f), paint) }"""
+          if (dogSkin == 1) {
+            paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+            canvas.drawCircle(cx - size * 0.25f, cy - size * 0.78f, size * 0.24f, paint); canvas.drawCircle(cx, cy - size * 0.88f, size * 0.28f, paint); canvas.drawCircle(cx + size * 0.25f, cy - size * 0.78f, size * 0.24f, paint)
+            canvas.drawRoundRect(RectF(cx - size * 0.32f, cy - size * 0.72f, cx + size * 0.32f, cy - size * 0.48f), 8f, 8f, paint)
+          } else if (dogSkin == 3) {
+            paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF85B3")
+            canvas.drawOval(RectF(cx - size * 0.38f, cy - size * 1.18f, cx - size * 0.10f, cy - size * 0.45f), paint)
+            canvas.drawOval(RectF(cx + size * 0.10f, cy - size * 1.18f, cx + size * 0.38f, cy - size * 0.45f), paint)
+          }"""
           gv = gv.replace(skin_fx, skin_fx_rep)
 
           hole_skin_fx = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {"""
           hole_skin_rep = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {
-          if (holeSkin > 0) {
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f
-            paint.color = when (holeSkin) { 1 -> Color.parseColor("#8D5524"); 2 -> Color.parseColor("#FACC15"); else -> Color.parseColor("#BAE6FD") }
-            canvas.drawCircle(cx, cy, r * 1.18f, paint); paint.style = Paint.Style.FILL
+          if (holeSkin == 1) { paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#8D5524"); canvas.drawCircle(cx, cy, r * 1.24f, paint) }
+          else if (holeSkin == 2) { paint.style = Paint.Style.STROKE; paint.strokeWidth = 10f; paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(cx, cy, r * 1.26f, paint); paint.strokeWidth = 6f; paint.color = Color.parseColor("#38BDF8"); canvas.drawCircle(cx, cy, r * 1.14f, paint); paint.style = Paint.Style.FILL }
+          else if (holeSkin == 3) {
+            paint.style = Paint.Style.FILL
+            for (p in 0 until 8) {
+                val ang = p * Math.PI / 4.0
+                paint.color = if (p % 2 == 0) Color.parseColor("#FFB8D6") else Color.parseColor("#BAE6FD")
+                canvas.drawCircle(cx + kotlin.math.cos(ang).toFloat() * (r * 0.95f), cy + kotlin.math.sin(ang).toFloat() * (r * 0.95f), r * 0.38f, paint)
+            }
           }"""
           gv = gv.replace(hole_skin_fx, hole_skin_rep)
+
+          
 
           
 
