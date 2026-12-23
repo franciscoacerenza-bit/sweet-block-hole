@@ -2248,7 +2248,8 @@ jobs:
           open(se_p, "w").write(se)
           # === FASE 1 ADICTIVIDAD: Sweet Fever x3, Combos Explosivos, Heartbeat <5s, Notas Ascendentes y Record Guardado ===
           gv = gv.replace("private var kissTimer = 0f", "private var kissTimer = 0f\n    private var feverTimer = 0f\n    private var streakWindow = 0f\n    private var comboBannerText = \"\"\n    private var comboBannerTimer = 0f\n    private var bestScore = 0\n    private var sweetCoins = 0\n    private var isNewBest = false\n    private var eatNoteStep = 0")
-          gv = gv.replace("init {", "init {\n        try { val sp = context.getSharedPreferences(\"sbh_save\", android.content.Context.MODE_PRIVATE); bestScore = sp.getInt(\"best\", 0); sweetCoins = sp.getInt(\"coins\", 0) } catch (_: Exception) {}")
+          gv = gv.replace("init {", "init { try { val sp = context.getSharedPreferences(\"sbh_save\", android.content.Context.MODE_PRIVATE); bestScore = sp.getInt(\"best\", 0); sweetCoins = sp.getInt(\"coins\", 0) } catch (_: Exception) {}; ")
+          
 
           # Comodin en Sweet Fever + notas ascendentes + guardado de record y monedas
           old_eat = "val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.flavor == cake.flavor }"
