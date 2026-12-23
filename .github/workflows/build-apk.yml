@@ -2242,6 +2242,92 @@ jobs:
           
 
           
+          se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
+          se = open(se_p).read()
+          se = se.replace("fun playEat()", "fun playComboEat(step: Int) { val f = 523.25 * Math.pow(1.12246, (step % 8).toDouble()); tone(f, f * 1.18, 0.09, 0.28) }\n              fun playEat()")
+          open(se_p, "w").write(se)
+          # === FASE 1 ADICTIVIDAD: Sweet Fever x3, Combos Explosivos, Heartbeat <5s, Notas Ascendentes y Record Guardado ===
+          gv = gv.replace("private var kissTimer = 0f", "private var kissTimer = 0f\n    private var feverTimer = 0f\n    private var streakWindow = 0f\n    private var comboBannerText = \"\"\n    private var comboBannerTimer = 0f\n    private var bestScore = 0\n    private var sweetCoins = 0\n    private var isNewBest = false\n    private var eatNoteStep = 0")
+          gv = gv.replace("init {", "init {\n        try { val sp = context.getSharedPreferences(\"sbh_save\", android.content.Context.MODE_PRIVATE); bestScore = sp.getInt(\"best\", 0); sweetCoins = sp.getInt(\"coins\", 0) } catch (_: Exception) {}")
+
+          # Comodin en Sweet Fever + notas ascendentes + guardado de record y monedas
+          old_eat = "val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && it.flavor == cake.flavor }"
+          new_eat = "val match = slots.firstOrNull { it != null && it.filledCount < it.template.cells.size && (it.flavor == cake.flavor || feverTimer > 0f) }"
+          gv = gv.replace(old_eat, new_eat)
+          gv = gv.replace("match.filledCount++; sound.playEat()", "match.filledCount++; eatNoteStep++; sound.playComboEat(eatNoteStep); if (feverTimer > 0f) { score += 15; sweetCoins += 1 }")
+          gv = gv.replace("sound.playPlace()\n                        moveTimer = maxMoveTime", "sound.playPlace()\n                        eatNoteStep = 0\n                        moveTimer = maxMoveTime")
+
+          # Detectar combos de lineas, activar Sweet Fever x3 y guardar record
+          combo_hook = """sound.playClear(total); sound.playKiss(); kissTimer = 1.0f; repeat(3){ k -> sparkles.add(Sparkle(boardLeft + cellSize * 7.2f, boardTop - width * 0.06f, -150f - k * 45f, -35f - k * 25f, 1.2f, Color.parseColor("#FF2E7E"), true)) }
+                        if (feverTimer > 0f) score += total * 120
+                        sweetCoins += total * 5
+                        if (total >= 2 || streakWindow > 0f) {
+                            feverTimer = 10f
+                            comboBannerText = when { total >= 4 -> "SUGAR CRUSH! x3"; total == 3 -> "SWEET TRIPLE! x3"; total == 2 -> "DOUBLE CLEAR! x3"; else -> "FEVER STREAK! x3" }
+                            comboBannerTimer = 1.6f
+                            sound.playBark()
+                        } else if (total == 1) {
+                            comboBannerText = "SWEET!"
+                            comboBannerTimer = 0.9f
+                        }
+                        streakWindow = 7.5f
+                        if (score > bestScore) { bestScore = score; isNewBest = true }
+                        try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("best", bestScore).putInt("coins", sweetCoins).apply() } catch (_: Exception) {}"""
+          gv = gv.replace('sound.playClear(total); sound.playKiss(); kissTimer = 1.0f; repeat(3){ k -> sparkles.add(Sparkle(boardLeft + cellSize * 7.2f, boardTop - width * 0.06f, -150f - k * 45f, -35f - k * 25f, 1.2f, Color.parseColor("#FF2E7E"), true)) }', combo_hook)
+                    # Actualizar feverTimer, streakWindow y comboBannerTimer en cada frame
+          gv = gv.replace("if (kissTimer > 0f) kissTimer = max(0f, kissTimer - dt)", "if (kissTimer > 0f) kissTimer = max(0f, kissTimer - dt)\n        if (feverTimer > 0f) feverTimer = max(0f, feverTimer - dt)\n        if (streakWindow > 0f) streakWindow = max(0f, streakWindow - dt)\n        if (comboBannerTimer > 0f) comboBannerTimer = max(0f, comboBannerTimer - dt)")
+
+          # Efectos visuales en partida (Heartbeat < 5s, Banner Sweet Fever x3, Texto flotante de Combo y Monedas)
+          juice_fx = """if (screenState == 1) {
+                      val wfJ = width.toFloat(); val hfJ = height.toFloat()
+                      // 1. Heartbeat visual cuando quedan menos de 5 segundos
+                      if (moveTimer in 0.01f..5.0f && zoom3D < 0.2f) {
+                          val hbPulse = (0.5f + 0.5f * kotlin.math.sin(animTime * 14f))
+                          val hbAlpha = ((1f - moveTimer / 5f) * 125f * hbPulse).toInt().coerceIn(0, 140)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 28f; paint.color = Color.argb(hbAlpha, 255, 23, 68)
+                          canvas.drawRect(14f, 14f, wfJ - 14f, hfJ - 14f, paint)
+                          paint.style = Paint.Style.FILL
+                      }
+                      // 2. Banner arcoiris SWEET FEVER x3 activo
+                      if (feverTimer > 0f) {
+                          val fvW = wfJ * 0.64f; val fvH = 44f
+                          val fvL = (wfJ - fvW) * 0.5f; val fvT = boardTop - 42f
+                          paint.style = Paint.Style.FILL
+                          paint.shader = LinearGradient(fvL, 0f, fvL + fvW, 0f, intArrayOf(Color.parseColor("#FF4D94"), Color.parseColor("#FACC15"), Color.parseColor("#34D399"), Color.parseColor("#60A5FA")), null, Shader.TileMode.CLAMP)
+                          canvas.drawRoundRect(RectF(fvL, fvT, fvL + fvW, fvT + fvH), 22f, 22f, paint); paint.shader = null
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(fvL, fvT, fvL + fvW, fvT + fvH), 22f, 22f, paint)
+                          paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 25f; paint.color = Color.WHITE
+                          canvas.drawText("🔥 SWEET FEVER x3! (${kotlin.math.ceil(feverTimer).toInt()}s) 🔥", wfJ * 0.5f, fvT + 30f, paint)
+                      }
+                      // 3. Cartel explosivo de Combo en el centro del tablero
+                      if (comboBannerTimer > 0f && comboBannerText.isNotEmpty()) {
+                          val pB = (comboBannerTimer / 1.6f).coerceIn(0f, 1f)
+                          val scB = 1f + (1f - pB) * 0.35f
+                          val cyB = boardTop + cellSize * 4f - (1f - pB) * 75f
+                          canvas.save(); canvas.scale(scB, scB, wfJ * 0.5f, cyB)
+                          paint.textAlign = Paint.Align.CENTER
+                          paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+                          paint.textSize = 62f
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 13f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText(comboBannerText, wfJ * 0.5f, cyB, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(comboBannerText, wfJ * 0.5f, cyB, paint)
+                          canvas.restore()
+                      }
+                  }
+                  drawSparkles(canvas)"""
+          gv = gv.replace("        drawSparkles(canvas)", juice_fx)
+
+          # Mostrar BEST SCORE y MONEDAS DULCES en la pantalla de inicio + medalla NEW BEST! en derrota
+          best_start = """paint.textSize = 28f; paint.color = Color.parseColor("#FDE047")
+            canvas.drawText("👑 BEST: $bestScore   •   🪙 $sweetCoins", wf * 0.5f, hf * 0.30f, paint)
+            val langs = arrayOf("English","""
+          gv = gv.replace('val langs = arrayOf("English",', best_start)
+          gv = gv.replace('val subLbl = if (isEs) "NIVEL $level  •  PUNTOS $score" else "LEVEL $level  •  SCORE $score"', 'val nbTag = if (isNewBest) "  ★ NEW BEST! ★" else ""\n              val subLbl = if (isEs) "NIVEL $level  •  PUNTOS $score$nbTag" else "LEVEL $level  •  SCORE $score$nbTag"')
+          gv = gv.replace("fun startNewGame() {", "fun startNewGame() {\n        isNewBest = false; feverTimer = 0f; streakWindow = 0f; eatNoteStep = 0")
+
+
           
 
           open(gv_p, "w").write(gv)
