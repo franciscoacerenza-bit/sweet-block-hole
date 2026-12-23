@@ -2328,6 +2328,154 @@ jobs:
           gv = gv.replace('val subLbl = if (isEs) "NIVEL $level  •  PUNTOS $score" else "LEVEL $level  •  SCORE $score"', 'val nbTag = if (isNewBest) "  ★ NEW BEST! ★" else ""\n              val subLbl = if (isEs) "NIVEL $level  •  PUNTOS $score$nbTag" else "LEVEL $level  •  SCORE $score$nbTag"')
           gv = gv.replace("fun startNewGame() {", "fun startNewGame() {\n        isNewBest = false; feverTimer = 0f; streakWindow = 0f; eatNoteStep = 0")
 
+          # === FASE 2 ADICTIVIDAD: Tienda de Skins (Perrita + Agujero) + Poderes Especiales en Pozo 3D ===
+          gv = gv.replace("private var eatNoteStep = 0", "private var eatNoteStep = 0\n    private var dogSkin = 0\n    private var holeSkin = 0\n    private var unlockedMask = 0\n    private var powerCakeX = 0.5f\n    private var powerCakeY = 0.5f\n    private var powerCakeType = 0")
+          gv = gv.replace('sweetCoins = sp.getInt("coins", 0)', 'sweetCoins = sp.getInt("coins", 0); dogSkin = sp.getInt("dskin", 0); holeSkin = sp.getInt("hskin", 0); unlockedMask = sp.getInt("umask", 0)')
+
+          # Generar poder especial (Reloj +8s o Bomba limpia-tablero) al rellenar el pozo
+          gv = gv.replace("private fun refillPit() {", "private fun refillPit() {\n        if (powerCakeType == 0 && kotlin.random.Random.nextFloat() < 0.45f) { powerCakeType = if (kotlin.random.Random.nextBoolean()) 1 else 2; powerCakeX = 0.25f + kotlin.random.Random.nextFloat() * 0.5f; powerCakeY = 0.25f + kotlin.random.Random.nextFloat() * 0.5f }")
+
+          # Dibujar y recoger el poder especial en el Pozo 3D
+          pw_3d = """if (powerCakeType != 0) {
+                          val pwx = (cxScreen + shiftX + ((pitRect.left + pitRect.width() * powerCakeX) - pitRect.centerX()) * scaleWorld * 1.1f).coerceIn(mL + 80f, mR - 80f)
+                          val pwy = (cyScreen + shiftY + ((pitRect.top + pitRect.height() * powerCakeY) - pitRect.centerY()) * scaleWorld * 1.0f).coerceIn(mT + 80f, mB - 80f)
+                          paint.style = Paint.Style.FILL; paint.color = if (powerCakeType == 1) Color.argb(145, 253, 224, 71) else Color.argb(145, 244, 114, 182)
+                          canvas.drawCircle(pwx, pwy, 56f + kotlin.math.sin(animTime * 8f) * 6f, paint)
+                          paint.color = if (powerCakeType == 1) Color.parseColor("#F59E0B") else Color.parseColor("#E11D48")
+                          canvas.drawCircle(pwx, pwy, 36f, paint)
+                          paint.textAlign = Paint.Align.CENTER; paint.textSize = 30f; paint.color = Color.WHITE
+                          canvas.drawText(if (powerCakeType == 1) "+8s" else "💣", pwx, pwy + 11f, paint)
+                          if (kotlin.math.hypot(pwx - cxScreen, (pwy - cyScreen) / 0.72f) < holeRadius * 3.8f) {
+                              if (powerCakeType == 1) { moveTimer = (moveTimer + 8f).coerceAtMost(maxMoveTime); comboBannerText = "+8s TIME!"; comboBannerTimer = 1.2f }
+                              else {
+                                  var clearedAny = false
+                                  for (rr in 7 downTo 0) {
+                                      if (!clearedAny && (0 until 8).any { grid[rr][it] != null }) {
+                                          for (cc in 0 until 8) grid[rr][cc] = null
+                                          clearedAny = true
+                                      }
+                                  }
+                                  comboBannerText = "FROST BOMB!"; comboBannerTimer = 1.2f
+                              }
+                              sound.playBark(); holeEatPulse = 1f; powerCakeType = 0
+                          }
+                      }
+                      for (ck in pitCakes.toList().sortedBy { it.y }) {"""
+          gv = gv.replace("for (ck in pitCakes.toList().sortedBy { it.y }) {", pw_3d, 1)
+
+          # Reemplazar boton unico MINIGAMES por dos botones lado a lado: ★ MINIGAMES y 🛍 SHOP
+          old_mg_btn = """val mgBtnL = wf * 0.24f; val mgBtnR = wf * 0.76f; val mgBtnT = hf * 0.89f; val mgBtnB = hf * 0.955f
+            paint.shader = LinearGradient(0f, mgBtnT, 0f, mgBtnB, Color.parseColor("#C084FC"), Color.parseColor("#7E22CE"), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(RectF(mgBtnL, mgBtnT, mgBtnR, mgBtnB), 40f, 40f, paint); paint.shader = null
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.WHITE
+            canvas.drawRoundRect(RectF(mgBtnL, mgBtnT, mgBtnR, mgBtnB), 40f, 40f, paint)
+            paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 36f; paint.color = Color.WHITE
+            canvas.drawText("★ MINIGAMES", wf * 0.5f, (mgBtnT + mgBtnB) * 0.5f + 12f, paint)"""
+
+          new_dual_btns = """val bTop2 = hf * 0.89f; val bBot2 = hf * 0.955f
+            // Izquierda: MINIGAMES
+            paint.shader = LinearGradient(0f, bTop2, 0f, bBot2, Color.parseColor("#C084FC"), Color.parseColor("#7E22CE"), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(RectF(wf * 0.08f, bTop2, wf * 0.48f, bBot2), 36f, 36f, paint); paint.shader = null
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE
+            canvas.drawRoundRect(RectF(wf * 0.08f, bTop2, wf * 0.48f, bBot2), 36f, 36f, paint)
+            paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 30f; paint.color = Color.WHITE
+            canvas.drawText("★ MINIGAMES", wf * 0.28f, (bTop2 + bBot2) * 0.5f + 11f, paint)
+            // Derecha: SHOP
+            paint.shader = LinearGradient(0f, bTop2, 0f, bBot2, Color.parseColor("#FBBF24"), Color.parseColor("#D97706"), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(RectF(wf * 0.52f, bTop2, wf * 0.92f, bBot2), 36f, 36f, paint); paint.shader = null
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE
+            canvas.drawRoundRect(RectF(wf * 0.52f, bTop2, wf * 0.92f, bBot2), 36f, 36f, paint)
+            paint.style = Paint.Style.FILL; paint.textSize = 30f; paint.color = Color.WHITE
+            canvas.drawText("🛍 SHOP", wf * 0.72f, (bTop2 + bBot2) * 0.5f + 11f, paint)"""
+          gv = gv.replace(old_mg_btn, new_dual_btns)
+          # Toques en boton SHOP del inicio + compra/equipado en pantalla SHOP (screenState == 6)
+          shop_touch = """if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN && event.y in (height * 0.89f)..(height * 0.96f)) {
+            if (event.x in (width * 0.08f)..(width * 0.48f)) { sound.playBark(); screenState = 4; invalidate(); return true }
+            if (event.x in (width * 0.52f)..(width * 0.92f)) { sound.playBark(); screenState = 6; invalidate(); return true }
+          }
+            if (screenState == 6 && event.action == MotionEvent.ACTION_DOWN) {
+            val wfS = width.toFloat(); val hfS = height.toFloat()
+            if (event.y in (hfS * 0.86f)..(hfS * 0.94f)) { screenState = 0; invalidate(); return true }
+            val prices = intArrayOf(100, 200, 300, 150, 250, 350)
+            for (idxS in 0 until 6) {
+                val col = idxS % 2; val row = idxS / 2
+                val cL = wfS * (0.07f + col * 0.45f); val cR = cL + wfS * 0.41f
+                val cT = hfS * (0.20f + row * 0.21f); val cB = cT + hfS * 0.185f
+                if (event.x in cL..cR && event.y in cT..cB) {
+                    val bit = 1 shl idxS
+                    val owned = (unlockedMask and bit) != 0
+                    if (owned) {
+                        if (idxS < 3) dogSkin = if (dogSkin == idxS + 1) 0 else idxS + 1
+                        else holeSkin = if (holeSkin == idxS - 2) 0 else idxS - 2
+                        sound.playBark()
+                    } else if (sweetCoins >= prices[idxS]) {
+                        sweetCoins -= prices[idxS]
+                        unlockedMask = unlockedMask or bit
+                        if (idxS < 3) dogSkin = idxS + 1 else holeSkin = idxS - 2
+                        sound.playClear(2)
+                    } else { sound.playWhimper() }
+                    try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("coins", sweetCoins).putInt("dskin", dogSkin).putInt("hskin", holeSkin).putInt("umask", unlockedMask).apply() } catch (_: Exception) {}
+                    invalidate(); return true
+                }
+            }
+            return true
+          }"""
+          gv = gv.replace("if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN && event.x in (width * 0.24f)..(width * 0.76f) && event.y in (height * 0.89f)..(height * 0.96f)) { sound.playBark(); screenState = 4; invalidate(); return true }", shop_touch)
+
+          # Pantalla SHOP (screenState == 6) + dibujar accesorios equipados sobre la perrita y el agujero negro
+          shop_draw = """if (screenState == 6) {
+              val wfS = width.toFloat(); val hfS = height.toFloat()
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfS, intArrayOf(Color.parseColor("#3B0764"), Color.parseColor("#831843"), Color.parseColor("#D97706")), null, Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfS, hfS, paint); paint.shader = null
+              paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+              paint.textSize = 52f; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("🛍 SWEET SHOP", wfS * 0.5f, hfS * 0.10f, paint)
+              paint.textSize = 32f; paint.color = Color.WHITE
+              canvas.drawText("🪙 COINS: $sweetCoins", wfS * 0.5f, hfS * 0.15f, paint)
+              val names = arrayOf("CHEF HAT", "ARCADE GLASSES", "BUNNY EARS", "CHOCO HOLE", "RAINBOW HOLE", "COTTON HOLE")
+              val prices = intArrayOf(100, 200, 300, 150, 250, 350)
+              for (i in 0 until 6) {
+                  val col = i % 2; val row = i / 2
+                  val cL = wfS * (0.07f + col * 0.45f); val cR = cL + wfS * 0.41f
+                  val cT = hfS * (0.20f + row * 0.21f); val cB = cT + hfS * 0.185f
+                  val owned = (unlockedMask and (1 shl i)) != 0
+                  val equipped = (i < 3 && dogSkin == i + 1) || (i >= 3 && holeSkin == i - 2)
+                  paint.color = if (equipped) Color.parseColor("#DCFCE7") else Color.parseColor("#FFF5FA")
+                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f
+                  paint.color = if (equipped) Color.parseColor("#16A34A") else Color.parseColor("#F59E0B")
+                  canvas.drawRoundRect(RectF(cL, cT, cR, cB), 28f, 28f, paint)
+                  paint.style = Paint.Style.FILL
+                  val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.40f
+                  if (i < 3) drawAnimePuppy(canvas, icX, icY, 44f, true) else drawAnimeBlackHole(canvas, icX, icY, 42f)
+                  paint.textSize = 23f; paint.color = Color.parseColor("#4C0519")
+                  canvas.drawText(names[i], icX, cB - 48f, paint)
+                  paint.textSize = 24f; paint.color = if (equipped) Color.parseColor("#15803D") else Color.parseColor("#D97706")
+                  canvas.drawText(if (equipped) "✓ EQUIPPED" else if (owned) "EQUIP" else "🪙 ${prices[i]}", icX, cB - 18f, paint)
+              }
+              paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(wfS * 0.24f, hfS * 0.86f, wfS * 0.76f, hfS * 0.94f), 40f, 40f, paint)
+              paint.textSize = 40f; paint.color = Color.WHITE; canvas.drawText("BACK", wfS * 0.5f, hfS * 0.912f, paint)
+              postInvalidateOnAnimation(); return
+          }
+          if (screenState == 4 || screenState == 5) {"""
+          gv = gv.replace("if (screenState == 4 || screenState == 5) {", shop_draw, 1)
+
+          # Renderizar los accesorios equipados sobre la perrita y el agujero negro en toda la app
+          skin_fx = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {"""
+          skin_fx_rep = """private fun drawAnimePuppy(canvas: Canvas, cx: Float, cy: Float, size: Float, happy: Boolean) {
+          if (dogSkin == 1) { paint.style = Paint.Style.FILL; paint.color = Color.WHITE; canvas.drawCircle(cx, cy - size * 0.88f, size * 0.34f, paint); canvas.drawRect(RectF(cx - size * 0.24f, cy - size * 0.82f, cx + size * 0.24f, cy - size * 0.56f), paint) }
+          else if (dogSkin == 3) { paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(cx - size * 0.32f, cy - size * 1.25f, cx - size * 0.08f, cy - size * 0.55f), paint); canvas.drawOval(RectF(cx + size * 0.08f, cy - size * 1.25f, cx + size * 0.32f, cy - size * 0.55f), paint) }"""
+          gv = gv.replace(skin_fx, skin_fx_rep)
+
+          hole_skin_fx = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {"""
+          hole_skin_rep = """private fun drawAnimeBlackHole(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+          if (holeSkin > 0) {
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f
+            paint.color = when (holeSkin) { 1 -> Color.parseColor("#8D5524"); 2 -> Color.parseColor("#FACC15"); else -> Color.parseColor("#BAE6FD") }
+            canvas.drawCircle(cx, cy, r * 1.18f, paint); paint.style = Paint.Style.FILL
+          }"""
+          gv = gv.replace(hole_skin_fx, hole_skin_rep)
 
           
 
