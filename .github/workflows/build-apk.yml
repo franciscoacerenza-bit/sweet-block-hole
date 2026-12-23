@@ -2638,6 +2638,65 @@ jobs:
                       resized.save(path_ic)
 
           
+          # === TIPOGRAFIA MARSHMALLOW NEON GLOW (Opcion 1) + TEXTOS GRANDES EN TODOS LOS BOTONES ===
+          neon_title_block = """paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+              paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
+              paint.isDither = true
+              // Halo exterior neón suave en SWEET
+              val szSweet = (wf * 0.145f).coerceIn(105f, 165f)
+              paint.textSize = szSweet
+              paint.setShadowLayer(26f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 24f; paint.color = Color.parseColor("#831843")
+              canvas.drawText("SWEET", wf * 0.5f, hf * 0.185f, paint)
+              paint.clearShadowLayer()
+              paint.strokeWidth = 13f; paint.color = Color.parseColor("#FFF0F7")
+              canvas.drawText("SWEET", wf * 0.5f, hf * 0.185f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF75B5")
+              canvas.drawText("SWEET", wf * 0.5f, hf * 0.185f, paint)
+
+              // Halo exterior neón cyan-violeta en BLOCK HOLE
+              val szHole = (wf * 0.098f).coerceIn(72f, 112f)
+              paint.textSize = szHole
+              paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#38BDF8"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 20f; paint.color = Color.parseColor("#1E1B4B")
+              canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.258f, paint)
+              paint.clearShadowLayer()
+              paint.strokeWidth = 10f; paint.color = Color.WHITE
+              canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.258f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#7DD3FC")
+              canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.258f, paint)
+
+              // Marcador BEST y COINS redondeado y brillante
+              paint.textSize = 34f
+              paint.setShadowLayer(12f, 0f, 0f, Color.parseColor("#F59E0B"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("👑 BEST: $bestScore   •   🪙 $sweetCoins", wf * 0.5f, hf * 0.308f, paint)
+              paint.clearShadowLayer()
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("👑 BEST: $bestScore   •   🪙 $sweetCoins", wf * 0.5f, hf * 0.308f, paint)"""
+
+          old_title_chunk = """paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+              paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
+              paint.textSize = (wf * 0.115f).coerceIn(82f, 125f)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 18f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("SWEET", wf * 0.5f, hf * 0.18f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF6B9D")
+              canvas.drawText("SWEET", wf * 0.5f, hf * 0.18f, paint)
+
+              paint.textSize = (wf * 0.082f).coerceIn(58f, 92f)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 16f; paint.color = Color.parseColor("#1E1B4B")
+              canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.245f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#BAE6FD")
+              canvas.drawText("BLOCK HOLE", wf * 0.5f, hf * 0.245f, paint)"""
+          gv = gv.replace(old_title_chunk, neon_title_block)
+
+          # Agrandar palabras dentro de los botones de Idioma (24f -> 33f), PLAY (54f -> 74f) y MINIGAMES / SHOP (30f -> 40f)
+          gv = gv.replace("paint.textSize = 24f\n                  canvas.drawText(langs[li]", "paint.textSize = 33f\n                  canvas.drawText(langs[li]")
+          gv = gv.replace("paint.textSize = 54f\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(playWords[selLang]", "paint.textSize = 74f\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 11f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(playWords[selLang]")
+          gv = gv.replace('paint.textSize = 30f; paint.color = Color.WHITE\n            canvas.drawText("★ MINIGAMES"', 'paint.textSize = 40f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#3B0764"); canvas.drawText("★ MINIGAMES", wf * 0.28f, (bTop2 + bBot2) * 0.5f + 14f, paint); paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n            canvas.drawText("★ MINIGAMES"')
+          gv = gv.replace('paint.textSize = 30f; paint.color = Color.WHITE\n            canvas.drawText("🛍 SHOP"', 'paint.textSize = 40f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#78350F"); canvas.drawText("🛍 SHOP", wf * 0.72f, (bTop2 + bBot2) * 0.5f + 14f, paint); paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n            canvas.drawText("🛍 SHOP"')
 
           
 
