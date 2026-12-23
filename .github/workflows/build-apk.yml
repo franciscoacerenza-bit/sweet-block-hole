@@ -3219,7 +3219,8 @@ jobs:
 
           def save_wav(fname, sig, rev_mix=0.18, vol=0.85):
               sig = np.asarray(sig, dtype=np.float32)
-              if rev_mix > 0f:
+                  if rev_mix > 0.0:
+          
                   wet = np.zeros_like(sig)
                   for d_ms, g in [(37, 0.45), (67, 0.32), (103, 0.22), (149, 0.14)]:
                       sh = int(SR * d_ms / 1000)
