@@ -2704,6 +2704,14 @@ jobs:
           gv = gv.replace("paint.textSize = 24f", "paint.textSize = 34f")
           gv = gv.replace("paint.textSize = 54f", "paint.textSize = 78f")
           gv = gv.replace("paint.textSize = 30f", "paint.textSize = 42f")
+
+
+          # Curva de dificultad progresiva: Nivel 1 = 15s, baja 1s por nivel hasta un piso de 5s (Nivel 11+)
+          gv = gv.replace("private var moveTimer = 20f\n    private val maxMoveTime = 20f", "private var moveTimer = 15f\n    private val maxMoveTime: Float get() = (16 - level).coerceAtLeast(5).toFloat()")
+          gv = gv.replace("private val maxMoveTime = 20f", "private val maxMoveTime: Float get() = (16 - level).coerceAtLeast(5).toFloat()")
+          gv = gv.replace("private var moveTimer = 20f", "private var moveTimer = 15f")
+          gv = gv.replace("fun startNewGame() {", "fun startNewGame() {\n        level = 1; moveTimer = 15f")
+
         
 
           open(gv_p, "w").write(gv)
