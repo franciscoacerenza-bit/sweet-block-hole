@@ -2930,6 +2930,8 @@ jobs:
 
           
           # Inyectar el nuevo menu (new_mg_menu) al inicio de onDraw cuando screenState == 4 sin tocar llaves del resto
+          new_mg_menu = new_mg_menu.replace("}\n                      } else if (i == 3)", "} else if (i == 3)").replace("}\n                  } else if (i == 3)", "} else if (i == 3)")
+          
           gv = gv.replace("if (screenState == 4 || screenState == 5) {", new_mg_menu[:-1] + "\n              postInvalidateOnAnimation(); return\n          }\n          if (screenState == 4 || screenState == 5) {", 1)
           
 
