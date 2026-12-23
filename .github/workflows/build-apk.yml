@@ -2771,6 +2771,36 @@ jobs:
           gv = gv.replace('val hudTxt = if (mgActive in 1..4) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else "PTS $mgScore"', 'val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else if (mgActive in 1..4) "∞ ENDLESS  •  PTS $mgScore" else "PTS $mgScore"')
 
           gv = gv.replace("if (mgActive in 1..4) {", "if (mgActive in 1..4 && mgFromCampaign) {")
+
+
+          # High Score individual (BEST) guardado para cada uno de los 6 minijuegos
+          gv = gv.replace("private var mgRotIdx = 0", "private var mgRotIdx = 0\n    private val mgBest = IntArray(6) { 0 }")
+          gv = gv.replace('sweetCoins = sp.getInt("coins", 0);', 'sweetCoins = sp.getInt("coins", 0); for (bi in 0 until 6) mgBest[bi] = sp.getInt("mgbest_$bi", 0);')
+
+          # Actualizar y guardar el High Score en vivo dentro de cada minijuego y mostrarlo en el HUD
+          mg_hud_best = """if (mgActive in 1..6 && mgScore > mgBest[mgActive - 1]) {
+                      mgBest[mgActive - 1] = mgScore
+                      try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("mgbest_${mgActive - 1}", mgScore).apply() } catch (_: Exception) {}
+                  }
+                  val curMgBest = if (mgActive in 1..6) mgBest[mgActive - 1] else 0
+                  paint.color = Color.argb(175, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.04f, hfM * 0.02f, wfM * 0.71f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 29f; paint.color = Color.WHITE
+                  val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s • PTS $mgScore • 👑$curMgBest" else "PTS $mgScore  •  👑 BEST $curMgBest"
+                  canvas.drawText(hudTxt, wfM * 0.375f, hfM * 0.061f, paint)"""
+
+          old_mg_hud = """paint.color = Color.argb(175, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.04f, hfM * 0.02f, wfM * 0.71f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 34f; paint.color = Color.WHITE
+                  val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore" else if (mgActive in 1..4) "∞ ENDLESS  •  PTS $mgScore" else "PTS $mgScore"
+                  canvas.drawText(hudTxt, wfM * 0.375f, hfM * 0.061f, paint)"""
+          gv = gv.replace(old_mg_hud, mg_hud_best)
+
+          # Mostrar tambien el BEST de cada juego en las tarjetas del menu MINIGAMES
+          gv = gv.replace('canvas.drawText(titles[i], icX, cB - 22f, paint)', 'canvas.drawText(titles[i], icX, cB - 38f, paint)\n                      paint.textSize = 21f; paint.color = Color.parseColor("#FDE047")\n                      canvas.drawText("👑 BEST: ${mgBest[i]}", icX, cB - 14f, paint)')
+
+
+
+
+          
           
           
           open(gv_p, "w").write(gv)
