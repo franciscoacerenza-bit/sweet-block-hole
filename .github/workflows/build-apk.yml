@@ -2698,7 +2698,13 @@ jobs:
           gv = gv.replace('paint.textSize = 30f; paint.color = Color.WHITE\n            canvas.drawText("★ MINIGAMES"', 'paint.textSize = 40f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#3B0764"); canvas.drawText("★ MINIGAMES", wf * 0.28f, (bTop2 + bBot2) * 0.5f + 14f, paint); paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n            canvas.drawText("★ MINIGAMES"')
           gv = gv.replace('paint.textSize = 30f; paint.color = Color.WHITE\n            canvas.drawText("🛍 SHOP"', 'paint.textSize = 40f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#78350F"); canvas.drawText("🛍 SHOP", wf * 0.72f, (bTop2 + bBot2) * 0.5f + 14f, paint); paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n            canvas.drawText("🛍 SHOP"')
 
-          
+          # Corregir BEST doble, hacer tipografia mas gordita (isFakeBoldText) y agrandar textos de todos los botones
+          gv = gv.replace('canvas.drawText("👑 BEST: $bestScore   •   🪙 $sweetCoins", wf * 0.5f, hf * 0.30f, paint)', '// old best removed')
+          gv = gv.replace('paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)', 'paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)\n              paint.isFakeBoldText = true')
+          gv = gv.replace("paint.textSize = 24f", "paint.textSize = 34f")
+          gv = gv.replace("paint.textSize = 54f", "paint.textSize = 78f")
+          gv = gv.replace("paint.textSize = 30f", "paint.textSize = 42f")
+        
 
           open(gv_p, "w").write(gv)
           EOF
