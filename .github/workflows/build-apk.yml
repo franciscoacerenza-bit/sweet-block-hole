@@ -2361,7 +2361,8 @@ jobs:
                           }
                       }
                       for (ck in pitCakes.toList().sortedBy { it.y }) {"""
-          gv = gv.replace("for (ck in pitCakes.toList().sortedBy { it.y }) {", pw_3d, 1)
+          gv = gv.replace("val cx3 = (cxScreen + shiftX", pw_3d.replace("for (ck in pitCakes.toList().sortedBy { it.y }) {", "") + "\n                          val cx3 = (cxScreen + shiftX", 1)
+          
 
           # Reemplazar boton unico MINIGAMES por dos botones lado a lado: ★ MINIGAMES y 🛍 SHOP
           old_mg_btn = """val mgBtnL = wf * 0.24f; val mgBtnR = wf * 0.76f; val mgBtnT = hf * 0.89f; val mgBtnB = hf * 0.955f
