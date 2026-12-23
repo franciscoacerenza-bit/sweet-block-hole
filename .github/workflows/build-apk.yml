@@ -139,7 +139,8 @@ jobs:
           }
           EOF
           
-          pip install pillow cairosvg
+          pip install pillow cairosvg numpy
+          
           
        
 
@@ -3209,6 +3210,142 @@ jobs:
               }
               """
               gv = gv[:pos_bg_start] + clean_palace_and_chars + gv[pos_cakes_start:]
+
+
+          # === RENDERIZAR AUDIO DE ESTUDIO .WAV (Kirby Dreamland Acoustic + Ladrido Op.3 +5st, 10% rev, 90% vol) ===
+          import wave, numpy as np
+          os.makedirs("app/src/main/res/raw", exist_ok=True)
+          SR = 44100
+
+          def save_wav(fname, sig, rev_mix=0.18, vol=0.85):
+              sig = np.asarray(sig, dtype=np.float32)
+              if rev_mix > 0f:
+                  wet = np.zeros_like(sig)
+                  for d_ms, g in [(37, 0.45), (67, 0.32), (103, 0.22), (149, 0.14)]:
+                      sh = int(SR * d_ms / 1000)
+                      if sh < len(sig): wet[sh:] += sig[:-sh] * g
+                  sig = sig * (1.0 - rev_mix) + wet * rev_mix
+              mx = np.max(np.abs(sig))
+              if mx > 1e-6: sig = (sig / mx) * vol
+              pcm = np.int16(np.clip(sig, -1.0, 1.0) * 32767)
+              with wave.open(f"app/src/main/res/raw/{fname}.wav", "wb") as wf_out:
+                  wf_out.setnchannels(1); wf_out.setsampwidth(2); wf_out.setframerate(SR)
+                  wf_out.writeframes(pcm.tobytes())
+
+          def marimba_note(freq, dur, amp=0.65):
+              t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+              env = np.exp(-t * 6.5) * (1.0 - np.exp(-t * 280.0))
+              ov = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * freq * 3.98 * t) * np.exp(-t * 18.0) + 0.14 * np.sin(2 * np.pi * freq * 9.8 * t) * np.exp(-t * 35.0)
+              return ov * env * amp
+
+          def pizz_note(freq, dur, amp=0.45):
+              t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+              env = np.exp(-t * 5.0) * (1.0 - np.exp(-t * 180.0))
+              return (np.sin(2 * np.pi * freq * t) + 0.42 * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t * 10.0)) * env * amp
+
+          # 1. BGM Menu (Kirby Dreamland Acoustic - Valz Pastel de Marimba y Pizzicato, bucle perfecto de 8s)
+          bgm_m = np.zeros(int(SR * 8.0))
+          mel_m = [(523.25,0.0,0.45),(659.25,0.5,0.45),(783.99,1.0,0.45),(1046.5,1.5,0.65),(987.77,2.25,0.4),(783.99,2.75,0.45),(659.25,3.25,0.65),
+                   (587.33,4.0,0.45),(698.46,4.5,0.45),(880.0,5.0,0.45),(1174.66,5.5,0.65),(1046.5,6.25,0.4),(880.0,6.75,0.45),(783.99,7.25,0.7)]
+          for f, st, d in mel_m:
+              s_i = int(st * SR); n_s = marimba_note(f, d + 0.25, 0.55)
+              bgm_m[s_i:s_i+len(n_s)] += n_s[:len(bgm_m)-s_i]
+          for b in range(16):
+              bf = [130.81, 196.0, 146.83, 196.0, 174.61, 220.0, 196.0, 246.94][b % 8]
+              s_i = int(b * 0.5 * SR); p_s = pizz_note(bf, 0.48, 0.42)
+              bgm_m[s_i:s_i+len(p_s)] += p_s[:len(bgm_m)-s_i]
+          save_wav("bgm_menu", bgm_m, rev_mix=0.22, vol=0.68)
+
+          # 2. BGM Partida (Ritmo alegre Kirby Dreamland en bucle de 6.4s)
+          bgm_g = np.zeros(int(SR * 6.4))
+          mel_g = [(659.25,0.0,0.35),(783.99,0.4,0.35),(880.0,0.8,0.35),(1046.5,1.2,0.5),(880.0,1.8,0.35),(783.99,2.2,0.35),(659.25,2.6,0.5),
+                   (587.33,3.2,0.35),(698.46,3.6,0.35),(880.0,4.0,0.35),(987.77,4.4,0.5),(880.0,5.0,0.35),(698.46,5.4,0.35),(783.99,5.8,0.55)]
+          for f, st, d in mel_g:
+              s_i = int(st * SR); n_s = marimba_note(f, d + 0.2, 0.52)
+              bgm_g[s_i:s_i+len(n_s)] += n_s[:len(bgm_g)-s_i]
+          for b in range(16):
+              bf = [130.81, 164.81, 196.0, 164.81, 174.61, 220.0, 196.0, 246.94][b % 8]
+              s_i = int(b * 0.4 * SR); p_s = pizz_note(bf, 0.38, 0.38)
+              bgm_g[s_i:s_i+len(p_s)] += p_s[:len(bgm_g)-s_i]
+          save_wav("bgm_game", bgm_g, rev_mix=0.18, vol=0.62)
+
+          # 3. SFX Comer Torta (Burbuja organica + Marimba cristalina)
+          t_e = np.linspace(0, 0.22, int(SR * 0.22), endpoint=False)
+          f_e = 480.0 * (1.85 ** (t_e / 0.22))
+          sfx_e = (np.sin(2 * np.pi * np.cumsum(f_e) / SR) * np.exp(-t_e * 14.0) * 0.65) + marimba_note(1046.5, 0.22, 0.45)
+          save_wav("sfx_eat", sfx_e, rev_mix=0.15, vol=0.88)
+
+          # 4. SFX Encajar Ficha (Pop de madera suave + acorde marimba)
+          t_p = np.linspace(0, 0.18, int(SR * 0.18), endpoint=False)
+          f_p = 320.0 * (0.45 ** (t_p / 0.18))
+          sfx_p = np.sin(2 * np.pi * np.cumsum(f_p) / SR) * np.exp(-t_p * 22.0) * 0.7 + marimba_note(783.99, 0.18, 0.4)
+          save_wav("sfx_place", sfx_p, rev_mix=0.14, vol=0.88)
+
+          # 5. SFX Limpiar Linea (Cascada de Marimba y Campanas)
+          sfx_c = np.zeros(int(SR * 0.65))
+          for idx_c, fc in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.51]):
+              si = int(idx_c * 0.065 * SR); ns = marimba_note(fc, 0.32, 0.55)
+              sfx_c[si:si+len(ns)] += ns[:len(sfx_c)-si]
+          save_wav("sfx_clear", sfx_c, rev_mix=0.22, vol=0.90)
+
+          # 6. LADRIDO OFICIAL OPCION 3 (Puppy Chirp + Cascabel) afinado a +5 st (x1.33484), 10% reverberacion, 90% volumen
+          shift = 2.0 ** (5.0 / 12.0)
+          dur_b = 0.42
+          tb = np.linspace(0, dur_b, int(SR * dur_b), endpoint=False)
+          bark_sig = np.zeros_like(tb)
+          # Chirp vocal tierno (+5 st)
+          t1 = tb[tb < 0.14]
+          f1 = (540.0 * shift) + (260.0 * shift) * np.sin(np.pi * t1 / 0.14)
+          ph1 = 2 * np.pi * np.cumsum(f1) / SR
+          voc1 = (np.sin(ph1) + 0.45 * np.sin(2 * ph1) + 0.22 * np.sin(3 * ph1)) * np.sin(np.pi * t1 / 0.14) * np.exp(-t1 * 8.5)
+          bark_sig[:len(t1)] += voc1 * 0.85
+          # Tintineo metalico del cascabel del collar (+5 st)
+          for j_off, j_amp in [(0.06, 0.45), (0.14, 0.38), (0.23, 0.25)]:
+              mask_j = tb >= j_off
+              tj = tb[mask_j] - j_off
+              bell = (np.sin(2 * np.pi * 2480.0 * shift * tj) + 0.65 * np.sin(2 * np.pi * 3720.0 * shift * tj) + 0.4 * np.sin(2 * np.pi * 5180.0 * shift * tj)) * np.exp(-tj * 24.0)
+              bark_sig[mask_j] += bell * j_amp
+          save_wav("sfx_bark", bark_sig, rev_mix=0.10, vol=0.90)
+          # Conectar SoundPool + MediaPlayer en SoundEngine.kt para reproducir los WAV de estudio
+          se_p = "app/src/main/java/com/sweet/blockhole/SoundEngine.kt"
+          se = open(se_p).read()
+          sp_init = """private var muted = false"""
+          sp_init_rep = """private var muted = false
+          private val sp = android.media.SoundPool.Builder().setMaxStreams(8).build()
+          private val idEat = sp.load(context, R.raw.sfx_eat, 1)
+          private val idPlace = sp.load(context, R.raw.sfx_place, 1)
+          private val idClear = sp.load(context, R.raw.sfx_clear, 1)
+          private val idBark = sp.load(context, R.raw.sfx_bark, 1)
+          private var mpBgm: android.media.MediaPlayer? = null
+          private var curResId = 0"""
+          se = se.replace(sp_init, sp_init_rep, 1)
+
+          se = se.replace("fun playEat() {", "fun playEat() { if (!muted) sp.play(idEat, 0.9f, 0.9f, 1, 0, 1f); return\n        if (false) {")
+          se = se.replace("fun playComboEat(step: Int) {", "fun playComboEat(step: Int) { if (!muted) { val rate = Math.pow(1.05946, (step % 8).toDouble()).toFloat(); sp.play(idEat, 0.92f, 0.92f, 1, 0, rate) }; return\n        if (false) {")
+          se = se.replace("fun playPlace() {", "fun playPlace() { if (!muted) sp.play(idPlace, 0.9f, 0.9f, 1, 0, 1f); return\n        if (false) {")
+          se = se.replace("fun playClear(lines: Int) {", "fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1f); return\n        if (false) {")
+          se = se.replace("fun playBark() {", "fun playBark() { if (!muted) sp.play(idBark, 0.95f, 0.95f, 2, 0, 1f); return\n        if (false) {")
+
+          bgm_wav_hook = """fun startBgm() {
+          if (muted) return
+          val targetRes = if (bgmMode == 0) R.raw.bgm_menu else R.raw.bgm_game
+          if (mpBgm != null && curResId == targetRes) { if (mpBgm?.isPlaying == false) mpBgm?.start(); return }
+          try {
+            mpBgm?.stop(); mpBgm?.release()
+            mpBgm = android.media.MediaPlayer.create(context, targetRes)
+            mpBgm?.isLooping = true
+            mpBgm?.setVolume(0.55f, 0.55f)
+            mpBgm?.start()
+            curResId = targetRes
+          } catch (_: Exception) {}
+          return
+          if (false) {"""
+          se = se.replace("fun startBgm() {", bgm_wav_hook, 1)
+          se = se.replace("fun stopBgm() {", "fun stopBgm() { try { mpBgm?.pause() } catch (_: Exception) {}\n        ")
+          open(se_p, "w").write(se)
+
+
+          
 
           
           open(gv_p, "w").write(gv)
