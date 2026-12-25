@@ -3382,6 +3382,149 @@ jobs:
           open(gv_p, "w").write(gv)
 
 
+          # === MEJORAR MINIJUEGO 1: CAKE RAIN (Velocidad progresiva + Escenario AAA + Stickers + Efectos) ===
+          gv = gv.replace("private var mgCombo = 0", "private var mgCombo = 0\n    private var mgElapsed = 0f\n    private var mgPrevX = 0.5f\n    private var mgPopTxt = \"\"\n    private var mgPopTimer = 0f\n    private var mgPopX = 0.5f\n    private var mgPopY = 0.5f")
+          gv = gv.replace("mgActive = id; mgFromCampaign = campaign; mgTimer = 15f; mgScore = 0; mgCombo = 0", "mgActive = id; mgFromCampaign = campaign; mgTimer = 15f; mgScore = 0; mgCombo = 0; mgElapsed = 0f; mgPrevX = 0.5f; mgPopTimer = 0f")
+
+          old_cr_upd = """if (mgActive == 1) {
+                      if (kotlin.random.Random.nextFloat() < sDt * 2.8f) mgItems.add(floatArrayOf(0.1f + kotlin.random.Random.nextFloat() * 0.8f, 0.08f, if (kotlin.random.Random.nextFloat() < 0.22f) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                      val it1 = mgItems.iterator()
+                      while (it1.hasNext()) {
+                          val o = it1.next(); o[1] += sDt * 0.58f
+                          if (kotlin.math.abs(o[0] - mgPlayerX) < 0.11f && o[1] in 0.78f..0.88f) {
+                              if (o[2] == 0f) { mgCombo++; mgScore += 15 * mgCombo.coerceAtMost(5); sound.playEat() } else { mgCombo = 0; sound.playWhimper() }
+                              it1.remove()
+                          } else if (o[1] > 1.02f) it1.remove()
+                      }
+                  }"""
+
+          new_cr_upd = """if (mgActive == 1) {
+                      mgElapsed += sDt
+                      if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - sDt).coerceAtLeast(0f)
+                      val speedFactor = (1.0f + mgElapsed * 0.045f).coerceAtMost(2.6f)
+                      val fallSpeed = 0.26f * speedFactor
+                      val spawnRate = (1.55f * speedFactor).coerceAtMost(3.6f)
+                      if (kotlin.random.Random.nextFloat() < sDt * spawnRate) {
+                          val isBomb = kotlin.random.Random.nextFloat() < (0.14f + (mgElapsed * 0.003f).coerceAtMost(0.14f))
+                          mgItems.add(floatArrayOf(0.10f + kotlin.random.Random.nextFloat() * 0.80f, 0.07f, if (isBomb) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                      }
+                      val it1 = mgItems.iterator()
+                      while (it1.hasNext()) {
+                          val o = it1.next(); o[1] += sDt * fallSpeed
+                          if (kotlin.math.abs(o[0] - mgPlayerX) < 0.12f && o[1] in 0.77f..0.87f) {
+                              if (o[2] == 0f) {
+                                  mgCombo++
+                                  val ptsGain = 15 * mgCombo.coerceAtMost(5)
+                                  mgScore += ptsGain
+                                  mgPopTxt = if (mgCombo > 1) "+$ptsGain (x${mgCombo.coerceAtMost(5)})" else "+$ptsGain!"
+                                  mgPopX = o[0]; mgPopY = 0.74f; mgPopTimer = 0.75f
+                                  sound.playComboEat(mgCombo)
+                              } else {
+                                  mgCombo = 0; mgScore = (mgScore - 20).coerceAtLeast(0)
+                                  mgPopTxt = "OUCH! -20"; mgPopX = o[0]; mgPopY = 0.74f; mgPopTimer = 0.85f
+                                  sound.playWhimper()
+                              }
+                              it1.remove()
+                          } else if (o[1] > 0.96f) {
+                              if (o[2] == 0f) mgCombo = 0
+                              it1.remove()
+                          }
+                      }
+                  }"""
+          gv = gv.replace(old_cr_upd, new_cr_upd)
+          old_cr_draw = """if (mgActive == 1) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#E8C5F2"), Color.parseColor("#FFC4D6"), Color.parseColor("#FFF0C9")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FF75A8"); canvas.drawRect(0f, hfM * 0.87f, wfM, hfM, paint)
+                      paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, hfM * 0.86f, wfM, hfM * 0.88f, paint)
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) drawKawaiiCake(canvas, ox, oy, 42f, flvs[o[3].toInt() % flvs.size])
+                          else {
+                              paint.color = Color.parseColor("#1F2937"); canvas.drawCircle(ox, oy, 32f, paint)
+                              paint.color = Color.parseColor("#EF4444"); canvas.drawCircle(ox + 16f, oy - 26f, 8f, paint)
+                          }
+                      }
+                      drawAnimePuppy(canvas, wfM * mgPlayerX, hfM * 0.82f, 82f, true)
+                      if (mgCombo > 1) { paint.textSize = 36f; paint.color = Color.parseColor("#D97706"); canvas.drawText("COMBO x${mgCombo.coerceAtMost(5)}!", wfM * 0.5f, hfM * 0.14f, paint) }
+                  }"""
+
+          new_cr_draw = """if (mgActive == 1) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      // Cielo pastel en 3 tonos luminosos
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM * 0.88f, intArrayOf(Color.parseColor("#A5F3FC"), Color.parseColor("#FBCFE8"), Color.parseColor("#FEF08A")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM * 0.88f, paint); paint.shader = null
+
+                      // Nubes esponjosas flotando en paralaje
+                      for (cl in 0 until 4) {
+                          val cxC = ((wfM * (0.15f + cl * 0.28f) + tM * (18f + cl * 6f)) % (wfM + 220f)) - 110f
+                          val cyC = hfM * (0.15f + (cl % 2) * 0.09f)
+                          paint.color = Color.argb(215, 255, 255, 255)
+                          canvas.drawCircle(cxC - 34f, cyC + 6f, 28f, paint); canvas.drawCircle(cxC, cyC - 6f, 38f, paint); canvas.drawCircle(cxC + 36f, cyC + 6f, 28f, paint)
+                      }
+
+                      // Colinas dulces en el horizonte
+                      paint.color = Color.parseColor("#F9A8D4")
+                      canvas.drawOval(RectF(-wfM * 0.15f, hfM * 0.72f, wfM * 0.65f, hfM * 0.94f), paint)
+                      paint.color = Color.parseColor("#F472B6")
+                      canvas.drawOval(RectF(wfM * 0.35f, hfM * 0.74f, wfM * 1.15f, hfM * 0.95f), paint)
+
+                      // Piso de galleta glaseada con borde crema y chispas
+                      val flY = hfM * 0.865f
+                      paint.color = Color.parseColor("#D97706"); canvas.drawRect(0f, flY, wfM, hfM, paint)
+                      paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, flY - 8f, wfM, flY + 18f, paint)
+                      for (dr in 0..9) { canvas.drawCircle(wfM * (dr / 9f), flY + 18f, 18f, paint) }
+
+                      // Tortitas Sticker Pop cayendo con ligero balanceo y Bombas con mecha chispeante
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) {
+                              canvas.save()
+                              canvas.rotate(kotlin.math.sin(tM * 5f + o[3]) * 10f, ox, oy)
+                              drawKawaiiCake(canvas, ox, oy, 52f, flvs[o[3].toInt() % flvs.size])
+                              canvas.restore()
+                          } else {
+                              paint.color = Color.parseColor("#1E293B"); canvas.drawCircle(ox, oy, 38f, paint)
+                              paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE; canvas.drawCircle(ox, oy, 38f, paint); paint.style = Paint.Style.FILL
+                              paint.color = Color.parseColor("#94A3B8"); canvas.drawRect(RectF(ox - 10f, oy - 46f, ox + 10f, oy - 34f), paint)
+                              paint.color = if ((tM * 14f).toInt() % 2 == 0) Color.parseColor("#FACC15") else Color.parseColor("#EF4444")
+                              canvas.drawCircle(ox + 12f, oy - 54f, 11f, paint)
+                          }
+                      }
+
+                      // Perrita Sticker Pop con inclinacion dinamica y aura de combo
+                      val pxD = wfM * mgPlayerX; val pyD = hfM * 0.805f
+                      val tiltD = ((mgPlayerX - mgPrevX) * 260f).coerceIn(-18f, 18f)
+                      mgPrevX = mgPlayerX
+                      if (mgCombo >= 2) {
+                          paint.color = Color.argb(115, 253, 224, 71)
+                          canvas.drawCircle(pxD, pyD, 108f + kotlin.math.sin(tM * 10f) * 8f, paint)
+                      }
+                      canvas.save(); canvas.rotate(tiltD, pxD, pyD)
+                      drawAnimePuppy(canvas, pxD, pyD, 86f, true)
+                      canvas.restore()
+
+                      // Texto flotante animado (+15!, +75 x5!, OUCH!)
+                      paint.textAlign = Paint.Align.CENTER
+                      paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                      paint.isFakeBoldText = true
+                      if (mgPopTimer > 0f) {
+                          val pyPop = hfM * mgPopY - (1f - mgPopTimer / 0.85f) * 55f
+                          paint.textSize = 40f
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#3B0764")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop, paint)
+                          paint.style = Paint.Style.FILL; paint.color = if (mgPopTxt.startsWith("OUCH")) Color.parseColor("#FCA5A5") else Color.parseColor("#FDE047")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop, paint)
+                      }
+                      if (mgCombo > 1) {
+                          paint.textSize = 38f
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText("🔥 COMBO x${mgCombo.coerceAtMost(5)}!", wfM * 0.5f, hfM * 0.135f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("🔥 COMBO x${mgCombo.coerceAtMost(5)}!", wfM * 0.5f, hfM * 0.135f, paint)
+                      }
+                  }"""
+          gv = gv.replace(old_cr_draw, new_cr_draw)
 
 
           
