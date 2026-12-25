@@ -4397,7 +4397,287 @@ jobs:
                   od_body = od_body[:p_mg45] + "if (screenState == 4 || screenState == 5) { drawMinigamesAll(canvas); return }" + od_body[e_m:]
                   helper_mg = "\n    private fun drawMinigamesAll(canvas: Canvas) {\n        " + mg45_code + "\n    }\n"
                   gv = gv[:p_od_s] + od_body + helper_mg + gv[p_od_e:]
-          
+          # === MEJORAR MINIJUEGO 6: CAKE TOWER (Opcion 3 Kawaii Bakery Tower Crane + Pendulo + Caida Larga + Derrumbe) ===
+          gv = gv.replace("private var mgWinLine = -1", "private var mgWinLine = -1\n    private var ctState = 0\n    private var ctDropX = 0.5f\n    private var ctDropY = 0.28f\n    private var ctDropVy = 0f\n    private var ctPendAngle = 0f\n    private var ctBalance = 0f\n    private var ctCamY = 0f\n    private var ctCollapseT = 0f\n    private var ctLossReason = 0")
+          gv = gv.replace("mgStack.clear(); mgSwingX = 0.5f; mgCurrW = 0.34f; mgWinner = 0", "mgStack.clear(); mgStack.add(floatArrayOf(0.50f, 0.34f, 0f)); mgSwingX = 0.50f; mgCurrW = 0.32f; mgWinner = 0; ctState = 0; ctDropX = 0.50f; ctDropY = 0.28f; ctDropVy = 0f; ctPendAngle = 0f; ctBalance = 0f; ctCamY = 0f; ctCollapseT = 0f; ctLossReason = 0")
+
+          old_ct_upd = """} else if (mgActive == 6 && mgWinner == 0) {
+                      mgSwingX += mgSwingDir * sDt * (0.65f + mgStack.size * 0.04f)
+                      if (mgSwingX > 0.82f) { mgSwingX = 0.82f; mgSwingDir = -1f }
+                      if (mgSwingX < 0.18f) { mgSwingX = 0.18f; mgSwingDir = 1f }
+                  }"""
+
+          new_ct_upd = """} else if (mgActive == 6) {
+                      if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - sDt).coerceAtLeast(0f)
+                      // Suavizar subida de camara a medida que crece la torre
+                      val targetCam = ((mgStack.size - 2).coerceAtLeast(0)) * 0.088f
+                      ctCamY += (targetCam - ctCamY) * (sDt * 5.0f).coerceAtMost(1f)
+
+                      if (mgWinner == 0) {
+                          // Movimiento pendular fisico real del cable de la grua
+                          val freqP = (2.35f + mgStack.size * 0.07f).coerceAtMost(4.2f)
+                          ctPendAngle = kotlin.math.sin(tM * freqP) * 0.46f
+                          val pivotX = 0.52f + kotlin.math.sin(tM * (freqP * 0.5f)) * 0.14f
+                          val hookX = (pivotX + kotlin.math.sin(ctPendAngle) * 0.22f).coerceIn(0.18f, 0.86f)
+                          val hookY = 0.16f + kotlin.math.cos(ctPendAngle) * 0.12f
+                          mgSwingX = hookX
+
+                          if (ctState == 0) {
+                              ctDropX = hookX
+                              ctDropY = hookY + 0.03f
+                          } else if (ctState == 1) {
+                              // Caida libre desde lo alto de la pantalla con gravedad real
+                              ctDropVy += 2.65f * sDt
+                              ctDropY += ctDropVy * sDt
+                              val topIdx = mgStack.size - 1
+                              val topCake = mgStack[topIdx]
+                              val topScreenY = 0.84f - topIdx * 0.088f + ctCamY
+                              if (ctDropY >= topScreenY - 0.075f) {
+                                  val diff = ctDropX - topCake[0]
+                                  val absDiff = kotlin.math.abs(diff)
+                                  val maxAllow = (topCake[1] + mgCurrW) * 0.46f
+                                  if (absDiff <= maxAllow) {
+                                      // Apilado exitoso!
+                                      val newW = (mgCurrW - absDiff * 0.42f).coerceAtLeast(0.16f)
+                                      val newX = if (absDiff < 0.025f) topCake[0] else (ctDropX + topCake[0]) * 0.5f
+                                      mgStack.add(floatArrayOf(newX, newW, (mgStack.size % 6).toFloat()))
+                                      mgCurrW = newW
+                                      ctState = 0
+                                      // Actualizar desequilibrio acumulado de la torre
+                                      ctBalance += (diff / maxAllow) * 0.42f
+                                      ctBalance *= 0.88f
+                                      if (absDiff < 0.025f) {
+                                          mgCombo++; val pts6 = 50 + mgCombo.coerceAtMost(5) * 15
+                                          mgScore += pts6
+                                          mgPopTxt = "★ PERFECT! +$pts6"
+                                          sound.playClear(2)
+                                      } else {
+                                          mgCombo = 0; mgScore += 25
+                                          mgPopTxt = "+25!"
+                                          sound.playPlace()
+                                      }
+                                      mgPopX = newX; mgPopY = (topScreenY - 0.12f).coerceAtLeast(0.26f); mgPopTimer = 0.75f
+                                      // Comprobar si la torre quedo demasiado fuera de balance -> derrumbe!
+                                      if (kotlin.math.abs(ctBalance) >= 1.0f) {
+                                          mgWinner = 2; ctLossReason = 2; ctCollapseT = 0f
+                                          sound.playWhimper()
+                                      }
+                                  } else {
+                                      // Erro la torta -> cae al vacio
+                                      ctState = 2
+                                      sound.playWhimper()
+                                  }
+                              }
+                          } else if (ctState == 2) {
+                              ctDropVy += 2.85f * sDt
+                              ctDropY += ctDropVy * sDt
+                              if (ctDropY > 1.12f) {
+                                  mgWinner = 2; ctLossReason = 1
+                              }
+                          }
+                      } else if (ctLossReason == 2) {
+                          ctCollapseT += sDt
+                      }
+                  }"""
+          gv = gv.replace(old_ct_upd, new_ct_upd)
+
+          old_ct_touch = """if (mgActive == 6 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) { finishMinigame(); return true }
+                    val topX = if (mgStack.isEmpty()) 0.5f else mgStack.last()[0]
+                    val diff = kotlin.math.abs(mgSwingX - topX)
+                    if (diff < mgCurrW * 0.85f) {
+                        val nw = (mgCurrW - diff * 0.55f).coerceAtLeast(0.11f)
+                        mgStack.add(floatArrayOf(mgSwingX, nw, (mgStack.size % 6).toFloat())); mgCurrW = nw; mgScore += 40; sound.playPlace()
+                    } else { mgWinner = 1; sound.playWhimper() }
+                    return true
+                }"""
+
+          new_ct_touch = """if (mgActive == 6 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) {
+                        if (mgFromCampaign) { finishMinigame(); return true }
+                        mgStack.clear(); mgStack.add(floatArrayOf(0.50f, 0.34f, 0f))
+                        mgSwingX = 0.50f; mgCurrW = 0.32f; mgWinner = 0; ctState = 0
+                        ctDropX = 0.50f; ctDropY = 0.28f; ctDropVy = 0f; ctBalance = 0f
+                        ctCamY = 0f; ctCollapseT = 0f; ctLossReason = 0; mgCombo = 0
+                        sound.playBark(); return true
+                    }
+                    if (ctState == 0) {
+                        ctState = 1; ctDropVy = 0.15f
+                        sound.playEat()
+                    }
+                    return true
+                }"""
+          gv = gv.replace(old_ct_touch, new_ct_touch)
+          old_ct_draw = """} else if (mgActive == 6) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#1E1B4B"), Color.parseColor("#6D28D9"), Color.parseColor("#F472B6")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FFF5FA"); canvas.drawRect(0f, hfM * 0.89f, wfM, hfM, paint)
+                      val gx = wfM * mgSwingX
+                      paint.color = Color.parseColor("#FACC15"); canvas.drawRect(0f, hfM * 0.115f, wfM, hfM * 0.13f, paint)
+                      drawAnimePuppy(canvas, gx, hfM * 0.15f, 60f, true)
+                      paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawLine(gx, hfM * 0.19f, gx, hfM * 0.27f, paint)
+                      drawKawaiiCake(canvas, gx, hfM * 0.29f, wfM * mgCurrW * 0.48f, flvs[mgStack.size % flvs.size])
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]; val sy = hfM * (0.86f - i * 0.075f)
+                          if (sy > hfM * 0.34f) drawKawaiiCake(canvas, wfM * st[0], sy, wfM * st[1] * 0.48f, flvs[st[2].toInt() % flvs.size])
+                      }
+                      if (mgWinner != 0) {
+                          paint.color = Color.argb(215, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.12f, hfM * 0.46f, wfM * 0.88f, hfM * 0.56f), 32f, 32f, paint)
+                          paint.textSize = 42f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("TOWER DONE! (TAP)", wfM * 0.5f, hfM * 0.525f, paint)
+                      }
+                  }"""
+
+          new_ct_draw = """} else if (mgActive == 6) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      // Cielo que transiciona segun la altura de la torre (Atardecer -> Nubes -> Galaxia)
+                      val altFrac = (ctCamY / 1.4f).coerceIn(0f, 1f)
+                      val skyTop = if (altFrac < 0.5f) Color.parseColor("#3B0764") else Color.parseColor("#060216")
+                      val skyMid = if (altFrac < 0.5f) Color.parseColor("#BE185D") else Color.parseColor("#2E1065")
+                      val skyBot = if (altFrac < 0.5f) Color.parseColor("#FBBF24") else Color.parseColor("#7C3AED")
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(skyTop, skyMid, skyBot), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+
+                      // Estrellas en altura y nubes pasando hacia abajo al subir
+                      for (st6 in 0 until 24) {
+                          val sx = wfM * (((st6 * 41 + 17) % 94 + 3) / 100f)
+                          val sy = ((hfM * (((st6 * 59 + 13) % 90 + 5) / 100f) + hfM * ctCamY * 0.35f) % (hfM * 0.92f))
+                          paint.color = Color.argb(160, 255, 255, 255)
+                          canvas.drawCircle(sx, sy, if (st6 % 3 == 0) 5f else 2.5f, paint)
+                      }
+
+                      // Piso de pasteleria abajo (baja cuando sube la camara)
+                      val groundY = hfM * (0.89f + ctCamY)
+                      if (groundY < hfM * 1.15f) {
+                          paint.color = Color.parseColor("#D97706"); canvas.drawRect(0f, groundY, wfM, hfM + 100f, paint)
+                          paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, groundY - 8f, wfM, groundY + 18f, paint)
+                      }
+
+                      // Torre de tortas apiladas con balanceo dinamico y derrumbe en cascada si pierde equilibrio
+                      val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 3.4f) * (ctBalance * 0.14f) else 0f
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]
+                          var sx = wfM * st[0] + kotlin.math.sin(swayRad) * (i * 18f)
+                          var sy = hfM * (0.84f - i * 0.088f + ctCamY)
+                          var rotC = Math.toDegrees(swayRad.toDouble()).toFloat() * (i * 0.35f)
+                          if (ctLossReason == 2 && i > 0) {
+                              val dirF = if (ctBalance >= 0f) 1f else -1f
+                              sx += dirF * ctCollapseT * ctCollapseT * (180f + i * 55f)
+                              sy += ctCollapseT * ctCollapseT * (420f + i * 40f)
+                              rotC += dirF * ctCollapseT * (140f + i * 35f)
+                          }
+                          if (sy in -120f..(hfM + 140f)) {
+                              canvas.save(); canvas.rotate(rotC, sx, sy)
+                              drawKawaiiCake(canvas, sx, sy, wfM * st[1] * 0.56f, flvs[st[2].toInt() % flvs.size])
+                              canvas.restore()
+                          }
+                      }
+
+                      // Torta en el gancho o cayendo desde lo alto con estela de chispas
+                      val dropPx = wfM * ctDropX; val dropPy = hfM * ctDropY
+                      if (ctState == 1) {
+                          paint.color = Color.argb(150, 253, 224, 71); canvas.drawCircle(dropPx, dropPy - 48f, 16f, paint)
+                          paint.color = Color.argb(110, 244, 114, 182); canvas.drawCircle(dropPx, dropPy - 84f, 11f, paint)
+                      }
+                      if (ctLossReason != 2) {
+                          drawKawaiiCake(canvas, dropPx, dropPy, wfM * mgCurrW * 0.56f, flvs[mgStack.size % flvs.size])
+                      }
+
+                      // GRUA TORRE DE CONFITERIA (Opcion 3: Mastil reticulado + Pluma rosa-dorada en X + Luces calidas + Perrita)
+                      val mastL = wfM * 0.035f; val mastR = wfM * 0.115f
+                      val jibT = hfM * 0.112f; val jibB = hfM * 0.162f
+                      // Mastil vertical izquierdo con celosia en X
+                      paint.color = Color.parseColor("#F472B6"); canvas.drawRect(mastL, jibT, mastR, hfM, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawRect(mastL, jibT, mastR, hfM, paint)
+                      var my = jibB
+                      while (my < hfM) {
+                          canvas.drawLine(mastL, my, mastR, my + 56f, paint)
+                          canvas.drawLine(mastR, my, mastL, my + 56f, paint)
+                          my += 56f
+                      }
+                      // Pluma horizontal superior con celosia en X y guirnaldas de luces calidas
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#EC4899")
+                      canvas.drawRect(mastL, jibT, wfM * 0.94f, jibB, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawRect(mastL, jibT, wfM * 0.94f, jibB, paint)
+                      var jx = mastR
+                      while (jx < wfM * 0.92f) {
+                          canvas.drawLine(jx, jibT, jx + 54f, jibB, paint)
+                          canvas.drawLine(jx + 54f, jibT, jx, jibB, paint)
+                          jx += 54f
+                      }
+                      // Luces calidas titilando bajo la pluma
+                      paint.style = Paint.Style.FILL
+                      for (bl in 0..8) {
+                          val lx = wfM * (0.16f + bl * 0.09f)
+                          paint.color = if ((bl + (tM * 5f).toInt()) % 2 == 0) Color.parseColor("#FEF08A") else Color.parseColor("#FF85B3")
+                          canvas.drawCircle(lx, jibB + 8f, 7f, paint)
+                      }
+
+                      // Cabina acristalada en el cruce con Perrita Sticker Pop grande (78f)
+                      val cabR = RectF(wfM * 0.12f, jibT - 12f, wfM * 0.27f, jibB + 46f)
+                      paint.color = Color.argb(215, 255, 245, 250); canvas.drawRoundRect(cabR, 18f, 18f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(cabR, 18f, 18f, paint)
+                      paint.style = Paint.Style.FILL
+                      drawAnimePuppy(canvas, cabR.centerX(), cabR.centerY() + 6f, 64f, mgWinner == 0)
+
+                      // Carrito trolley, cable pendular y pinzas mecanicas
+                      val freqP2 = (2.35f + mgStack.size * 0.07f).coerceAtMost(4.2f)
+                      val pivX = wfM * (0.52f + kotlin.math.sin(tM * (freqP2 * 0.5f)) * 0.14f)
+                      val hkX = wfM * mgSwingX
+                      val hkY = hfM * (0.16f + kotlin.math.cos(ctPendAngle) * 0.12f)
+                      paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(RectF(pivX - 24f, jibB - 6f, pivX + 24f, jibB + 16f), 10f, 10f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE
+                      canvas.drawLine(pivX, jibB + 12f, hkX, hkY, paint)
+                      // Pinzas mecanicas doradas
+                      val clawOpen = if (ctState == 0) 0f else 18f
+                      paint.strokeWidth = 6f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawLine(hkX, hkY, hkX - 24f - clawOpen, hkY + 26f, paint)
+                      canvas.drawLine(hkX, hkY, hkX + 24f + clawOpen, hkY + 26f, paint)
+                      paint.style = Paint.Style.FILL
+
+                      // Barra de estabilidad BALANCE arriba a la derecha
+                      val balRatio = kotlin.math.abs(ctBalance).coerceIn(0f, 1f)
+                      val bBarL = wfM * 0.64f; val bBarR = wfM * 0.95f; val bBarT = hfM * 0.18f; val bBarB = hfM * 0.215f
+                       paint.color = Color.argb(190, 22, 11, 56); canvas.drawRoundRect(RectF(bBarL, bBarT, bBarR, bBarB), 16f, 16f, paint)
+                      paint.color = if (balRatio > 0.72f) Color.parseColor("#EF4444") else if (balRatio > 0.45f) Color.parseColor("#FACC15") else Color.parseColor("#34D399")
+                      canvas.drawRoundRect(RectF(bBarL + 4f, bBarT + 4f, bBarL + 4f + (bBarR - bBarL - 8f) * (1f - balRatio), bBarB - 4f), 12f, 12f, paint)
+                      paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                      paint.textSize = 22f; paint.color = Color.WHITE
+                      canvas.drawText(if (balRatio > 0.72f) "⚠️ UNSTABLE!" else "BALANCE", (bBarL + bBarR) * 0.5f, bBarT - 6f, paint)
+
+                      if (mgPopTimer > 0f) {
+                          val pyPop6 = hfM * mgPopY - (1f - mgPopTimer / 0.75f) * 46f
+                          paint.textSize = 42f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#3B0764")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop6, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop6, paint)
+                      }
+
+                      if (mgWinner != 0) {
+                          val goR = RectF(wfM * 0.06f, hfM * 0.41f, wfM * 0.94f, hfM * 0.565f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          val lossTitle = if (ctLossReason == 2) "💥 TOWER COLLAPSED!" else "🍰 MISSED CAKE!"
+                          paint.textSize = (wfM * 0.052f).coerceIn(48f, 60f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText(lossTitle, wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(lossTitle, wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.textSize = (wfM * 0.035f).coerceIn(33f, 41f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText(if (mgFromCampaign) "TAP TO CONTINUE" else "TAP TO PLAY AGAIN", wfM * 0.5f, hfM * 0.535f, paint)
+                      }
+                  }"""
+          gv = gv.replace(old_ct_draw, new_ct_draw)
+         
+       
           
           
           
