@@ -4937,7 +4937,9 @@ jobs:
                           d_sw -= 1
                           if d_sw == 0: e_sw = k + 1; break
                   gv = gv[:p_sw_start] + real_ct_upd + gv[e_sw:]
-       
+          # Forzar bucle continuo a 60 FPS en drawMinigamesAll para que el pendulo y las animaciones nunca se congelen
+          gv = gv.replace("private fun drawMinigamesAll(canvas: Canvas) {", "private fun drawMinigamesAll(canvas: Canvas) {\n        postInvalidateOnAnimation()")
+          
           
           
           
