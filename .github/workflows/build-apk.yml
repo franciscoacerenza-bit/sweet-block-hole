@@ -3808,6 +3808,11 @@ jobs:
                       }
                   }"""
           gv = gv.replace(old_hf_draw, new_hf_draw)
+
+          # Hacer el agujero negro 100% solido y opaco (sin nada de transparencia)
+          gv = gv.replace("if (bmpHoleIdle != null) { val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };", "if (bmpHoleIdle != null) { paint.alpha = 255; paint.style = Paint.Style.FILL; paint.color = Color.BLACK; canvas.drawCircle(x, y, r * 0.92f, paint); val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };")
+
+          
           
           
 
