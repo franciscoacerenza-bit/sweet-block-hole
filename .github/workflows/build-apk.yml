@@ -3812,6 +3812,173 @@ jobs:
           # Hacer el agujero negro 100% solido y opaco (sin nada de transparencia)
           gv = gv.replace("if (bmpHoleIdle != null) { val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };", "if (bmpHoleIdle != null) { paint.alpha = 255; paint.style = Paint.Style.FILL; paint.color = Color.BLACK; canvas.drawCircle(x, y, r * 0.92f, paint); val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };")
 
+          # === MEJORAR MINIJUEGO 3: WHACK-A-TREAT (Opcion 5 Twilight Palace + Ritmo Frenesi + Agujeros Negros + Bombas Rojas) ===
+          old_wt_upd = """} else if (mgActive == 3) {
+                      for (o in mgItems) {
+                          if (o[1] > 0f) { o[1] -= sDt; if (o[1] <= 0f) o[0] = 0f }
+                          else if (kotlin.random.Random.nextFloat() < sDt * 1.4f) { o[0] = 1f; o[1] = 1.15f; o[2] = if (kotlin.random.Random.nextFloat() < 0.24f) 1f else 0f }
+                      }
+                  }"""
+
+          new_wt_upd = """} else if (mgActive == 3 && mgWinner == 0) {
+                      mgElapsed += sDt
+                      if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - sDt).coerceAtLeast(0f)
+                      val frenzy = (1.0f + mgElapsed * 0.035f).coerceAtMost(2.2f)
+                      for (o in mgItems) {
+                          if (o[1] > 0f) {
+                              o[1] -= sDt * frenzy
+                              if (o[1] <= 0f) { o[0] = 0f; if (o[2] == 0f) mgCombo = 0 }
+                          } else if (kotlin.random.Random.nextFloat() < sDt * 2.4f * frenzy) {
+                              o[0] = 1f
+                              o[1] = 1.05f
+                              o[2] = if (kotlin.random.Random.nextFloat() < 0.26f) 1f else 0f
+                          }
+                      }
+                  }"""
+          gv = gv.replace(old_wt_upd, new_wt_upd)
+
+          old_wt_touch = """if (mgActive == 3 && event.action == MotionEvent.ACTION_DOWN) {
+                    for (o in mgItems) if (o[0] == 1f) {
+                        val idxH = o[3].toInt(); val hx = wfM * (0.26f + (idxH % 2) * 0.48f); val hy = hfM * (0.32f + (idxH / 2) * 0.22f)
+                        if (kotlin.math.hypot(event.x - hx, event.y - hy) < 115f) {
+                            if (o[2] == 0f) { mgScore += 25; sound.playEat() } else { mgScore = (mgScore - 20).coerceAtLeast(0); sound.playWhimper() }
+                            o[0] = 0f; o[1] = 0f
+                        }
+                    }
+                    return true
+                }"""
+
+          new_wt_touch = """if (mgActive == 3) {
+                    if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }
+                    if (event.action == MotionEvent.ACTION_DOWN) {
+                        for (o in mgItems) if (o[0] == 1f) {
+                            val idxH = o[3].toInt()
+                            val hx = wfM * (0.28f + (idxH % 2) * 0.44f)
+                            val hy = hfM * (0.29f + (idxH / 2) * 0.23f)
+                            if (kotlin.math.hypot(event.x - hx, event.y - (hy - 24f)) < 145f) {
+                                if (o[2] == 0f) {
+                                    mgCombo++
+                                    val pts3 = 25 + (mgCombo.coerceAtMost(5) - 1) * 10
+                                    mgScore += pts3
+                                    mgPopTxt = if (mgCombo > 1) "+$pts3 (x${mgCombo.coerceAtMost(5)})" else "+$pts3!"
+                                    mgPopX = hx / wfM; mgPopY = (hy - 75f) / hfM; mgPopTimer = 0.65f
+                                    sound.playComboEat(mgCombo)
+                                } else {
+                                    mgWinner = 2; mgPopTxt = "💥 BOOM!"; mgPopX = hx / wfM; mgPopY = (hy - 65f) / hfM; mgPopTimer = 1.2f
+                                    sound.playWhimper()
+                                }
+                                o[0] = 0f; o[1] = 0f
+                                break
+                            }
+                        }
+                    }
+                    return true
+                }"""
+          gv = gv.replace(old_wt_touch, new_wt_touch)
+          old_wt_draw = """} else if (mgActive == 3) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#FBCFE8"), Color.parseColor("#F472B6"), Color.parseColor("#DB2777")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      for (o in mgItems) {
+                          val idxH = o[3].toInt(); val hx = wfM * (0.27f + (idxH % 2) * 0.46f); val hy = hfM * (0.31f + (idxH / 2) * 0.22f)
+                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawOval(RectF(hx - 108f, hy - 62f, hx + 108f, hy + 62f), paint)
+                          paint.color = Color.parseColor("#090314"); canvas.drawOval(RectF(hx - 92f, hy - 48f, hx + 92f, hy + 48f), paint)
+                          if (o[0] == 1f) {
+                              if (o[2] == 0f) drawKawaiiCake(canvas, hx, hy - 18f, 52f, flvs[idxH % flvs.size])
+                              else { paint.color = Color.parseColor("#111827"); canvas.drawCircle(hx, hy - 18f, 44f, paint); paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(hx + 22f, hy - 54f, 10f, paint) }
+                          }
+                      }"""
+
+          new_wt_draw = """} else if (mgActive == 3) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      // Escenario Twilight Palace Courtyard (Opcion 5: Marmol nocturno reflectante + columnas y faroles)
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#150A30"), Color.parseColor("#2E1065"), Color.parseColor("#4C1D95"), Color.parseColor("#1E0944")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      // Lineas de perspectiva del piso de marmol
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.argb(65, 244, 114, 182)
+                      for (gl in 0..4) {
+                          canvas.drawLine(wfM * 0.5f, hfM * 0.08f, wfM * (gl / 4f), hfM, paint)
+                      }
+                      for (gh in 1..5) {
+                          val gy = hfM * (0.18f + gh * 0.16f)
+                          canvas.drawLine(0f, gy, wfM, gy, paint)
+                      }
+                      paint.style = Paint.Style.FILL
+                      // Columnas laterales con faroles calidos
+                      paint.color = Color.argb(140, 255, 241, 247)
+                      canvas.drawRect(0f, hfM * 0.10f, wfM * 0.045f, hfM, paint)
+                      canvas.drawRect(wfM * 0.955f, hfM * 0.10f, wfM, hfM, paint)
+                      for (ly in arrayOf(0.24f, 0.52f, 0.80f)) {
+                          paint.color = Color.argb(95, 253, 224, 71)
+                          canvas.drawCircle(wfM * 0.055f, hfM * ly, 36f, paint)
+                          canvas.drawCircle(wfM * 0.945f, hfM * ly, 36f, paint)
+                          paint.color = Color.parseColor("#FEF08A")
+                          canvas.drawCircle(wfM * 0.055f, hfM * ly, 14f, paint)
+                          canvas.drawCircle(wfM * 0.945f, hfM * ly, 14f, paint)
+                      }
+
+                      // Los 6 Hoyos son Agujeros Negros Sticker Vortex en perspectiva + Tortas Gigantes + Bombas Rojo Fuego
+                      for (o in mgItems) {
+                          val idxH = o[3].toInt()
+                          val hx = wfM * (0.28f + (idxH % 2) * 0.44f)
+                          val hy = hfM * (0.29f + (idxH / 2) * 0.23f)
+                          // Agujero Negro Sticker Vortex en perspectiva 3D
+                          canvas.save()
+                          canvas.translate(hx, hy + 18f)
+                          canvas.scale(1.25f, 0.68f)
+                          drawAnimeBlackHole(canvas, 0f, 0f, 108f)
+                          canvas.restore()
+
+                          if (o[0] == 1f) {
+                              val popAnim = kotlin.math.sin(((1.05f - o[1]) / 1.05f).coerceIn(0f, 1f) * Math.PI).toFloat()
+                              val yOff = -28f - popAnim * 34f
+                              if (o[2] == 0f) {
+                                  // Torta Sticker Pop GIGANTE (78f)
+                                  drawKawaiiCake(canvas, hx, hy + yOff, 78f, flvs[(idxH + (mgScore / 25)) % flvs.size])
+                              } else {
+                                  // Bomba Rojo Fuego Brillante con doble borde blanco-dorado y mecha chispeante (cero confusion con el agujero)
+                                  val by = hy + yOff
+                                  paint.color = Color.argb(140, 239, 68, 68); canvas.drawCircle(hx, by, 76f, paint)
+                                  paint.color = Color.parseColor("#DC2626"); canvas.drawCircle(hx, by, 62f, paint)
+                                  paint.color = Color.parseColor("#F87171"); canvas.drawCircle(hx - 16f, by - 16f, 22f, paint)
+                                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.WHITE; canvas.drawCircle(hx, by, 62f, paint)
+                                  paint.strokeWidth = 4f; paint.color = Color.parseColor("#FACC15"); canvas.drawCircle(hx, by, 68f, paint); paint.style = Paint.Style.FILL
+                                  // Mecha y chispa brillante
+                                  paint.color = Color.parseColor("#1E293B"); canvas.drawRect(RectF(hx - 14f, by - 74f, hx + 14f, by - 58f), paint)
+                                  paint.color = if ((tM * 16f).toInt() % 2 == 0) Color.parseColor("#FDE047") else Color.WHITE
+                                  canvas.drawCircle(hx + 16f, by - 84f, 16f, paint)
+                              }
+                          }
+                      }
+
+                      if (mgPopTimer > 0f) {
+                          val pyPop3 = hfM * mgPopY - (1f - mgPopTimer / 0.65f) * 48f
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                          paint.textSize = 44f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#3B0764")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop3, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop3, paint)
+                      }
+                      if (mgWinner != 0) {
+                          val goR = RectF(wfM * 0.07f, hfM * 0.41f, wfM * 0.93f, hfM * 0.565f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(232, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                          paint.textSize = (wfM * 0.056f).coerceIn(52f, 64f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.textSize = (wfM * 0.036f).coerceIn(34f, 42f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.535f, paint)
+                      }"""
+          gv = gv.replace(old_wt_draw, new_wt_draw)
           
           
           
