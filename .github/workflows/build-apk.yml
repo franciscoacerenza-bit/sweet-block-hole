@@ -3569,6 +3569,89 @@ jobs:
                           canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.532f, paint)
                       }"""
           gv = gv.replace(old_cr_pup, new_cr_pup)
+
+
+          # === BOTONES Y PILDORAS OPCION 3: Magical Neon Capsule (Capsulas completas + doble borde neon + letras XL) ===
+          old_hud_caps = """paint.color = Color.argb(175, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.04f, hfM * 0.02f, wfM * 0.71f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 29f; paint.color = Color.WHITE
+                  val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "TIME ${kotlin.math.ceil(mgTimer).toInt()}s • PTS $mgScore • 👑$curMgBest" else "PTS $mgScore  •  👑 BEST $curMgBest"
+                  canvas.drawText(hudTxt, wfM * 0.375f, hfM * 0.061f, paint)
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(RectF(wfM * 0.74f, hfM * 0.02f, wfM * 0.96f, hfM * 0.082f), 26f, 26f, paint)
+                  paint.textSize = 28f; paint.color = Color.WHITE; canvas.drawText("EXIT", wfM * 0.85f, hfM * 0.061f, paint)"""
+
+          new_hud_caps = """paint.reset(); paint.isAntiAlias = true; paint.alpha = 255
+                  paint.textAlign = Paint.Align.CENTER
+                  paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                  paint.isFakeBoldText = true
+                  paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
+                  val hTop = hfM * 0.022f; val hBot = hfM * 0.082f; val hRad = (hBot - hTop) * 0.5f
+
+                  // 1. Capsula Neon de Puntaje (PTS • BEST)
+                  val scR = RectF(wfM * 0.035f, hTop, wfM * 0.715f, hBot)
+                  paint.style = Paint.Style.FILL; paint.color = Color.argb(215, 22, 11, 56)
+                  canvas.drawRoundRect(scR, hRad, hRad, paint)
+                  paint.setShadowLayer(16f, 0f, 0f, Color.parseColor("#38BDF8"))
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.parseColor("#7DD3FC")
+                  canvas.drawRoundRect(scR, hRad, hRad, paint)
+                  paint.clearShadowLayer()
+                  paint.strokeWidth = 2.5f; paint.color = Color.WHITE
+                  canvas.drawRoundRect(RectF(scR.left + 4f, scR.top + 4f, scR.right - 4f, scR.bottom - 4f), hRad - 4f, hRad - 4f, paint)
+                  paint.style = Paint.Style.FILL
+                  val hudTxt = if (mgActive in 1..4 && mgFromCampaign) "⏱ ${kotlin.math.ceil(mgTimer).toInt()}s  •  PTS $mgScore  •  👑$curMgBest" else "PTS $mgScore   •   👑 BEST $curMgBest"
+                  paint.textSize = (wfM * 0.039f).coerceIn(36f, 46f)
+                  paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText(hudTxt, scR.centerX(), scR.centerY() + paint.textSize * 0.35f, paint)
+
+                  // 2. Capsula Neon EXIT con brillo magenta
+                  val exR = RectF(wfM * 0.735f, hTop, wfM * 0.965f, hBot)
+                  paint.style = Paint.Style.FILL
+                  paint.shader = LinearGradient(0f, hTop, 0f, hBot, Color.parseColor("#FF4D94"), Color.parseColor("#BE185D"), Shader.TileMode.CLAMP)
+                  canvas.drawRoundRect(exR, hRad, hRad, paint); paint.shader = null
+                  paint.setShadowLayer(16f, 0f, 0f, Color.parseColor("#FF2E93"))
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.WHITE
+                  canvas.drawRoundRect(exR, hRad, hRad, paint)
+                  paint.clearShadowLayer()
+                  paint.textSize = (wfM * 0.042f).coerceIn(38f, 48f)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#4C0519")
+                  canvas.drawText("EXIT", exR.centerX(), exR.centerY() + paint.textSize * 0.35f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                  canvas.drawText("EXIT", exR.centerX(), exR.centerY() + paint.textSize * 0.35f, paint)"""
+          gv = gv.replace(old_hud_caps, new_hud_caps)
+
+          # Cartel central BOOM! GAME OVER en estilo Magical Neon Capsule con letras XL
+          old_go_box = """paint.color = Color.argb(220, 24, 14, 54)
+                          canvas.drawRoundRect(RectF(wfM * 0.10f, hfM * 0.42f, wfM * 0.90f, hfM * 0.56f), 34f, 34f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#F43F5E")
+                          canvas.drawRoundRect(RectF(wfM * 0.10f, hfM * 0.42f, wfM * 0.90f, hfM * 0.56f), 34f, 34f, paint)
+                          paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+                          paint.textSize = 44f; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.485f, paint)
+                          paint.textSize = 28f; paint.color = Color.WHITE
+                          canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.532f, paint)"""
+
+          new_go_box = """val goR = RectF(wfM * 0.07f, hfM * 0.41f, wfM * 0.93f, hfM * 0.565f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(232, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          paint.textAlign = Paint.Align.CENTER
+                          paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                          paint.isFakeBoldText = true
+                          paint.textSize = (wfM * 0.056f).coerceIn(52f, 64f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.textSize = (wfM * 0.036f).coerceIn(34f, 42f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.535f, paint)"""
+          gv = gv.replace(old_go_box, new_go_box)
+
+          
           
 
           
