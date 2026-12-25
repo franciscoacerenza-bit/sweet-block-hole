@@ -4379,6 +4379,24 @@ jobs:
                   }"""
           gv = gv.replace(old_ttt_draw, new_ttt_draw)
 
+          # === SOLUCION DEFINITIVA A MethodTooLargeException: Extraer Shop y Minijuegos fuera de onDraw ===
+          p_od_s = gv.find("override fun onDraw(canvas: Canvas) {")
+          p_od_e = gv.find("private fun updateSimulation(dt: Float)")
+          if p_od_s != -1 and p_od_e != -1:
+              od_body = gv[p_od_s:p_od_e]
+              # Extraer el bloque gigante de Minijuegos (if (screenState == 4 || screenState == 5)) fuera de onDraw
+              p_mg45 = od_body.find("if (screenState == 4 || screenState == 5) {")
+              if p_mg45 != -1:
+                  d_m = 0; e_m = p_mg45
+                  for k in range(p_mg45, len(od_body)):
+                      if od_body[k] == "{": d_m += 1
+                      elif od_body[k] == "}":
+                          d_m -= 1
+                          if d_m == 0: e_m = k + 1; break
+                  mg45_code = od_body[p_mg45:e_m]
+                  od_body = od_body[:p_mg45] + "if (screenState == 4 || screenState == 5) { drawMinigamesAll(canvas); return }" + od_body[e_m:]
+                  helper_mg = "\n    private fun drawMinigamesAll(canvas: Canvas) {\n        " + mg45_code + "\n    }\n"
+                  gv = gv[:p_od_s] + od_body + helper_mg + gv[p_od_e:]
           
           
           
