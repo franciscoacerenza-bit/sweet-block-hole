@@ -4988,7 +4988,7 @@ jobs:
                 }
             } else if (ctLossReason == 2) { ctCollapseT += dt6 }
           }"""
-          gv = gv.replace("private fun drawMinigamesAll(canvas: Canvas) {\n        postInvalidateOnAnimation()", ct_live_sim, 1)
+          gv = gv.replace("private fun drawMinigamesAll(canvas: Canvas) {", ct_live_sim, 1)
           
           
           
