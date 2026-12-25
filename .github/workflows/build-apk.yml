@@ -4939,6 +4939,56 @@ jobs:
                   gv = gv[:p_sw_start] + real_ct_upd + gv[e_sw:]
           # Forzar bucle continuo a 60 FPS en drawMinigamesAll para que el pendulo y las animaciones nunca se congelen
           gv = gv.replace("private fun drawMinigamesAll(canvas: Canvas) {", "private fun drawMinigamesAll(canvas: Canvas) {\n        postInvalidateOnAnimation()")
+          # Ejecutar la fisica de Cake Tower (pendulo + caida libre + derrumbe) directamente dentro de drawMinigamesAll
+          ct_live_sim = """private fun drawMinigamesAll(canvas: Canvas) {
+          postInvalidateOnAnimation()
+          if (screenState == 5 && mgActive == 6) {
+            val dt6 = 0.016f
+            val t6 = System.currentTimeMillis() * 0.001f
+            if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - dt6).coerceAtLeast(0f)
+            val targetCam6 = ((mgStack.size - 2).coerceAtLeast(0)) * 0.085f
+            ctCamY += (targetCam6 - ctCamY) * (dt6 * 5.0f).coerceAtMost(1f)
+            if (mgWinner == 0) {
+                val freqP6 = (2.4f + mgStack.size * 0.06f).coerceAtMost(4.2f)
+                ctPendAngle = kotlin.math.sin(t6 * freqP6) * 0.48f
+                val pivotX6 = 0.52f + kotlin.math.sin(t6 * (freqP6 * 0.5f)) * 0.14f
+                val hookX6 = (pivotX6 + kotlin.math.sin(ctPendAngle) * 0.24f).coerceIn(0.18f, 0.86f)
+                val hookY6 = 0.16f + kotlin.math.cos(ctPendAngle) * 0.13f
+                mgSwingX = hookX6
+                if (ctState == 0) {
+                    ctDropX = hookX6; ctDropY = hookY6 + 0.025f
+                } else if (ctState == 1) {
+                    ctDropVy += 2.65f * dt6; ctDropY += ctDropVy * dt6
+                    val topIdx6 = mgStack.size - 1
+                    val topCake6 = mgStack[topIdx6]
+                    val topScreenY6 = 0.85f - topIdx6 * 0.085f + ctCamY
+                    if (ctDropY >= topScreenY6 - 0.072f) {
+                        val diff6 = ctDropX - topCake6[0]
+                        val absDiff6 = kotlin.math.abs(diff6)
+                        val maxAllow6 = (topCake6[1] + mgCurrW) * 0.46f
+                        if (absDiff6 <= maxAllow6) {
+                            val newW6 = (mgCurrW - absDiff6 * 0.35f).coerceAtLeast(0.18f)
+                            val newX6 = if (absDiff6 < 0.025f) topCake6[0] else (ctDropX + topCake6[0]) * 0.5f
+                            mgStack.add(floatArrayOf(newX6, newW6, (mgStack.size % 6).toFloat()))
+                            mgCurrW = newW6; ctState = 0
+                            ctBalance += (diff6 / maxAllow6) * 0.42f; ctBalance *= 0.88f
+                            if (absDiff6 < 0.025f) {
+                                mgCombo++; val pts6 = 50 + mgCombo.coerceAtMost(5) * 15
+                                mgScore += pts6; mgPopTxt = "★ PERFECT! +$pts6"; sound.playClear(2)
+                            } else {
+                                mgCombo = 0; mgScore += 25; mgPopTxt = "+25!"; sound.playPlace()
+                            }
+                            mgPopX = newX6; mgPopY = (topScreenY6 - 0.12f).coerceAtLeast(0.26f); mgPopTimer = 0.75f
+                            if (kotlin.math.abs(ctBalance) >= 1.0f) { mgWinner = 2; ctLossReason = 2; ctCollapseT = 0f; sound.playWhimper() }
+                        } else { ctState = 2; sound.playWhimper() }
+                    }
+                } else if (ctState == 2) {
+                    ctDropVy += 2.85f * dt6; ctDropY += ctDropVy * dt6
+                    if (ctDropY > 1.12f) { mgWinner = 2; ctLossReason = 1 }
+                }
+            } else if (ctLossReason == 2) { ctCollapseT += dt6 }
+          }"""
+          gv = gv.replace("private fun drawMinigamesAll(canvas: Canvas) {\n        postInvalidateOnAnimation()", ct_live_sim, 1)
           
           
           
