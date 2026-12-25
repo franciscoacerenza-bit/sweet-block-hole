@@ -4676,6 +4676,253 @@ jobs:
                       }
                   }"""
           gv = gv.replace(old_ct_draw, new_ct_draw)
+          # === CAKE TOWER: Activar Pendulo Real + Dibujo Exacto a Captura 2 (Cake Slabs Sticker Pop + Palacio) ===
+          # 1. Reemplazar el bloque de fisica de mgActive == 6 buscando por inicio y llaves
+          p_ct6_u = gv.find("} else if (mgActive == 6")
+          if p_ct6_u != -1:
+              b_u = gv.find("{", p_ct6_u)
+              d_u = 0; e_u = b_u
+              for k in range(b_u, len(gv)):
+                  if gv[k] == "{": d_u += 1
+                  elif gv[k] == "}":
+                      d_u -= 1
+                      if d_u == 0: e_u = k + 1; break
+              real_ct_upd = """} else if (mgActive == 6) {
+                      if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - sDt).coerceAtLeast(0f)
+                      val targetCam = ((mgStack.size - 2).coerceAtLeast(0)) * 0.085f
+                      ctCamY += (targetCam - ctCamY) * (sDt * 5.0f).coerceAtMost(1f)
+                      if (mgWinner == 0) {
+                          val freqP = (2.4f + mgStack.size * 0.06f).coerceAtMost(4.2f)
+                          ctPendAngle = kotlin.math.sin(tM * freqP) * 0.48f
+                          val pivotX = 0.52f + kotlin.math.sin(tM * (freqP * 0.5f)) * 0.14f
+                          val hookX = (pivotX + kotlin.math.sin(ctPendAngle) * 0.24f).coerceIn(0.18f, 0.86f)
+                          val hookY = 0.16f + kotlin.math.cos(ctPendAngle) * 0.13f
+                          mgSwingX = hookX
+                          if (ctState == 0) {
+                              ctDropX = hookX; ctDropY = hookY + 0.025f
+                          } else if (ctState == 1) {
+                              ctDropVy += 2.65f * sDt; ctDropY += ctDropVy * sDt
+                              val topIdx = mgStack.size - 1
+                              val topCake = mgStack[topIdx]
+                              val topScreenY = 0.85f - topIdx * 0.085f + ctCamY
+                              if (ctDropY >= topScreenY - 0.072f) {
+                                  val diff = ctDropX - topCake[0]
+                                  val absDiff = kotlin.math.abs(diff)
+                                  val maxAllow = (topCake[1] + mgCurrW) * 0.46f
+                                  if (absDiff <= maxAllow) {
+                                      val newW = (mgCurrW - absDiff * 0.35f).coerceAtLeast(0.18f)
+                                      val newX = if (absDiff < 0.025f) topCake[0] else (ctDropX + topCake[0]) * 0.5f
+                                      mgStack.add(floatArrayOf(newX, newW, (mgStack.size % 6).toFloat()))
+                                      mgCurrW = newW; ctState = 0
+                                      ctBalance += (diff / maxAllow) * 0.42f; ctBalance *= 0.88f
+                                      if (absDiff < 0.025f) {
+                                          mgCombo++; val pts6 = 50 + mgCombo.coerceAtMost(5) * 15
+                                          mgScore += pts6; mgPopTxt = "★ PERFECT! +$pts6"; sound.playClear(2)
+                                      } else {
+                                          mgCombo = 0; mgScore += 25; mgPopTxt = "+25!"; sound.playPlace()
+                                      }
+                                      mgPopX = newX; mgPopY = (topScreenY - 0.12f).coerceAtLeast(0.26f); mgPopTimer = 0.75f
+                                      if (kotlin.math.abs(ctBalance) >= 1.0f) { mgWinner = 2; ctLossReason = 2; ctCollapseT = 0f; sound.playWhimper() }
+                                  } else { ctState = 2; sound.playWhimper() }
+                              }
+                          } else if (ctState == 2) {
+                              ctDropVy += 2.85f * sDt; ctDropY += ctDropVy * sDt
+                              if (ctDropY > 1.12f) { mgWinner = 2; ctLossReason = 1 }
+                          }
+                      } else if (ctLossReason == 2) { ctCollapseT += sDt }
+                  }"""
+              gv = gv[:p_ct6_u] + real_ct_upd + gv[e_u:]
+
+          # 2. Reemplazar el dibujo de mgActive == 6 por el diseno exacto de la Captura 2
+          p_ct6_d = gv.rfind("} else if (mgActive == 6) {")
+          if p_ct6_d != -1:
+              b_d = gv.find("{", p_ct6_d)
+              d_d = 0; e_d = b_d
+              for k in range(b_d, len(gv)):
+                  if gv[k] == "{": d_d += 1
+                  elif gv[k] == "}":
+                      d_d -= 1
+                      if d_d == 0: e_d = k + 1; break
+              real_ct_draw = """} else if (mgActive == 6) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      // Cielo violeta-indigo profundo como en Captura 2 (y galaxia mas oscura al subir)
+                      val altFrac = (ctCamY / 1.5f).coerceIn(0f, 1f)
+                      val skyTop = if (altFrac < 0.5f) Color.parseColor("#1E0944") else Color.parseColor("#060216")
+                      val skyMid = if (altFrac < 0.5f) Color.parseColor("#4C1D95") else Color.parseColor("#1E0944")
+                      val skyBot = if (altFrac < 0.5f) Color.parseColor("#7C3AED") else Color.parseColor("#4C1D95")
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(skyTop, skyMid, skyBot), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+
+                      // Nubes suaves y siluetas de torres del Palacio Dulce abajo (exacto a Captura 2)
+                      val groundY = hfM * (0.89f + ctCamY)
+                      if (groundY < hfM * 1.25f) {
+                          paint.color = Color.argb(65, 255, 255, 255)
+                          canvas.drawOval(RectF(wfM * 0.65f, groundY - hfM * 0.58f, wfM * 0.92f, groundY - hfM * 0.50f), paint)
+                          canvas.drawOval(RectF(wfM * 0.08f, groundY - hfM * 0.36f, wfM * 0.34f, groundY - hfM * 0.28f), paint)
+                          // Siluetas de torres del palacio en el fondo
+                          paint.color = Color.argb(75, 244, 114, 182)
+                          val t1L = wfM * 0.16f; val t1R = wfM * 0.29f; val t1T = groundY - hfM * 0.22f
+                          canvas.drawRect(t1L, t1T, t1R, groundY, paint)
+                          val p1 = Path().apply { moveTo(t1L - 12f, t1T); lineTo((t1L + t1R) * 0.5f, t1T - 58f); lineTo(t1R + 12f, t1T); close() }
+                          canvas.drawPath(p1, paint)
+                          val t2L = wfM * 0.72f; val t2R = wfM * 0.86f; val t2T = groundY - hfM * 0.26f
+                          canvas.drawRect(t2L, t2T, t2R, groundY, paint)
+                          val p2 = Path().apply { moveTo(t2L - 12f, t2T); lineTo((t2L + t2R) * 0.5f, t2T - 64f); lineTo(t2R + 12f, t2T); close() }
+                          canvas.drawPath(p2, paint)
+                          // Base blanca/crema inferior
+                          paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, groundY, wfM, hfM + 100f, paint)
+                      }
+
+                      val slabCols = intArrayOf(Color.parseColor("#FF5C9D"), Color.parseColor("#8D5524"), Color.parseColor("#10B981"), Color.parseColor("#F97316"), Color.parseColor("#6366F1"), Color.parseColor("#EAB308"))
+                      val slabTops = intArrayOf(Color.parseColor("#FFC2DC"), Color.parseColor("#E6CCB2"), Color.parseColor("#A7F3D0"), Color.parseColor("#FED7AA"), Color.parseColor("#C7D2FE"), Color.parseColor("#FEF08A"))
+
+                      fun drawCakeSlab(cxS: Float, cyS: Float, wS: Float, hS: Float, ci: Int, angDeg: Float) {
+                          canvas.save(); canvas.rotate(angDeg, cxS, cyS)
+                          val rOut = RectF(cxS - wS * 0.5f, cyS - hS * 0.5f, cxS + wS * 0.5f, cyS + hS * 0.5f)
+                          // Borde blanco exterior estilo Sticker Pop
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.strokeJoin = Paint.Join.ROUND; paint.color = Color.WHITE
+                          canvas.drawRoundRect(rOut, 18f, 18f, paint)
+                          // Cuerpo de torta rectangular con contorno oscuro #3D1A0A
+                          paint.style = Paint.Style.FILL; paint.color = slabCols[ci % 6]
+                          canvas.drawRoundRect(rOut, 16f, 16f, paint)
+                          // Franja de crema central y cobertura superior ondulada
+                          paint.color = Color.parseColor("#FFF8E7")
+                          canvas.drawRect(rOut.left + 4f, cyS - 3f, rOut.right - 4f, cyS + 7f, paint)
+                          paint.color = slabTops[ci % 6]
+                          canvas.drawRoundRect(RectF(rOut.left, rOut.top, rOut.right, rOut.top + hS * 0.36f), 14f, 14f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#3D1A0A")
+                          canvas.drawRoundRect(rOut, 16f, 16f, paint)
+                          // Cereza arriba y carita kawaii
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF1E56")
+                          canvas.drawCircle(cxS, rOut.top - 10f, 13f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#3D1A0A")
+                          canvas.drawCircle(cxS, rOut.top - 10f, 13f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#3D1A0A")
+                          canvas.drawCircle(cxS - 24f, cyS + hS * 0.22f, 5.5f, paint)
+                          canvas.drawCircle(cxS + 24f, cyS + hS * 0.22f, 5.5f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f
+                          canvas.drawArc(RectF(cxS - 10f, cyS + hS * 0.14f, cxS + 10f, cyS + hS * 0.30f), 15f, 150f, false, paint)
+                          paint.style = Paint.Style.FILL
+                          canvas.restore()
+                      }
+
+                      // Torre de pisos apilados con balanceo y derrumbe
+                      val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 3.4f) * (ctBalance * 0.14f) else 0f
+                      val slabH = hfM * 0.078f
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]
+                          var sx = wfM * st[0] + kotlin.math.sin(swayRad) * (i * 18f)
+                          var sy = hfM * (0.85f - i * 0.085f + ctCamY)
+                          var rotC = Math.toDegrees(swayRad.toDouble()).toFloat() * (i * 0.35f)
+                          if (ctLossReason == 2 && i > 0) {
+                              val dirF = if (ctBalance >= 0f) 1f else -1f
+                              sx += dirF * ctCollapseT * ctCollapseT * (180f + i * 55f)
+                              sy += ctCollapseT * ctCollapseT * (420f + i * 40f)
+                              rotC += dirF * ctCollapseT * (140f + i * 35f)
+                          }
+                          if (sy in -120f..(hfM + 140f)) {
+                              drawCakeSlab(sx, sy, wfM * st[1], slabH, st[2].toInt(), rotC)
+                          }
+                      }
+
+                      // Torta colgando (inclinada con el pendulo) o cayendo
+                      val dropPx = wfM * ctDropX; val dropPy = hfM * ctDropY
+                      val hangDeg = if (ctState == 0) Math.toDegrees(ctPendAngle.toDouble()).toFloat() * 0.65f else 0f
+                      if (ctLossReason != 2) {
+                          drawCakeSlab(dropPx, dropPy, wfM * mgCurrW, slabH, mgStack.size, hangDeg)
+                      }
+
+                      // GRUA TORRE EXACTA A CAPTURA 2 (Contrapeso izquierdo + Mastil reticulado + Pluma con X y verticales + Perrita)
+                      val mastL = wfM * 0.075f; val mastR = wfM * 0.125f
+                      val jibT = hfM * 0.112f; val jibB = hfM * 0.148f
+                      // Mastil vertical
+                      paint.color = Color.parseColor("#EC4899"); canvas.drawRect(mastL, jibT, mastR, hfM, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawRect(mastL, jibT, mastR, hfM, paint)
+                      var my = jibB
+                      while (my < hfM) {
+                          canvas.drawLine(mastL, my, mastR, my + 44f, paint); canvas.drawLine(mastR, my, mastL, my + 44f, paint)
+                          my += 44f
+                      }
+                      // Pluma horizontal (sobresale un poco a la izquierda con contrapeso y llega hasta la derecha)
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#F472B6")
+                      canvas.drawRect(wfM * 0.02f, jibT, wfM * 0.95f, jibB, paint)
+                      paint.color = Color.parseColor("#F59E0B")
+                      canvas.drawRoundRect(RectF(wfM * 0.015f, jibT + 4f, wfM * 0.068f, jibB + 16f), 8f, 8f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawRect(wfM * 0.02f, jibT, wfM * 0.95f, jibB, paint)
+                      var jx = mastR
+                      while (jx < wfM * 0.93f) {
+                          canvas.drawLine(jx, jibT, jx, jibB, paint)
+                          canvas.drawLine(jx, jibT, jx + 46f, jibB, paint); canvas.drawLine(jx + 46f, jibT, jx, jibB, paint)
+                          jx += 46f
+                      }
+                      // Luces calidas bajo la pluma
+                      paint.style = Paint.Style.FILL
+                      for (bl in 0..8) {
+                          val lx = wfM * (0.16f + bl * 0.09f)
+                          paint.color = if ((bl + (tM * 5f).toInt()) % 2 == 0) Color.parseColor("#FEF08A") else Color.parseColor("#FF85B3")
+                          canvas.drawCircle(lx, jibB + 6f, 6f, paint)
+                      }
+                      val cabR = RectF(wfM * 0.13f, jibB + 4f, wfM * 0.25f, jibB + 58f)
+                      paint.color = Color.argb(225, 255, 228, 240); canvas.drawRoundRect(cabR, 14f, 14f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#F472B6"); canvas.drawRoundRect(cabR, 14f, 14f, paint)
+                      paint.style = Paint.Style.FILL
+                      drawAnimePuppy(canvas, cabR.centerX(), cabR.centerY() + 4f, 48f, mgWinner == 0)
+
+                      val freqP2 = (2.4f + mgStack.size * 0.06f).coerceAtMost(4.2f)
+                      val pivX = wfM * (0.52f + kotlin.math.sin(tM * (freqP2 * 0.5f)) * 0.14f)
+                      val hkX = wfM * mgSwingX
+                      val hkY = hfM * (0.16f + kotlin.math.cos(ctPendAngle) * 0.13f)
+                      paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(RectF(pivX - 24f, jibB - 4f, pivX + 24f, jibB + 14f), 8f, 8f, paint)
+                      paint.color = Color.parseColor("#FF4D94")
+                      canvas.drawCircle(pivX - 13f, jibB - 2f, 8f, paint); canvas.drawCircle(pivX + 13f, jibB - 2f, 8f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawLine(pivX, jibB + 12f, hkX, hkY, paint)
+                      val clawOpen = if (ctState == 0) 0f else 18f
+                      canvas.drawLine(hkX, hkY, hkX - 24f - clawOpen, hkY + 22f, paint)
+                      canvas.drawLine(hkX, hkY, hkX + 24f + clawOpen, hkY + 22f, paint)
+                      paint.style = Paint.Style.FILL
+
+                      val balRatio = kotlin.math.abs(ctBalance).coerceIn(0f, 1f)
+                      val bBarL = wfM * 0.66f; val bBarR = wfM * 0.95f; val bBarT = hfM * 0.175f; val bBarB = hfM * 0.205f
+                      paint.color = Color.argb(190, 22, 11, 56); canvas.drawRoundRect(RectF(bBarL, bBarT, bBarR, bBarB), 14f, 14f, paint)
+                      paint.color = if (balRatio > 0.72f) Color.parseColor("#EF4444") else if (balRatio > 0.45f) Color.parseColor("#FACC15") else Color.parseColor("#34D399")
+                      canvas.drawRoundRect(RectF(bBarL + 4f, bBarT + 4f, bBarL + 4f + (bBarR - bBarL - 8f) * (1f - balRatio), bBarB - 4f), 10f, 10f, paint)
+                      paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                      paint.textSize = 20f; paint.color = Color.WHITE
+                      canvas.drawText(if (balRatio > 0.72f) "⚠️ UNSTABLE!" else "BALANCE", (bBarL + bBarR) * 0.5f, bBarT - 5f, paint)
+
+                      if (mgPopTimer > 0f) {
+                          val pyPop6 = hfM * mgPopY - (1f - mgPopTimer / 0.75f) * 46f
+                          paint.textSize = 42f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#3B0764")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop6, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop6, paint)
+                      }
+
+                      if (mgWinner != 0) {
+                          val goR = RectF(wfM * 0.06f, hfM * 0.41f, wfM * 0.94f, hfM * 0.565f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          val lossTitle = if (ctLossReason == 2) "💥 TOWER COLLAPSED!" else "🍰 MISSED CAKE!"
+                          paint.textSize = (wfM * 0.052f).coerceIn(48f, 60f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText(lossTitle, wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(lossTitle, wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.textSize = (wfM * 0.035f).coerceIn(33f, 41f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText(if (mgFromCampaign) "TAP TO CONTINUE" else "TAP TO PLAY AGAIN", wfM * 0.5f, hfM * 0.535f, paint)
+                      }
+                  }"""
+          gv = gv[:p_ct6_d] + real_ct_draw + gv[e_d:]
          
        
           
