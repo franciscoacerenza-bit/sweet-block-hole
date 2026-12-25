@@ -3979,6 +3979,199 @@ jobs:
                           canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.535f, paint)
                       }"""
           gv = gv.replace(old_wt_draw, new_wt_draw)
+
+          # === MEJORAR MINIJUEGO 4: PUPPY DASH (Opcion 2 Sunset Rainbow + Doble Salto + Velocidad Progresiva + Game Over) ===
+          old_pd_upd = """} else if (mgActive == 4) {
+                      mgVelY += 1.95f * sDt; mgPlayerY += mgVelY * sDt
+                      if (mgPlayerY >= 0.72f) { mgPlayerY = 0.72f; mgVelY = 0f; mgJumps = 0 }
+                      if (kotlin.random.Random.nextFloat() < sDt * 1.6f) mgItems.add(floatArrayOf(1.08f, if (kotlin.random.Random.nextFloat() < 0.55f) 0.72f else 0.50f, if (kotlin.random.Random.nextFloat() < 0.5f) 1f else 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                      val it4 = mgItems.iterator()
+                      while (it4.hasNext()) {
+                          val o = it4.next(); o[0] -= sDt * 0.65f
+                          if (kotlin.math.abs(o[0] - 0.22f) < 0.08f && kotlin.math.abs(o[1] - mgPlayerY) < 0.09f) {
+                              if (o[2] == 0f) { mgScore += 25; sound.playEat() } else { mgScore = (mgScore - 20).coerceAtLeast(0); sound.playWhimper() }
+                              it4.remove()
+                          } else if (o[0] < -0.1f) it4.remove()
+                      }
+                  }"""
+
+          new_pd_upd = """} else if (mgActive == 4 && mgWinner == 0) {
+                      mgElapsed += sDt
+                      if (mgPopTimer > 0f) mgPopTimer = (mgPopTimer - sDt).coerceAtLeast(0f)
+                      val runMult = (1.0f + mgElapsed * 0.038f).coerceAtMost(2.5f)
+                      val runSpeed = 0.48f * runMult
+                      mgVelY += 2.35f * sDt; mgPlayerY += mgVelY * sDt
+                      if (mgPlayerY >= 0.71f) { mgPlayerY = 0.71f; mgVelY = 0f; mgJumps = 0 }
+
+                      // Generar arcos de tortitas o agujeros negros separados de forma justa
+                      val lastX = mgItems.maxOfOrNull { it[0] } ?: 0f
+                      if (lastX < 0.62f) {
+                          if (kotlin.random.Random.nextFloat() < 0.52f) {
+                              // Obstaculo: Agujero Negro en el suelo (a veces acompanado de una torta arriba para saltar)
+                              mgItems.add(floatArrayOf(1.12f, 0.71f, 1f, 0f))
+                              if (kotlin.random.Random.nextFloat() < 0.65f) {
+                                  mgItems.add(floatArrayOf(1.12f, 0.47f, 0f, kotlin.random.Random.nextInt(6).toFloat()))
+                              }
+                          } else {
+                              // Arco de 3 tortitas dulces en el aire o camino
+                              val baseFlv = kotlin.random.Random.nextInt(6)
+                              for (ak in 0 until 3) {
+                                  val ay = if (ak == 1) 0.48f else 0.62f
+                                  mgItems.add(floatArrayOf(1.10f + ak * 0.11f, ay, 0f, ((baseFlv + ak) % 6).toFloat()))
+                              }
+                          }
+                      }
+
+                      val it4 = mgItems.iterator()
+                      while (it4.hasNext()) {
+                          val o = it4.next(); o[0] -= sDt * runSpeed
+                          val dxP = kotlin.math.abs(o[0] - 0.22f); val dyP = kotlin.math.abs(o[1] - mgPlayerY)
+                          if (o[2] == 0f && dxP < 0.095f && dyP < 0.105f) {
+                              mgCombo++
+                              val pts4 = 25 + (mgCombo.coerceAtMost(5) - 1) * 5
+                              mgScore += pts4
+                              mgPopTxt = "+$pts4!"
+                              mgPopX = 0.24f; mgPopY = (mgPlayerY - 0.08f).coerceAtLeast(0.18f); mgPopTimer = 0.55f
+                              sound.playComboEat(mgCombo)
+                              it4.remove()
+                          } else if (o[2] == 1f && dxP < 0.075f && dyP < 0.085f) {
+                              mgWinner = 2; mgPopTxt = "🌀 SWALLOWED!"; mgPopX = 0.24f; mgPopY = 0.56f; mgPopTimer = 1.2f
+                              sound.playWhimper()
+                          } else if (o[0] < -0.15f) {
+                              it4.remove()
+                          }
+                      }
+                  }"""
+          gv = gv.replace(old_pd_upd, new_pd_upd)
+
+          old_pd_touch = "if (mgActive == 4 && event.action == MotionEvent.ACTION_DOWN && mgJumps < 2) { mgVelY = -0.88f; mgJumps++; sound.playBark(); return true }"
+          new_pd_touch = "if (mgActive == 4) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }; if (event.action == MotionEvent.ACTION_DOWN && mgJumps < 2) { mgVelY = if (mgJumps == 0) -0.96f else -0.86f; mgJumps++; sound.playBark(); return true }; return true }"
+          gv = gv.replace(old_pd_touch, new_pd_touch)
+          old_pd_draw = """} else if (mgActive == 4) {
+                      val rTop = hfM * 0.76f
+                      paint.shader = LinearGradient(0f, 0f, 0f, rTop, intArrayOf(Color.parseColor("#C084FC"), Color.parseColor("#F9A8D4"), Color.parseColor("#FEF08A")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, rTop, paint); paint.shader = null
+                      paint.color = Color.parseColor("#FF4D8D"); canvas.drawRect(0f, rTop, wfM, hfM, paint)
+                      paint.color = Color.WHITE; canvas.drawRect(0f, rTop - 8f, wfM, rTop + 10f, paint)
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) drawKawaiiCake(canvas, ox, oy, 38f, flvs[o[3].toInt() % flvs.size])
+                          else drawAnimeBlackHole(canvas, ox, oy, 46f)
+                      }
+                      drawAnimePuppy(canvas, wfM * 0.22f, hfM * mgPlayerY, 74f, true)
+                  }"""
+
+          new_pd_draw = """} else if (mgActive == 4) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      val rTop = hfM * 0.77f
+                      // 1. Cielo de atardecer magico con arcoiris pastel (Opcion 2 Sunset Rainbow Speedway)
+                      paint.shader = LinearGradient(0f, 0f, 0f, rTop, intArrayOf(Color.parseColor("#6D28D9"), Color.parseColor("#EC4899"), Color.parseColor("#FBBF24"), Color.parseColor("#FEF08A")), floatArrayOf(0f, 0.38f, 0.76f, 1f), Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, rTop, paint); paint.shader = null
+
+                      // Arco de arcoiris luminoso en el cielo
+                      val rbCols = intArrayOf(Color.argb(120, 255, 77, 148), Color.argb(120, 251, 191, 36), Color.argb(120, 52, 211, 153), Color.argb(120, 56, 189, 248))
+                      paint.style = Paint.Style.STROKE
+                      for (rb in rbCols.indices) {
+                          paint.strokeWidth = 18f; paint.color = rbCols[rb]
+                          val radR = wfM * (0.68f - rb * 0.032f)
+                          canvas.drawArc(RectF(wfM * 0.55f - radR, rTop - radR * 0.85f, wfM * 0.55f + radR, rTop + radR * 0.85f), 180f, 180f, false, paint)
+                      }
+                      paint.style = Paint.Style.FILL
+
+                      // Nubes esponjosas en movimiento
+                      val scrollBase = if (mgWinner == 0) mgElapsed else 0f
+                      for (cl in 0 until 4) {
+                          val cxC = wfM - (((scrollBase * (55f + cl * 15f) + cl * 290f) % (wfM + 260f)) - 130f)
+                          val cyC = hfM * (0.16f + (cl % 2) * 0.08f)
+                          paint.color = Color.argb(200, 255, 255, 255)
+                          canvas.drawCircle(cxC - 34f, cyC + 6f, 28f, paint); canvas.drawCircle(cxC, cyC - 6f, 38f, paint); canvas.drawCircle(cxC + 36f, cyC + 6f, 28f, paint)
+                      }
+
+                      // 2. Dos capas de montanas de crema en paralaje
+                      val hill1Off = (scrollBase * 140f) % (wfM * 0.65f)
+                      paint.color = Color.parseColor("#F472B6")
+                      for (h1 in -1..2) {
+                          val hx = h1 * (wfM * 0.65f) - hill1Off
+                          canvas.drawOval(RectF(hx, rTop - hfM * 0.14f, hx + wfM * 0.72f, rTop + hfM * 0.08f), paint)
+                      }
+                      val hill2Off = (scrollBase * 240f) % (wfM * 0.50f)
+                      paint.color = Color.parseColor("#FB7185")
+                      for (h2 in -1..3) {
+                          val hx = h2 * (wfM * 0.50f) - hill2Off
+                          canvas.drawOval(RectF(hx, rTop - hfM * 0.08f, hx + wfM * 0.56f, rTop + hfM * 0.06f), paint)
+                      }
+
+                      // 3. Pista damero rosa-blanco en movimiento con borde de glaseado
+                      paint.color = Color.parseColor("#E11D48"); canvas.drawRect(0f, rTop, wfM, hfM, paint)
+                      val tileW = wfM / 5f
+                      val trackOff = (scrollBase * wfM * 0.55f) % (tileW * 2f)
+                      paint.color = Color.parseColor("#FF85B3")
+                      for (tx in -2..7) {
+                          val x1 = tx * tileW - trackOff
+                          if ((tx + 10) % 2 == 0) canvas.drawRect(x1, rTop + 16f, x1 + tileW, rTop + (hfM - rTop) * 0.55f, paint)
+                          else canvas.drawRect(x1, rTop + (hfM - rTop) * 0.55f, x1 + tileW, hfM, paint)
+                      }
+                      paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, rTop - 8f, wfM, rTop + 16f, paint)
+
+                      // Tortitas Sticker Pop grandes (62f) y Agujeros Negros Sticker Vortex (76f)
+                      for (o in mgItems) {
+                          val ox = wfM * o[0]; val oy = hfM * o[1]
+                          if (o[2] == 0f) {
+                              drawKawaiiCake(canvas, ox, oy, 62f, flvs[o[3].toInt() % flvs.size])
+                          } else {
+                              canvas.save(); canvas.translate(ox, oy + 18f); canvas.scale(1.1f, 0.82f)
+                              drawAnimeBlackHole(canvas, 0f, 0f, 76f)
+                              canvas.restore()
+                          }
+                      }
+
+                      // Perrita Sticker Pop grande (104f) con voltereta en doble salto y estela arcoiris
+                      val px4 = wfM * 0.22f; val py4 = hfM * mgPlayerY
+                      if (mgJumps >= 2) {
+                          paint.color = Color.argb(140, 253, 224, 71); canvas.drawCircle(px4 - 65f, py4 + 12f, 24f, paint)
+                          paint.color = Color.argb(140, 56, 189, 248); canvas.drawCircle(px4 - 105f, py4 + 22f, 18f, paint)
+                      }
+                      canvas.save()
+                      val rot4 = if (mgJumps >= 2) ((tM * 720f) % 360f) else if (mgJumps == 1) -14f else kotlin.math.sin(tM * 18f) * 6f
+                      canvas.rotate(rot4, px4, py4)
+                      if (mgWinner != 0 && bmpPupCry != null) { val rC = 104f * 1.18f; canvas.drawBitmap(bmpPupCry, null, RectF(px4 - rC, py4 - rC, px4 + rC, py4 + rC), paint) }
+                      else drawAnimePuppy(canvas, px4, py4, 104f, true)
+                      canvas.restore()
+
+                      if (mgPopTimer > 0f) {
+                          val pyPop4 = hfM * mgPopY - (1f - mgPopTimer / 0.55f) * 42f
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                          paint.textSize = 42f; paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#3B0764")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop4, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(mgPopTxt, wfM * mgPopX, pyPop4, paint)
+                      }
+
+                      if (mgWinner != 0) {
+                          val goR = RectF(wfM * 0.07f, hfM * 0.41f, wfM * 0.93f, hfM * 0.565f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(232, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(24f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                          paint.textSize = (wfM * 0.056f).coerceIn(52f, 64f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText("🌀 OH NO! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("🌀 OH NO! GAME OVER", wfM * 0.5f, hfM * 0.482f, paint)
+                          paint.textSize = (wfM * 0.036f).coerceIn(34f, 42f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.535f, paint)
+                      }
+                  }"""
+          gv = gv.replace(old_pd_draw, new_pd_draw)
+
+
+          
           
           
           
