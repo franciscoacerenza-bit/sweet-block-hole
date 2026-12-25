@@ -4924,6 +4924,19 @@ jobs:
                   }"""
           gv = gv[:p_ct6_d] + real_ct_draw + gv[e_d:]
          
+          # Conectar directamente el motor pendular + caida libre + derrumbe donde esta mgSwingX += en updateSimulation
+          idx_sw = gv.find("mgSwingX +=")
+          if idx_sw != -1:
+              p_sw_start = gv.rfind("} else if (mgActive == 6", 0, idx_sw)
+              if p_sw_start != -1:
+                  b_sw = gv.find("{", p_sw_start)
+                  d_sw = 0; e_sw = b_sw
+                  for k in range(b_sw, len(gv)):
+                      if gv[k] == "{": d_sw += 1
+                      elif gv[k] == "}":
+                          d_sw -= 1
+                          if d_sw == 0: e_sw = k + 1; break
+                  gv = gv[:p_sw_start] + real_ct_upd + gv[e_sw:]
        
           
           
