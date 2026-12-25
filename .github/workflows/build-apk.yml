@@ -4170,6 +4170,214 @@ jobs:
                   }"""
           gv = gv.replace(old_pd_draw, new_pd_draw)
 
+          # === MEJORAR MINIJUEGO 5: TIC-TAC-TOE (Opcion 4 Crystal Jelly Matrix 3D + Retratos Gigantes + Rayo Ganador) ===
+          gv = gv.replace("private var mgWinner = 0", "private var mgWinner = 0\n    private var mgWinLine = -1")
+          gv = gv.replace("mgBoard.fill(0); mgTurn = 1; mgWinner = 0", "mgBoard.fill(0); mgTurn = 1; mgWinner = 0; mgWinLine = -1")
+
+          old_ttt_upd = """} else if (mgActive == 5 && mgTurn == 2 && mgWinner == 0) {
+                      mgTimer -= sDt
+                      if (mgTimer <= 14.5f) {
+                          val empty = (0 until 9).filter { mgBoard[it] == 0 }
+                          if (empty.isNotEmpty()) { mgBoard[empty.random()] = 2; sound.playPlace() }
+                          val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                          for (ln in lines) if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) mgWinner = mgBoard[ln[0]]
+                          if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                          mgTurn = 1
+                      }
+                  }"""
+
+          new_ttt_upd = """} else if (mgActive == 5 && mgTurn == 2 && mgWinner == 0) {
+                      mgTimer -= sDt
+                      if (mgTimer <= 14.45f) {
+                          val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                          var pick = -1
+                          // 1. Buscar jugada ganadora IA (2) o bloqueo al jugador (1)
+                          for (target in intArrayOf(2, 1)) {
+                              if (pick != -1) break
+                              for (ln in lines) {
+                                  val vals = intArrayOf(mgBoard[ln[0]], mgBoard[ln[1]], mgBoard[ln[2]])
+                                  if (vals.count { it == target } == 2 && vals.count { it == 0 } == 1) {
+                                      pick = ln[vals.indexOf(0)]; break
+                                  }
+                              }
+                          }
+                          if (pick == -1 && mgBoard[4] == 0 && kotlin.random.Random.nextFloat() < 0.7f) pick = 4
+                          if (pick == -1) {
+                              val empty = (0 until 9).filter { mgBoard[it] == 0 }
+                              if (empty.isNotEmpty()) pick = empty.random()
+                          }
+                          if (pick != -1) { mgBoard[pick] = 2; sound.playPlace() }
+                          for (li in lines.indices) {
+                              val ln = lines[li]
+                              if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) {
+                                  mgWinner = mgBoard[ln[0]]; mgWinLine = li
+                              }
+                          }
+                          if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                          mgTurn = 1
+                      }
+                  }"""
+          gv = gv.replace(old_ttt_upd, new_ttt_upd)
+
+          old_ttt_touch = """if (mgActive == 5 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) { if (mgWinner == 1) mgScore += 100; finishMinigame(); return true }
+                    if (mgTurn == 1) {
+                        val bL = wfM * 0.14f; val cell = (wfM * 0.72f) / 3f; val bT = hfM * 0.34f
+                        val c = ((event.x - bL) / cell).toInt(); val r = ((event.y - bT) / cell).toInt()
+                        if (c in 0..2 && r in 0..2 && mgBoard[r * 3 + c] == 0) {
+                            mgBoard[r * 3 + c] = 1; sound.playPlace()
+                            val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                            for (ln in lines) if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) mgWinner = mgBoard[ln[0]]
+                            if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                            if (mgWinner == 0) { mgTurn = 2; mgTimer = 15f }
+                        }
+                    }
+                    return true
+                }"""
+
+          new_ttt_touch = """if (mgActive == 5 && event.action == MotionEvent.ACTION_DOWN) {
+                    if (mgWinner != 0) {
+                        if (mgFromCampaign) { finishMinigame(); return true }
+                        mgBoard.fill(0); mgWinner = 0; mgWinLine = -1; mgTurn = 1
+                        sound.playBark(); return true
+                    }
+                    if (mgTurn == 1) {
+                        val bL = wfM * 0.09f; val cell = (wfM * 0.82f) / 3f; val bT = hfM * 0.365f
+                        val c = ((event.x - bL) / cell).toInt(); val r = ((event.y - bT) / cell).toInt()
+                        if (c in 0..2 && r in 0..2 && mgBoard[r * 3 + c] == 0) {
+                            mgBoard[r * 3 + c] = 1; sound.playPlace()
+                            val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                            for (li in lines.indices) {
+                                val ln = lines[li]
+                                if (mgBoard[ln[0]] != 0 && mgBoard[ln[0]] == mgBoard[ln[1]] && mgBoard[ln[1]] == mgBoard[ln[2]]) {
+                                    mgWinner = mgBoard[ln[0]]; mgWinLine = li
+                                }
+                            }
+                            if (mgWinner == 0 && mgBoard.none { it == 0 }) mgWinner = 3
+                            if (mgWinner == 1) { mgCombo++; mgScore += 100 + (mgCombo - 1) * 25; sound.playClear(2) }
+                            else if (mgWinner == 3) { mgScore += 40 }
+                            else if (mgWinner == 2) { mgCombo = 0; sound.playWhimper() }
+                            if (mgWinner == 0) { mgTurn = 2; mgTimer = 15f }
+                        }
+                    }
+                    return true
+                }"""
+          gv = gv.replace(old_ttt_touch, new_ttt_touch)
+          old_ttt_draw = """} else if (mgActive == 5) {
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#3B0764"), Color.parseColor("#701A75"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      drawAnimePuppy(canvas, wfM * 0.26f, hfM * 0.20f, 68f, true)
+                      drawAnimeBlackHole(canvas, wfM * 0.74f, hfM * 0.20f, 68f)
+                      paint.textSize = 34f; paint.color = Color.parseColor("#FDE047"); canvas.drawText("VS", wfM * 0.50f, hfM * 0.21f, paint)
+                      val bL = wfM * 0.12f; val cell = (wfM * 0.76f) / 3f; val bT = hfM * 0.33f
+                      paint.color = Color.parseColor("#D97706"); canvas.drawRoundRect(RectF(bL - 12f, bT - 12f, bL + cell * 3f + 12f, bT + cell * 3f + 12f), 32f, 32f, paint)
+                      for (r in 0 until 3) for (c in 0 until 3) {
+                          val x1 = bL + c * cell; val y1 = bT + r * cell
+                          paint.color = Color.parseColor("#FFF5FA"); canvas.drawRoundRect(RectF(x1 + 8f, y1 + 8f, x1 + cell - 8f, y1 + cell - 8f), 22f, 22f, paint)
+                          val v = mgBoard[r * 3 + c]
+                          if (v == 1) drawKawaiiCake(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.34f, flvs[0])
+                          else if (v == 2) drawAnimeBlackHole(canvas, x1 + cell * 0.5f, y1 + cell * 0.5f, cell * 0.34f)
+                      }
+                      if (mgWinner != 0) {
+                          paint.color = Color.argb(215, 24, 14, 54); canvas.drawRoundRect(RectF(wfM * 0.12f, hfM * 0.81f, wfM * 0.88f, hfM * 0.91f), 32f, 32f, paint)
+                          paint.textSize = 42f; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(if (mgWinner == 1) "YOU WIN! (TAP)" else if (mgWinner == 2) "HOLE WINS! (TAP)" else "DRAW! (TAP)", wfM * 0.5f, hfM * 0.875f, paint)
+                      }
+                  }"""
+
+          new_ttt_draw = """} else if (mgActive == 5) {
+                      paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                      paint.shader = LinearGradient(0f, 0f, 0f, hfM, intArrayOf(Color.parseColor("#1E0944"), Color.parseColor("#581C87"), Color.parseColor("#BE185D")), null, Shader.TileMode.CLAMP)
+                      canvas.drawRect(0f, 0f, wfM, hfM, paint); paint.shader = null
+                      for (st5 in 0 until 26) {
+                          val sx = wfM * (((st5 * 37 + 11) % 94 + 3) / 100f); val sy = hfM * (((st5 * 53 + 17) % 92 + 4) / 100f)
+                          paint.color = Color.argb((120 + kotlin.math.sin(tM * 4f + st5) * 110).toInt().coerceIn(45, 245), 255, 255, 255)
+                          canvas.drawCircle(sx, sy, if (st5 % 3 == 0) 6f else 3.5f, paint)
+                      }
+
+                      val p1X = wfM * 0.24f; val p2X = wfM * 0.76f; val pY = hfM * 0.215f
+                      val medR = wfM * 0.165f
+                      for ((idxP, pxM) in arrayOf(p1X, p2X).withIndex()) {
+                          val activeTurn = (mgWinner == 0 && mgTurn == idxP + 1) || (mgWinner == idxP + 1)
+                          if (activeTurn) {
+                              paint.color = Color.argb(135, 253, 224, 71)
+                              canvas.drawCircle(pxM, pY, medR + 18f + kotlin.math.sin(tM * 8f) * 6f, paint)
+                          }
+                          paint.color = Color.argb(190, 46, 16, 101); canvas.drawCircle(pxM, pY, medR, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = if (activeTurn) 7f else 4f
+                          paint.color = if (activeTurn) Color.parseColor("#FDE047") else Color.argb(160, 255, 255, 255)
+                          canvas.drawCircle(pxM, pY, medR, paint); paint.style = Paint.Style.FILL
+                      }
+                      val pupHappy5 = mgWinner != 2
+                      if (!pupHappy5 && bmpPupCry != null) { val rC5 = 122f * 1.18f; canvas.drawBitmap(bmpPupCry, null, RectF(p1X - rC5, pY - rC5, p1X + rC5, pY + rC5), paint) }
+                      else drawAnimePuppy(canvas, p1X, pY + 8f, 122f, true)
+                      drawAnimeBlackHole(canvas, p2X, pY, 106f)
+
+                      paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                      paint.textSize = 48f
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+                      canvas.drawText("VS", wfM * 0.50f, pY + 16f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawText("VS", wfM * 0.50f, pY + 16f, paint)
+
+                      val bL = wfM * 0.09f; val cell = (wfM * 0.82f) / 3f; val bT = hfM * 0.365f
+                      val boardR = RectF(bL - 18f, bT - 18f, bL + cell * 3f + 18f, bT + cell * 3f + 18f)
+                      paint.color = Color.argb(125, 15, 5, 35); canvas.drawRoundRect(RectF(boardR.left, boardR.top + 10f, boardR.right, boardR.bottom + 12f), 42f, 42f, paint)
+                      paint.color = Color.argb(175, 255, 255, 255); canvas.drawRoundRect(boardR, 42f, 42f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#7DD3FC"); canvas.drawRoundRect(boardR, 42f, 42f, paint)
+                      paint.style = Paint.Style.FILL
+
+                      for (r in 0 until 3) for (c in 0 until 3) {
+                          val x1 = bL + c * cell + 8f; val y1 = bT + r * cell + 8f
+                          val x2 = bL + (c + 1) * cell - 8f; val y2 = bT + (r + 1) * cell - 8f
+                          val cRect = RectF(x1, y1, x2, y2)
+                          val isEven = (r + c) % 2 == 0
+                          paint.shader = LinearGradient(0f, y1, 0f, y2, if (isEven) Color.parseColor("#FFF0F7") else Color.parseColor("#EEF2FF"), if (isEven) Color.parseColor("#F9A8D4") else Color.parseColor("#C7D2FE"), Shader.TileMode.CLAMP)
+                          canvas.drawRoundRect(cRect, 28f, 28f, paint); paint.shader = null
+                          paint.color = Color.argb(200, 255, 255, 255)
+                          canvas.drawRoundRect(RectF(x1 + 14f, y1 + 8f, x2 - 14f, y1 + 22f), 10f, 10f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(cRect, 28f, 28f, paint); paint.style = Paint.Style.FILL
+
+                          val v = mgBoard[r * 3 + c]
+                          if (v == 1) drawKawaiiCake(canvas, (x1 + x2) * 0.5f, (y1 + y2) * 0.5f + 4f, cell * 0.34f, flvs[(r * 3 + c) % flvs.size])
+                          else if (v == 2) drawAnimeBlackHole(canvas, (x1 + x2) * 0.5f, (y1 + y2) * 0.5f, cell * 0.32f)
+                      }
+
+                      if (mgWinLine in 0..7) {
+                          val lines = arrayOf(intArrayOf(0,1,2),intArrayOf(3,4,5),intArrayOf(6,7,8),intArrayOf(0,3,6),intArrayOf(1,4,7),intArrayOf(2,5,8),intArrayOf(0,4,8),intArrayOf(2,4,6))
+                          val ln = lines[mgWinLine]
+                          val sx1 = bL + (ln[0] % 3 + 0.5f) * cell; val sy1 = bT + (ln[0] / 3 + 0.5f) * cell
+                          val sx2 = bL + (ln[2] % 3 + 0.5f) * cell; val sy2 = bT + (ln[2] / 3 + 0.5f) * cell
+                          paint.style = Paint.Style.STROKE; paint.strokeCap = Paint.Cap.ROUND
+                          paint.strokeWidth = 22f; paint.color = Color.argb(170, 253, 224, 71); canvas.drawLine(sx1, sy1, sx2, sy2, paint)
+                          paint.strokeWidth = 10f; paint.color = Color.WHITE; canvas.drawLine(sx1, sy1, sx2, sy2, paint)
+                          paint.style = Paint.Style.FILL
+                      }
+
+                      if (mgWinner != 0) {
+                          val goR = RectF(wfM * 0.07f, hfM * 0.81f, wfM * 0.93f, hfM * 0.945f)
+                          val goRad = (goR.bottom - goR.top) * 0.5f
+                          paint.style = Paint.Style.FILL; paint.color = Color.argb(235, 22, 11, 56)
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.setShadowLayer(22f, 0f, 0f, Color.parseColor("#FF2E93"))
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = Color.parseColor("#FF75B5")
+                          canvas.drawRoundRect(goR, goRad, goRad, paint)
+                          paint.clearShadowLayer()
+                          paint.strokeWidth = 3f; paint.color = Color.WHITE
+                          canvas.drawRoundRect(RectF(goR.left + 6f, goR.top + 6f, goR.right - 6f, goR.bottom - 6f), goRad - 6f, goRad - 6f, paint)
+                          paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                          val resTxt = if (mgWinner == 1) "🎉 YOU WIN! +100" else if (mgWinner == 2) "🌀 HOLE WINS!" else "🤝 DRAW! +40"
+                          paint.textSize = (wfM * 0.052f).coerceIn(48f, 60f)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#4C0519")
+                          canvas.drawText(resTxt, wfM * 0.5f, hfM * 0.875f, paint)
+                          paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText(resTxt, wfM * 0.5f, hfM * 0.875f, paint)
+                          paint.textSize = (wfM * 0.034f).coerceIn(32f, 40f); paint.color = Color.parseColor("#7DD3FC")
+                          canvas.drawText(if (mgFromCampaign) "TAP TO CONTINUE" else "TAP FOR NEXT ROUND", wfM * 0.5f, hfM * 0.922f, paint)
+                      }
+                  }"""
+          gv = gv.replace(old_ttt_draw, new_ttt_draw)
 
           
           
