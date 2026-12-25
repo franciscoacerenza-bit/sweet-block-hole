@@ -3527,6 +3527,48 @@ jobs:
           gv = gv.replace(old_cr_draw, new_cr_draw)
 
 
+          # === CAKE RAIN: Perder al tocar una bomba (Game Over inmediato con cartel y perrita llorando) ===
+          old_bomb_hit = """} else {
+                                  mgCombo = 0; mgScore = (mgScore - 20).coerceAtLeast(0)
+                                  mgPopTxt = "OUCH! -20"; mgPopX = o[0]; mgPopY = 0.74f; mgPopTimer = 0.85f
+                                  sound.playWhimper()
+                              }"""
+          new_bomb_hit = """} else {
+                                  mgCombo = 0; mgWinner = 2
+                                  mgPopTxt = "💥 BOOM!"; mgPopX = o[0]; mgPopY = 0.72f; mgPopTimer = 1.2f
+                                  sound.playWhimper()
+                              }"""
+          gv = gv.replace(old_bomb_hit, new_bomb_hit)
+
+          # Congelar caida y reloj de Cake Rain cuando mgWinner != 0
+          gv = gv.replace("if (mgActive in 1..4 && mgFromCampaign) {", "if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0) {")
+          gv = gv.replace("if (mgActive == 1) {\n                      mgElapsed += sDt", "if (mgActive == 1 && mgWinner == 0) {\n                      mgElapsed += sDt")
+
+          # Tocar pantalla en Game Over de Cake Rain para salir y guardar record
+          old_cr_touch = "if (mgActive == 1 && (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE)) { mgPlayerX = (event.x / wfM).coerceIn(0.12f, 0.88f); return true }"
+          new_cr_touch = "if (mgActive == 1) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }; if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE) { mgPlayerX = (event.x / wfM).coerceIn(0.12f, 0.88f); return true } }"
+          gv = gv.replace(old_cr_touch, new_cr_touch)
+
+          # Mostrar perrita llorando y cartel BOOM! GAME OVER (TAP) en Cake Rain
+          old_cr_pup = """canvas.save(); canvas.rotate(tiltD, pxD, pyD)
+                      drawAnimePuppy(canvas, pxD, pyD, 86f, true)
+                      canvas.restore()"""
+          new_cr_pup = """canvas.save(); canvas.rotate(tiltD, pxD, pyD)
+                      if (mgWinner != 0 && bmpPupCry != null) { val rC = 86f * 1.18f; canvas.drawBitmap(bmpPupCry, null, RectF(pxD - rC, pyD - rC, pxD + rC, pyD + rC), paint) }
+                      else drawAnimePuppy(canvas, pxD, pyD, 86f, true)
+                      canvas.restore()
+                      if (mgWinner != 0) {
+                          paint.color = Color.argb(220, 24, 14, 54)
+                          canvas.drawRoundRect(RectF(wfM * 0.10f, hfM * 0.42f, wfM * 0.90f, hfM * 0.56f), 34f, 34f, paint)
+                          paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#F43F5E")
+                          canvas.drawRoundRect(RectF(wfM * 0.10f, hfM * 0.42f, wfM * 0.90f, hfM * 0.56f), 34f, 34f, paint)
+                          paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+                          paint.textSize = 44f; paint.color = Color.parseColor("#FDE047")
+                          canvas.drawText("💥 BOOM! GAME OVER", wfM * 0.5f, hfM * 0.485f, paint)
+                          paint.textSize = 28f; paint.color = Color.WHITE
+                          canvas.drawText("TAP TO CONTINUE", wfM * 0.5f, hfM * 0.532f, paint)
+                      }"""
+          gv = gv.replace(old_cr_pup, new_cr_pup)
           
 
           
