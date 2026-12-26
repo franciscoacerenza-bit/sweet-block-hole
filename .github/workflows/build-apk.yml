@@ -5076,6 +5076,11 @@ jobs:
           gv = gv.replace("ctBalance += (diff6 / maxAllow6) * 0.42f; ctBalance *= 0.88f", "ctBalance += (diff6 / maxAllow6) * 0.82f; ctBalance *= 0.94f")
           gv = gv.replace("val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 3.4f) * (ctBalance * 0.14f) else 0f", "val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 4.2f) * (ctBalance * 0.22f) else 0f")
 
+          # Resetear por completo el estado de Cake Tower y todos los minijuegos al iniciar, salir o reintentar
+          reset_ct_vars = "mgWinner = 0; ctState = 0; ctDropX = 0.50f; ctDropY = 0.28f; ctDropVy = 0f; ctPendAngle = 0f; ctBalance = 0f; ctCamY = 0f; ctCollapseT = 0f; ctLossReason = 0; mgPopTimer = 0f"
+          gv = gv.replace("private fun startMinigame(id: Int, campaign: Boolean) {", "private fun startMinigame(id: Int, campaign: Boolean) {\n              " + reset_ct_vars + ";")
+          gv = gv.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n              " + reset_ct_vars + ";")
+          gv = gv.replace("if (mgWinner != 0) { finishMinigame(); return true }", "if (mgWinner != 0) { if (mgFromCampaign) { finishMinigame(); return true }; mgScore = 0; mgCombo = 0; mgStack.clear(); mgStack.add(floatArrayOf(0.50f, 0.34f, 0f)); mgCurrW = 0.32f; " + reset_ct_vars + "; sound.playBark(); return true }")
 
 
 
