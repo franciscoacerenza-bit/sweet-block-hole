@@ -4992,6 +4992,7 @@ jobs:
           
           
           
+          gv = gv.replace("System.currentTimeMillis() * 0.001f", "((System.currentTimeMillis() % 1000000L) * 0.001f)")
           
 
           
