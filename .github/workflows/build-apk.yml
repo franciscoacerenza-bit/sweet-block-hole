@@ -4994,6 +4994,10 @@ jobs:
           
           gv = gv.replace("System.currentTimeMillis() * 0.001f", "((System.currentTimeMillis() % 1000000L) * 0.001f)")
           
+          # Hacer que al tocar en Cake Tower la torta entre en caida libre visible (ctState = 1) y no aparezca instantaneamente
+          gv = gv.replace("val top = mgStack.last(); val diff = kotlin.math.abs(mgSwingX - top[0])", "if (ctState == 0) { ctState = 1; ctDropVy = 0.22f; sound.playEat() }; return true; val top = mgStack.last(); val diff = kotlin.math.abs(mgSwingX - top[0])")
+          gv = gv.replace("ctDropVy += 2.65f * dt6; ctDropY += ctDropVy * dt6", "ctDropVy += 1.45f * dt6; ctDropY += ctDropVy * dt6")
+          gv = gv.replace("ctDropVy += 2.65f * sDt; ctDropY += ctDropVy * sDt", "// handled in ct_live_sim")
 
           
           open(gv_p, "w").write(gv)
