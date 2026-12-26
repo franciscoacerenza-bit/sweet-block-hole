@@ -5644,6 +5644,242 @@ jobs:
           gv = gv.replace("val newW6 = (mgCurrW - absDiff6 * 0.92f).coerceAtLeast(0.045f)", "val newW6 = (mgCurrW - absDiff6 * 0.58f).coerceAtLeast(0.045f)")
           gv = gv.replace("if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.92f) >= 0.045f) {", "if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.58f) >= 0.045f) {")
           gv = gv.replace("if (absDiff6 < 0.025f)", "if (absDiff6 < 0.036f)")
+          # === SWEET SHOP OPCION 4 (Twilight Rose & Gold): 6 Sprites SVG limpios sin superposiciones ===
+          pup_nocrown = '''<defs>
+            <g id="pup_nc">
+              <ellipse cx="256" cy="378" rx="92" ry="88" fill="#FFF8F0" stroke="#3D1A0A" stroke-width="12"/>
+              <path d="M180 395 Q256 425 332 395 Q325 455 256 458 Q187 455 180 395 Z" fill="#F3E2CE"/>
+              <line x1="215" y1="418" x2="215" y2="458" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <line x1="256" y1="422" x2="256" y2="462" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <line x1="297" y1="418" x2="297" y2="458" stroke="#3D1A0A" stroke-width="10" stroke-linecap="round"/>
+              <rect x="174" y="302" width="164" height="32" rx="16" fill="#FF2E63" stroke="#3D1A0A" stroke-width="11"/>
+              <circle cx="256" cy="336" r="22" fill="#FACC15" stroke="#3D1A0A" stroke-width="10"/>
+              <ellipse cx="122" cy="242" rx="38" ry="72" transform="rotate(16 122 242)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+              <ellipse cx="390" cy="242" rx="38" ry="72" transform="rotate(-16 390 242)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+              <circle cx="256" cy="218" r="116" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+              <circle cx="304" cy="208" r="45" fill="#A47148"/>
+            </g>
+            <g id="pup_face">
+              <circle cx="208" cy="212" r="20" fill="#3D1A0A"/><circle cx="304" cy="212" r="20" fill="#3D1A0A"/>
+              <circle cx="201" cy="204" r="8" fill="#FFF"/><circle cx="297" cy="204" r="8" fill="#FFF"/>
+              <ellipse cx="174" cy="242" rx="22" ry="13" fill="#FF75A8" opacity="0.85"/>
+              <ellipse cx="338" cy="242" rx="22" ry="13" fill="#FF75A8" opacity="0.85"/>
+              <ellipse cx="256" cy="240" rx="15" ry="10" fill="#3D1A0A"/>
+              <path d="M234 258 Q245 274 256 258 Q267 274 278 258" stroke="#3D1A0A" stroke-width="9" fill="none" stroke-linecap="round"/>
+            </g>
+          </defs>'''
+
+          # Skin 0: CHEF HAT (sin corona debajo)
+          svg_s0 = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{pup_nocrown}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"><use href="#pup_nc"/>
+              <circle cx="198" cy="76" r="44"/><circle cx="256" cy="60" r="52"/><circle cx="314" cy="76" r="44"/>
+              <rect x="184" y="84" width="144" height="44" rx="14"/>
+            </g>
+            <use href="#pup_nc"/><use href="#pup_face"/>
+            <circle cx="198" cy="76" r="44" fill="#FFFFFF" stroke="#3D1A0A" stroke-width="11"/>
+            <circle cx="314" cy="76" r="44" fill="#FFFFFF" stroke="#3D1A0A" stroke-width="11"/>
+            <circle cx="256" cy="60" r="52" fill="#FFFFFF" stroke="#3D1A0A" stroke-width="11"/>
+            <rect x="184" y="84" width="144" height="44" rx="14" fill="#FFFFFF" stroke="#3D1A0A" stroke-width="11"/>
+            <rect x="188" y="108" width="136" height="16" fill="#FF2E63"/>
+          </svg>'''
+
+          # Skin 1: ARCADE GLASSES (con corona + gafas neon cyan)
+          svg_s1 = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{pup_nocrown}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"><use href="#pup_nc"/>
+              <polygon points="196,114 184,54 226,88 256,40 286,88 328,54 316,114"/>
+            </g>
+            <use href="#pup_nc"/><use href="#pup_face"/>
+            <polygon points="196,114 184,54 226,88 256,40 286,88 328,54 316,114" fill="#FACC15" stroke="#3D1A0A" stroke-width="12" stroke-linejoin="round"/>
+            <circle cx="256" cy="90" r="12" fill="#FF2E63"/>
+            <rect x="164" y="186" width="82" height="46" rx="12" fill="#0F172A" stroke="#00F0FF" stroke-width="9"/>
+            <rect x="266" y="186" width="82" height="46" rx="12" fill="#0F172A" stroke="#00F0FF" stroke-width="9"/>
+            <line x1="246" y1="204" x2="266" y2="204" stroke="#00F0FF" stroke-width="9"/>
+            <line x1="180" y1="220" x2="204" y2="196" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="282" y1="220" x2="306" y2="196" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+          </svg>'''
+
+          # Skin 2: BUNNY EARS (orejitas altas de conejo con moño, sin corona debajo)
+          svg_s2 = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{pup_nocrown}
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"><use href="#pup_nc"/>
+              <ellipse cx="212" cy="76" rx="28" ry="74" transform="rotate(-10 212 76)"/>
+              <ellipse cx="300" cy="76" rx="28" ry="74" transform="rotate(10 300 76)"/>
+            </g>
+            <ellipse cx="212" cy="76" rx="28" ry="74" transform="rotate(-10 212 76)" fill="#FF6B9D" stroke="#3D1A0A" stroke-width="12"/>
+            <ellipse cx="212" cy="80" rx="14" ry="52" transform="rotate(-10 212 80)" fill="#FFF0F6"/>
+            <ellipse cx="300" cy="76" rx="28" ry="74" transform="rotate(10 300 76)" fill="#FF6B9D" stroke="#3D1A0A" stroke-width="12"/>
+            <ellipse cx="300" cy="80" rx="14" ry="52" transform="rotate(10 300 80)" fill="#FFF0F6"/>
+            <use href="#pup_nc"/><use href="#pup_face"/>
+            <circle cx="256" cy="116" r="16" fill="#FACC15" stroke="#3D1A0A" stroke-width="8"/>
+          </svg>'''
+
+          # Skin 3: CHOCO HOLE
+          svg_s3 = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{hole_defs}
+            <circle cx="256" cy="256" r="224" fill="#FFFDF9"/>
+            <circle cx="256" cy="256" r="206" fill="#7C3F1D" stroke="#3D1A0A" stroke-width="12"/>
+            <g fill="#FFF8FB">
+              <circle cx="256" cy="74" r="18"/><circle cx="384" cy="128" r="18"/><circle cx="438" cy="256" r="18"/><circle cx="384" cy="384" r="18"/>
+              <circle cx="256" cy="438" r="18"/><circle cx="128" cy="384" r="18"/><circle cx="74" cy="256" r="18"/><circle cx="128" cy="128" r="18"/>
+            </g>
+            <g transform="translate(256 256) scale(0.76) translate(-256 -256)"><use href="#hole_core"/>
+              <circle cx="196" cy="236" r="32" fill="#FFF"/><circle cx="316" cy="236" r="32" fill="#FFF"/>
+              <circle cx="202" cy="238" r="17" fill="#1E0636"/><circle cx="322" cy="238" r="17" fill="#1E0636"/>
+              <path d="M224 286 Q256 326 288 286 Z" fill="#FF3D85"/>
+            </g>
+          </svg>'''
+
+          # Skin 4: RAINBOW HOLE
+          svg_s4_hole = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{hole_defs}
+            <circle cx="256" cy="256" r="224" fill="#FFFDF9"/>
+            <circle cx="256" cy="256" r="206" fill="none" stroke="#FF4D94" stroke-width="16"/>
+            <circle cx="256" cy="256" r="190" fill="none" stroke="#FACC15" stroke-width="16"/>
+            <circle cx="256" cy="256" r="174" fill="none" stroke="#34D399" stroke-width="16"/>
+            <circle cx="256" cy="256" r="158" fill="none" stroke="#38BDF8" stroke-width="16"/>
+            <g transform="translate(256 256) scale(0.74) translate(-256 -256)"><use href="#hole_core"/>
+              <circle cx="196" cy="236" r="32" fill="#FFF"/><circle cx="316" cy="236" r="32" fill="#FFF"/>
+              <circle cx="202" cy="238" r="17" fill="#1E0636"/><circle cx="322" cy="238" r="17" fill="#1E0636"/>
+              <path d="M224 286 Q256 326 288 286 Z" fill="#FF3D85"/>
+            </g>
+          </svg>'''
+
+          # Skin 5: COTTON HOLE
+          svg_s5_hole = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">{hole_defs}
+            <g fill="#FFFFFF">
+              <circle cx="256" cy="86" r="64"/><circle cx="376" cy="136" r="64"/><circle cx="426" cy="256" r="64"/><circle cx="376" cy="376" r="64"/>
+              <circle cx="256" cy="426" r="64"/><circle cx="136" cy="376" r="64"/><circle cx="86" cy="256" r="64"/><circle cx="136" cy="136" r="64"/>
+            </g>
+            <g fill="#FF9EC7">
+              <circle cx="256" cy="96" r="46"/><circle cx="426" cy="256" r="46"/><circle cx="256" cy="416" r="46"/><circle cx="86" cy="256" r="46"/>
+            </g>
+            <g fill="#93C5FD">
+              <circle cx="372" cy="140" r="46"/><circle cx="372" cy="372" r="46"/><circle cx="140" cy="372" r="46"/><circle cx="140" cy="140" r="46"/>
+            </g>
+            <g transform="translate(256 256) scale(0.74) translate(-256 -256)"><use href="#hole_core"/>
+              <circle cx="196" cy="236" r="32" fill="#FFF"/><circle cx="316" cy="236" r="32" fill="#FFF"/>
+              <circle cx="202" cy="238" r="17" fill="#1E0636"/><circle cx="322" cy="238" r="17" fill="#1E0636"/>
+              <path d="M224 286 Q256 326 288 286 Z" fill="#FF3D85"/>
+            </g>
+          </svg>'''
+
+          for si, s_svg in enumerate([svg_s0, svg_s1, svg_s2, svg_s3, svg_s4_hole, svg_s5_hole]):
+              cairosvg.svg2png(bytestring=s_svg.encode(), write_to=f"app/src/main/res/drawable/shop_skin_{si}.png", output_width=512, output_height=512)
+          # Cargar Bitmaps limpios de la tienda y reemplazar el dibujo de screenState == 6 por Twilight Rose & Gold (Opcion 4)
+          shop_bmps_decl = """private val bmpPalaceBg by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.start_palace_bg) }
+          private val bmpShopSkins by lazy { arrayOf(
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_0),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_1),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_2),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_3),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_4),
+          android.graphics.BitmapFactory.decodeResource(resources, R.drawable.shop_skin_5)
+          ) }"""
+          gv = gv.replace("private val bmpPalaceBg by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.start_palace_bg) }", shop_bmps_decl)
+
+          p_sh6 = gv.find("if (screenState == 6) {")
+          if p_sh6 != -1:
+              b_sh6 = gv.find("{", p_sh6)
+              d_sh6 = 0; e_sh6 = b_sh6
+              for k in range(b_sh6, len(gv)):
+                  if gv[k] == "{": d_sh6 += 1
+                  elif gv[k] == "}":
+                      d_sh6 -= 1
+                      if d_sh6 == 0: e_sh6 = k + 1; break
+              twilight_shop_code = """if (screenState == 6) {
+              val wfS = width.toFloat(); val hfS = height.toFloat()
+              val tS = ((System.currentTimeMillis() % 1000000L) * 0.001f)
+              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfS, intArrayOf(Color.parseColor("#180938"), Color.parseColor("#4C1D95"), Color.parseColor("#831843")), null, Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfS, hfS, paint); paint.shader = null
+
+              for (st in 0 until 26) {
+                  val sx = wfS * (((st * 37 + 11) % 94 + 3) / 100f); val sy = hfS * (((st * 53 + 17) % 92 + 4) / 100f)
+                  paint.color = Color.argb((120 + kotlin.math.sin(tS * 3.8f + st) * 110).toInt().coerceIn(40, 240), 255, 255, 255)
+                  canvas.drawCircle(sx, sy, if (st % 3 == 0) 6f else 3.5f, paint)
+              }
+
+              paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+              paint.isFakeBoldText = true
+              paint.textSize = 62f
+              paint.setShadowLayer(20f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 12f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("🛍 SWEET SHOP", wfS * 0.5f, hfS * 0.082f, paint); paint.clearShadowLayer()
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("🛍 SWEET SHOP", wfS * 0.5f, hfS * 0.082f, paint)
+
+              // Capsula de monedas estilo Magical Neon Capsule
+              val cpR = RectF(wfS * 0.24f, hfS * 0.102f, wfS * 0.76f, hfS * 0.152f)
+              val cpRad = (cpR.bottom - cpR.top) * 0.5f
+              paint.color = Color.argb(220, 22, 11, 56); canvas.drawRoundRect(cpR, cpRad, cpRad, paint)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#FACC15")
+              canvas.drawRoundRect(cpR, cpRad, cpRad, paint); paint.style = Paint.Style.FILL
+              paint.textSize = 35f; paint.color = Color.WHITE
+              canvas.drawText("🪙 COINS: $sweetCoins", cpR.centerX(), cpR.centerY() + 12f, paint)
+
+              val names = arrayOf("CHEF HAT", "ARCADE GLASSES", "BUNNY EARS", "CHOCO HOLE", "RAINBOW HOLE", "COTTON HOLE")
+              val prices = intArrayOf(100, 200, 300, 150, 250, 350)
+              for (i in 0 until 6) {
+                  val col = i % 2; val row = i / 2
+                  val cL = wfS * (0.055f + col * 0.465f); val cR = cL + wfS * 0.425f
+                  val cT = hfS * (0.172f + row * 0.226f); val cB = cT + hfS * 0.208f
+                  val tileR = RectF(cL, cT, cR, cB)
+                  val owned = (unlockedMask and (1 shl i)) != 0
+                  val equipped = (i < 3 && dogSkin == i + 1) || (i >= 3 && holeSkin == i - 2)
+
+                  // Tarjeta Twilight Rose & Gold (Opcion 4: rosa ciruela-magenta saturado con borde dorado)
+                  paint.color = Color.argb(120, 12, 4, 30)
+                  canvas.drawRoundRect(RectF(cL, cT + 8f, cR, cB + 10f), 34f, 34f, paint)
+                  val gTop = if (equipped) Color.parseColor("#34D399") else Color.parseColor("#E879F9")
+                  val gBot = if (equipped) Color.parseColor("#065F46") else Color.parseColor("#9D174D")
+                  paint.shader = LinearGradient(0f, cT, 0f, cB, gTop, gBot, Shader.TileMode.CLAMP)
+                  canvas.drawRoundRect(tileR, 34f, 34f, paint); paint.shader = null
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f
+                  paint.color = if (equipped) Color.parseColor("#A7F3D0") else Color.parseColor("#FACC15")
+                  canvas.drawRoundRect(tileR, 34f, 34f, paint); paint.style = Paint.Style.FILL
+
+                  val icX = (cL + cR) * 0.5f; val icY = cT + (cB - cT) * 0.36f
+                  // Halo luminoso suave detras de cada skin
+                  paint.color = Color.argb(75, 255, 255, 255)
+                  canvas.drawCircle(icX, icY, 118f, paint)
+                  val bSk = bmpShopSkins.getOrNull(i)
+                  if (bSk != null) {
+                      val srW = 128f
+                      canvas.drawBitmap(bSk, null, RectF(icX - srW, icY - srW, icX + srW, icY + srW), paint)
+                  }
+
+                  // Nombre nitido en amarillo crema sobre rosa intenso
+                  paint.textSize = 27f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#3B0764")
+                  canvas.drawText(names[i], icX, cB - 66f, paint)
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FEF08A")
+                  canvas.drawText(names[i], icX, cB - 66f, paint)
+
+                  // Pildora de precio o estado
+                  val pR = RectF(cL + 22f, cB - 54f, cR - 22f, cB - 14f)
+                  val pRad = (pR.bottom - pR.top) * 0.5f
+                  paint.color = if (equipped) Color.parseColor("#064E3B") else if (owned) Color.parseColor("#3B0764") else Color.parseColor("#4C0519")
+                  canvas.drawRoundRect(pR, pRad, pRad, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 3f; paint.color = Color.parseColor("#FACC15")
+                  canvas.drawRoundRect(pR, pRad, pRad, paint); paint.style = Paint.Style.FILL
+                  paint.textSize = 26f; paint.color = Color.WHITE
+                  canvas.drawText(if (equipped) "✓ EQUIPPED" else if (owned) "EQUIP" else "🪙 ${prices[i]}", pR.centerX(), pR.centerY() + 9f, paint)
+              }
+
+              // Boton BACK estilo Magical Neon Capsule
+              val bkR = RectF(wfS * 0.22f, hfS * 0.865f, wfS * 0.78f, hfS * 0.945f)
+              val bkRad = (bkR.bottom - bkR.top) * 0.5f
+              paint.shader = LinearGradient(0f, bkR.top, 0f, bkR.bottom, Color.parseColor("#FF4D94"), Color.parseColor("#BE185D"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(bkR, bkRad, bkRad, paint); paint.shader = null
+              paint.setShadowLayer(18f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE
+              canvas.drawRoundRect(bkR, bkRad, bkRad, paint); paint.clearShadowLayer()
+              paint.textSize = 52f
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("BACK", bkR.centerX(), bkR.centerY() + 18f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+              canvas.drawText("BACK", bkR.centerX(), bkR.centerY() + 18f, paint)
+              postInvalidateOnAnimation(); return
+          }"""
+              gv = gv[:p_sh6] + twilight_shop_code + gv[e_sh6:]
 
 
           
