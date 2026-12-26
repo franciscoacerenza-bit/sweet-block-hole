@@ -5887,6 +5887,18 @@ jobs:
                   canvas.drawCircle(icX, icY, 118f, paint)"""
           gv = gv.replace(old_shop_halo, "paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL")
           
+          # === CONECTAR SKINS EQUIPADAS (dogSkin y holeSkin) EN INICIO, TABLERO 2D Y MINIJUEGOS ===
+          # 1. En drawAnimePuppy (usado en Tablero 2D y Minijuegos)
+          gv = gv.replace("val bmpP = if (happy) bmpPupHappy else bmpPupCry", "val bmpP = if (!happy) bmpPupCry else if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy")
+          gv = gv.replace("if (bmpPupHappy != null) { val r = size * 1.18f; canvas.drawBitmap(bmpPupHappy, null, RectF(x - r, y - r, x + r, y + r), paint); return };", "val curPupBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (curPupBmp != null) { paint.alpha = 255; val r = size * 1.18f; canvas.drawBitmap(curPupBmp, null, RectF(x - r, y - r, x + r, y + r), paint); return };")
+
+          # 2. En drawAnimeBlackHole (usado en Pozo 2D y Minijuegos)
+          gv = gv.replace("if (bmpHoleIdle != null) { paint.alpha = 255; paint.style = Paint.Style.FILL; paint.color = Color.BLACK; canvas.drawCircle(x, y, r * 0.92f, paint); val hr = r * 1.32f; canvas.drawBitmap(bmpHoleIdle, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };", "val curHoleBmp = if (holeSkin in 1..3) bmpShopSkins[holeSkin + 2] else bmpHoleIdle; if (curHoleBmp != null) { paint.alpha = 255; paint.style = Paint.Style.FILL; paint.color = Color.BLACK; canvas.drawCircle(x, y, r * 0.92f, paint); val hr = r * 1.32f; canvas.drawBitmap(curHoleBmp, null, RectF(x - hr, y - hr, x + hr, y + hr), paint); return };")
+
+          # 3. En la Pantalla de Inicio y en la esquina del Tablero 2D
+          gv = gv.replace("if (bmpHoleIdle != null) {\n                  val hrB = wf * 0.225f * hPulse\n                  canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint)\n              }", "val stHoleBmp = if (holeSkin in 1..3) bmpShopSkins[holeSkin + 2] else bmpHoleIdle\n              if (stHoleBmp != null) {\n                  paint.alpha = 255; val hrB = wf * 0.225f * hPulse\n                  canvas.drawBitmap(stHoleBmp, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint)\n              }")
+          gv = gv.replace("if (bmpPupHappy != null) {\n                  val drB = wf * 0.175f\n                  canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.88f, dogX + drB, dogY + bob + drB * 1.12f), paint)\n              }", "val stPupBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy\n              if (stPupBmp != null) {\n                  paint.alpha = 255; val drB = wf * 0.175f\n                  canvas.drawBitmap(stPupBmp, null, RectF(dogX - drB, dogY + bob - drB * 0.88f, dogX + drB, dogY + bob + drB * 1.12f), paint)\n              }")
+          gv = gv.replace("if (bmpPupHappy != null) { val r2d = sz * 0.72f; canvas.drawBitmap(bmpPupHappy, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }", "val p2dBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (p2dBmp != null) { paint.alpha = 255; val r2d = sz * 0.72f; canvas.drawBitmap(p2dBmp, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }")
           
           
 
