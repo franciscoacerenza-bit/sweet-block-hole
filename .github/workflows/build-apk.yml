@@ -5499,23 +5499,26 @@ jobs:
         run: |
           cat << 'EOF' > app/src/main/java/com/sweet/blockhole/MainActivity.kt
           package com.sweet.blockhole
+          import android.app.AlertDialog
           import android.graphics.Color
           import android.os.Bundle
           import android.view.View
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.widget.FrameLayout
+          import androidx.activity.OnBackPressedCallback
           import androidx.appcompat.app.AppCompatActivity
           class MainActivity : AppCompatActivity() {
               private lateinit var soundEngine: SoundEngine
               private lateinit var gameView: GameView
               private lateinit var introWeb: WebView
               override fun onCreate(savedInstanceState: Bundle?) {
+                  SoundEngine.appCtx = applicationContext
                   super.onCreate(savedInstanceState)
                   window.statusBarColor = Color.BLACK
                   window.navigationBarColor = Color.BLACK
                   window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-                  soundEngine = SoundEngine()
+                  soundEngine = SoundEngine(this)
                   gameView = GameView(this, soundEngine)
                   val root = FrameLayout(this)
                   root.addView(gameView)
@@ -5528,13 +5531,12 @@ jobs:
                           @JavascriptInterface fun startMenuMusic() { soundEngine.bgmMode = 0; soundEngine.startBgm() }
                           @JavascriptInterface fun bark() { soundEngine.playBark() }
                           @JavascriptInterface fun showTitle() {
-                           runOnUiThread {
-                               introWeb.stopLoading()
-                               introWeb.loadUrl("about:blank")
-                               introWeb.visibility = View.GONE
-                           }
-          }
-          
+                              runOnUiThread {
+                                  introWeb.stopLoading()
+                                  introWeb.loadUrl("about:blank")
+                                  introWeb.visibility = View.GONE
+                              }
+                          }
                           @JavascriptInterface fun playGame(langIdx: Int) {
                               runOnUiThread {
                                   introWeb.stopLoading()
@@ -5548,11 +5550,58 @@ jobs:
                   }
                   root.addView(introWeb)
                   setContentView(root)
+
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          when (gameView.screenState) {
+                              1, 2, 3 -> {
+                                  gameView.pauseDialogOpen = true
+                                  val isEs = (gameView.lang == 1)
+                                  val titleTxt = if (isEs) "¿Quieres volver al inicio?" else "Return to Home Screen?"
+                                  val yesTxt = if (isEs) "Sí" else "Yes"
+                                  val noTxt = "No"
+                                  AlertDialog.Builder(this@MainActivity)
+                                      .setTitle("🐾 Sweet Block Hole")
+                                      .setMessage(titleTxt)
+                                      .setCancelable(false)
+                                      .setPositiveButton(yesTxt) { _, _ ->
+                                          gameView.pauseDialogOpen = false
+                                          gameView.screenState = 0
+                                          soundEngine.bgmMode = 0
+                                          soundEngine.startBgm()
+                                          gameView.invalidate()
+                                      }
+                                      .setNegativeButton(noTxt) { d, _ ->
+                                          gameView.pauseDialogOpen = false
+                                          d.dismiss()
+                                      }
+                                      .show()
+                              }
+                              4, 6 -> {
+                                  gameView.screenState = 0
+                                  soundEngine.bgmMode = 0
+                                  soundEngine.startBgm()
+                                  gameView.invalidate()
+                              }
+                              5 -> {
+                                  gameView.screenState = 4
+                                  gameView.invalidate()
+                              }
+                              else -> {
+                                  isEnabled = false
+                                  onBackPressedDispatcher.onBackPressed()
+                              }
+                          }
+                      }
+                  })
               }
               override fun onPause() { super.onPause(); soundEngine.stopBgm() }
               override fun onResume() { super.onResume(); if (gameView.screenState == 1) soundEngine.startBgm() }
           }
           EOF
+
+
+          
       - name: Step 2B - Intro HTML Styles
         run: |
           cat << 'EOF' > app/src/main/assets/intro.html
