@@ -5881,7 +5881,12 @@ jobs:
           }"""
               gv = gv[:p_sh6] + twilight_shop_code + gv[e_sh6:]
 
-
+          # Quitar el circulo halo de fondo y forzar alpha = 255 para que las 6 skins del Shop se vean 100% solidas
+          old_shop_halo = """// Halo luminoso suave detras de cada skin
+                  paint.color = Color.argb(75, 255, 255, 255)
+                  canvas.drawCircle(icX, icY, 118f, paint)"""
+          gv = gv.replace(old_shop_halo, "paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL")
+          
           
           
 
