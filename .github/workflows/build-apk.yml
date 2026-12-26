@@ -5359,6 +5359,89 @@ jobs:
           }"""
           gv = gv[:p_lco] + turbo_wafer_lco + gv[e_lco:]
 
+          # === PASE DE NIVEL: Perrita Enojada Ladrando + Personajes 100% Solidos + Tipografias Gigantes ===
+          # 1. Regenerar sprites de la perrita galopando con cara ENOJADA y boca abierta ladrando
+          for r_idx, (p_ang1, p_ang2, y_bob) in enumerate([(-34, 32, 0), (28, -30, -10)]):
+              svg_pup_angry = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">
+                <defs>
+                  <g id="prunA_{r_idx}">
+                    <circle cx="104" cy="296" r="34" fill="#FFF8F0" stroke="#3D1A0A" stroke-width="12"/>
+                    <rect x="115" y="334" width="76" height="36" rx="18" transform="rotate({p_ang1} 150 350)" fill="#F5D0A9" stroke="#3D1A0A" stroke-width="12"/>
+                    <rect x="295" y="328" width="84" height="36" rx="18" transform="rotate({p_ang2} 325 344)" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="12"/>
+                    <ellipse cx="232" cy="308" rx="108" ry="64" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+                    <rect x="272" y="254" width="32" height="84" rx="14" transform="rotate(-18 288 296)" fill="#FF2E63" stroke="#3D1A0A" stroke-width="10"/>
+                    <circle cx="312" cy="322" r="18" fill="#FACC15" stroke="#3D1A0A" stroke-width="9"/>
+                    <circle cx="322" cy="206" r="96" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+                    <ellipse cx="236" cy="196" rx="64" ry="32" transform="rotate(-22 236 196)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+                    <polygon points="274,118 266,64 300,94 324,52 348,94 382,64 372,118" fill="#FACC15" stroke="#3D1A0A" stroke-width="11" stroke-linejoin="round"/>
+                    <circle cx="324" cy="96" r="10" fill="#FF2E63"/>
+                  </g>
+                </defs>
+                <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><use href="#prunA_{r_idx}"/></g>
+                <use href="#prunA_{r_idx}"/>
+                <!-- Ojo y ceja ENOJADA fruncida -->
+                <circle cx="352" cy="198" r="19" fill="#3D1A0A"/><circle cx="346" cy="191" r="7" fill="#FFF"/>
+                <line x1="326" y1="166" x2="378" y2="184" stroke="#3D1A0A" stroke-width="13" stroke-linecap="round"/>
+                <ellipse cx="332" cy="226" rx="18" ry="11" fill="#FF4D8D" opacity="0.9"/>
+                <ellipse cx="412" cy="208" rx="14" ry="10" fill="#3D1A0A"/>
+                <!-- Boca abierta ladrando -->
+                <ellipse cx="384" cy="244" rx="22" ry="18" fill="#FF2E63" stroke="#3D1A0A" stroke-width="8"/>
+              </svg>'''
+              cairosvg.svg2png(bytestring=svg_pup_angry.encode(), write_to=f"app/src/main/res/drawable/cut_pup_run{r_idx + 1}.png", output_width=512, output_height=512)
+
+          # 2. Hacer que la perrita ladre periodicamente mientras lo persigue + personajes 100% solidos + textos gigantes
+          gv = gv.replace("val turboT = levelCutsceneTimer * 1.75f", "val turboT = levelCutsceneTimer * 1.75f\n              if (((levelCutsceneTimer * 1.15f).toInt()) != (((levelCutsceneTimer - 0.016f) * 1.15f).toInt())) { sound.playBark() }")
+
+          old_lco_texts = """paint.textSize = 28f; paint.color = Color.parseColor("#7DD3FC")
+              canvas.drawText(clearLabel, banR.centerX(), banR.top + 44f, paint)
+              paint.textSize = 54f
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - 26f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - 26f, paint)"""
+
+          new_lco_texts = """paint.textSize = (wfC * 0.048f).coerceIn(46f, 58f)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#1E1B4B")
+              canvas.drawText(clearLabel, banR.centerX(), banR.top + banR.height() * 0.36f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#7DD3FC")
+              canvas.drawText(clearLabel, banR.centerX(), banR.top + banR.height() * 0.36f, paint)
+              paint.textSize = (wfC * 0.105f).coerceIn(96f, 124f)
+              paint.setShadowLayer(20f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 16f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - banR.height() * 0.14f, paint)
+              paint.clearShadowLayer()
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - banR.height() * 0.14f, paint)"""
+          gv = gv.replace(old_lco_texts, new_lco_texts)
+
+          # Forzar alpha 255 solido y fondo opaco en los personajes de la persecucion + boton CONTINUE gigante
+          old_lco_chars = """if (bmpHoleWorried != null) {
+                  val hrW = wfC * 0.18f
+                  canvas.drawBitmap(bmpHoleWorried, null, RectF(holeCx - hrW, holeCy - hrW, holeCx + hrW, holeCy + hrW), paint)
+              }"""
+          new_lco_chars = """paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              if (bmpHoleWorried != null) {
+                  val hrW = wfC * 0.195f
+                  paint.color = Color.BLACK; canvas.drawCircle(holeCx, holeCy + 4f, hrW * 0.72f, paint)
+                  canvas.drawBitmap(bmpHoleWorried, null, RectF(holeCx - hrW, holeCy - hrW, holeCx + hrW, holeCy + hrW), paint)
+              }"""
+          gv = gv.replace(old_lco_chars, new_lco_chars)
+
+          old_lco_pup = """val curRunBmp = if (((turboT * 14f).toInt() % 2) == 0) bmpPupRun1 else bmpPupRun2
+              if (curRunBmp != null) {
+                  val prW = wfC * 0.19f
+                  canvas.drawBitmap(curRunBmp, null, RectF(pupCx - prW, pupCy - prW * 0.9f, pupCx + prW, pupCy + prW * 1.1f), paint)
+              }"""
+          new_lco_pup = """paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              val curRunBmp = if (((turboT * 14f).toInt() % 2) == 0) bmpPupRun1 else bmpPupRun2
+              if (curRunBmp != null) {
+                  val prW = wfC * 0.21f
+                  canvas.drawBitmap(curRunBmp, null, RectF(pupCx - prW, pupCy - prW * 0.9f, pupCx + prW, pupCy + prW * 1.1f), paint)
+              }"""
+          gv = gv.replace(old_lco_pup, new_lco_pup)
+
+          gv = gv.replace("paint.textSize = 52f\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)", "paint.alpha = 255; paint.textSize = (wfC * 0.082f).coerceIn(76f, 98f)\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + paint.textSize * 0.35f, paint)")
+          gv = gv.replace("paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)", "paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + paint.textSize * 0.35f, paint)")
 
 
           
