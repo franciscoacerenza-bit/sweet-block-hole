@@ -5639,6 +5639,11 @@ jobs:
           gv = gv.replace("val newW6 = (mgCurrW - absDiff6 * 0.35f).coerceAtLeast(0.18f)", "val newW6 = (mgCurrW - absDiff6 * 0.92f).coerceAtLeast(0.045f)")
           gv = gv.replace("if (absDiff6 <= maxAllow6) {", "if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.92f) >= 0.045f) {")
 
+          # === CAKE TOWER: Punto justo de tolerancia (siguen achicandose sin tope, pero con margen jugable) ===
+          gv = gv.replace("val maxAllow6 = (topCake6[1] + mgCurrW) * 0.44f", "val maxAllow6 = (topCake6[1] + mgCurrW) * 0.50f")
+          gv = gv.replace("val newW6 = (mgCurrW - absDiff6 * 0.92f).coerceAtLeast(0.045f)", "val newW6 = (mgCurrW - absDiff6 * 0.58f).coerceAtLeast(0.045f)")
+          gv = gv.replace("if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.92f) >= 0.045f) {", "if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.58f) >= 0.045f) {")
+          gv = gv.replace("if (absDiff6 < 0.025f)", "if (absDiff6 < 0.036f)")
 
 
           
