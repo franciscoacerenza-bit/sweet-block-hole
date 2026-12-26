@@ -5526,6 +5526,90 @@ jobs:
                 if (muteBtnRect.contains(x, y)) {"""
           gv = gv.replace(exit_btn_touch, exit_btn_touch_rep, 1)
           
+          # === FONDO DE INICIO OPCION 1: Candy Cloud Hills (SVG Kawaii Organico a juego con los Stickers) ===
+          svg_candy_hills = f'''<svg xmlns="{ns_svg}" width="720" height="1560" viewBox="0 0 720 1560">
+            <defs>
+              <linearGradient id="skyCandy" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1E0E45"/>
+                <stop offset="32%" stop-color="#5B21B6"/>
+                <stop offset="62%" stop-color="#EC4899"/>
+                <stop offset="86%" stop-color="#FBCFE8"/>
+                <stop offset="100%" stop-color="#FEF3C7"/>
+              </linearGradient>
+              <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E9D5FF"/>
+                <stop offset="100%" stop-color="#C084FC"/>
+              </linearGradient>
+              <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FCE7F3"/>
+                <stop offset="100%" stop-color="#F472B6"/>
+              </linearGradient>
+              <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF1F7"/>
+                <stop offset="55%" stop-color="#FBCFE8"/>
+                <stop offset="100%" stop-color="#F9A8D4"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Cielo crepuscular pastel suave -->
+            <rect width="720" height="1560" fill="url(#skyCandy)"/>
+
+            <!-- Luna creciente kawaii suave -->
+            <circle cx="585" cy="145" r="46" fill="#FEF08A" opacity="0.92"/>
+            <circle cx="564" cy="133" r="39" fill="#32146B"/>
+
+            <!-- Gran Arcoiris Pastel detras de las colinas -->
+            <g fill="none" stroke-linecap="round" opacity="0.78">
+              <path d="M-40 860 A400 380 0 0 1 760 860" stroke="#FF75A8" stroke-width="34"/>
+              <path d="M-6 860 A366 346 0 0 1 726 860" stroke="#FDBA74" stroke-width="34"/>
+              <path d="M28 860 A332 312 0 0 1 692 860" stroke="#FEF08A" stroke-width="34"/>
+              <path d="M62 860 A298 278 0 0 1 658 860" stroke="#6EE7B7" stroke-width="34"/>
+              <path d="M96 860 A264 244 0 0 1 624 860" stroke="#7DD3FC" stroke-width="34"/>
+            </g>
+
+            <!-- Nubes esponjosas estilo Sticker Pop -->
+            <g fill="#FFF8FB" stroke="#F9A8D4" stroke-width="5">
+              <path d="M75 310 Q60 275 100 265 Q125 230 168 250 Q205 235 220 272 Q255 280 245 312 Q235 335 155 335 Q85 335 75 310 Z"/>
+              <path d="M475 365 Q460 332 498 322 Q522 290 562 308 Q596 294 610 328 Q642 336 632 366 Q622 388 550 388 Q484 388 475 365 Z"/>
+            </g>
+
+            <!-- Plano 1: Colina trasera lavanda -->
+            <path d="M-30 820 Q180 690 390 790 Q570 865 750 750 L750 1560 L-30 1560 Z" fill="url(#hillBack)" stroke="#7E22CE" stroke-width="6"/>
+
+            <!-- Arboles de Algodon de Azucar (izquierda y derecha) -->
+            <g>
+              <!-- Arbol izquierdo -->
+              <rect x="92" y="755" width="24" height="90" rx="12" fill="#B57B4C" stroke="#5C3A21" stroke-width="5"/>
+              <circle cx="76" cy="735" r="38" fill="#FF9EC7" stroke="#831843" stroke-width="5"/>
+              <circle cx="132" cy="735" r="38" fill="#FF9EC7" stroke="#831843" stroke-width="5"/>
+              <circle cx="104" cy="702" r="46" fill="#FFC2DC" stroke="#831843" stroke-width="5"/>
+              <circle cx="94" cy="686" r="14" fill="#FFFFFF" opacity="0.75"/>
+              <!-- Arbol derecho -->
+              <rect x="604" y="735" width="24" height="95" rx="12" fill="#B57B4C" stroke="#5C3A21" stroke-width="5"/>
+              <circle cx="586" cy="715" r="40" fill="#93C5FD" stroke="#1E3A8A" stroke-width="5"/>
+              <circle cx="644" cy="715" r="40" fill="#93C5FD" stroke="#1E3A8A" stroke-width="5"/>
+              <circle cx="615" cy="680" r="48" fill="#BAE6FD" stroke="#1E3A8A" stroke-width="5"/>
+              <circle cx="604" cy="664" r="15" fill="#FFFFFF" opacity="0.75"/>
+            </g>
+
+            <!-- Plano 2: Colina media rosa pastel -->
+            <path d="M-30 885 Q240 965 480 845 Q610 785 750 855 L750 1560 L-30 1560 Z" fill="url(#hillMid)" stroke="#9D174D" stroke-width="6"/>
+
+            <!-- Plano 3: Pradera frontal de crema dulce con borde glaseado -->
+            <path d="M-30 965 Q190 905 380 965 Q560 1020 750 945 L750 1560 L-30 1560 Z" fill="url(#hillFront)" stroke="#BE185D" stroke-width="7"/>
+            <path d="M-20 980 Q190 920 380 980 Q560 1035 740 960" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Arbustos dulces con fresitas y florecitas en primer plano -->
+            <g>
+              <circle cx="54" cy="1030" r="34" fill="#6EE7B7" stroke="#065F46" stroke-width="5"/>
+              <circle cx="96" cy="1042" r="28" fill="#A7F3D0" stroke="#065F46" stroke-width="5"/>
+              <circle cx="64" cy="1024" r="8" fill="#FF2E63"/>
+              <circle cx="666" cy="1015" r="36" fill="#6EE7B7" stroke="#065F46" stroke-width="5"/>
+              <circle cx="622" cy="1028" r="28" fill="#A7F3D0" stroke="#065F46" stroke-width="5"/>
+              <circle cx="660" cy="1008" r="8" fill="#FF2E63"/>
+            </g>
+          </svg>'''
+          cairosvg.svg2png(bytestring=svg_candy_hills.encode(), write_to="app/src/main/res/drawable/start_palace_bg.png", output_width=720, output_height=1560)
 
           
 
