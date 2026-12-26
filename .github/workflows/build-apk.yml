@@ -4999,6 +4999,82 @@ jobs:
           gv = gv.replace("ctDropVy += 2.65f * dt6; ctDropY += ctDropVy * dt6", "ctDropVy += 1.45f * dt6; ctDropY += ctDropVy * dt6")
           gv = gv.replace("ctDropVy += 2.65f * sDt; ctDropY += ctDropVy * sDt", "// handled in ct_live_sim")
 
+          # === CAKE TOWER: Regla Altimetrica Atmosphere Biome Gauge (Opcion 4) + Aceleracion Progresiva ===
+          gv = gv.replace("val freqP6 = (2.4f + mgStack.size * 0.06f).coerceAtMost(4.2f)", "val freqP6 = (2.1f + (mgStack.size - 1) * 0.16f).coerceAtMost(5.4f)")
+          gv = gv.replace("val freqP2 = (2.4f + mgStack.size * 0.06f).coerceAtMost(4.2f)", "val freqP2 = (2.1f + (mgStack.size - 1) * 0.16f).coerceAtMost(5.4f)")
+
+          biome_ruler = """// Barra BALANCE arriba a la derecha
+                      val balRatio = kotlin.math.abs(ctBalance).coerceIn(0f, 1f)
+                      val bBarL = wfM * 0.66f; val bBarR = wfM * 0.95f; val bBarT = hfM * 0.175f; val bBarB = hfM * 0.205f
+                      paint.color = Color.argb(190, 22, 11, 56); canvas.drawRoundRect(RectF(bBarL, bBarT, bBarR, bBarB), 14f, 14f, paint)
+                      paint.color = if (balRatio > 0.72f) Color.parseColor("#EF4444") else if (balRatio > 0.45f) Color.parseColor("#FACC15") else Color.parseColor("#34D399")
+                      canvas.drawRoundRect(RectF(bBarL + 4f, bBarT + 4f, bBarL + 4f + (bBarR - bBarL - 8f) * (1f - balRatio), bBarB - 4f), 10f, 10f, paint)
+                      paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                      paint.textSize = 20f; paint.color = Color.WHITE
+                      canvas.drawText(if (balRatio > 0.72f) "⚠️ UNSTABLE!" else "BALANCE", (bBarL + bBarR) * 0.5f, bBarT - 5f, paint)
+
+                      // Regla Altimetrica Atmosphere Biome Gauge (Opcion 4) al costado derecho
+                      val rX = wfM * 0.945f
+                      val rTopM = hfM * 0.24f; val rBotM = hfM * 0.86f
+                      paint.color = Color.argb(135, 22, 11, 56)
+                      canvas.drawRoundRect(RectF(rX - 38f, rTopM, wfM * 0.988f, rBotM), 16f, 16f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.5f; paint.color = Color.argb(150, 125, 211, 252)
+                      canvas.drawRoundRect(RectF(rX - 38f, rTopM, wfM * 0.988f, rBotM), 16f, 16f, paint)
+                      paint.style = Paint.Style.FILL
+
+                      val curFloors = (mgStack.size - 1).coerceAtLeast(0)
+                      val curMeters = curFloors * 3
+                      val pxPerMeter = (hfM * 0.085f) / 3f
+                      val baseZeroY = hfM * (0.85f + ctCamY)
+                      val maxMeterDraw = (curMeters + 35).coerceAtLeast(30)
+                      paint.textAlign = Paint.Align.RIGHT
+                      for (m in 0..maxMeterDraw step 1) {
+                          val myTick = baseZeroY - m * pxPerMeter
+                          if (myTick in (rTopM + 10f)..(rBotM - 10f)) {
+                              val isMajor = (m % 5 == 0)
+                              paint.color = if (isMajor) Color.parseColor("#FDE047") else Color.argb(150, 255, 255, 255)
+                              val tickLen = if (isMajor) 22f else 11f
+                              canvas.drawRect(rX - tickLen, myTick - 2f, rX + 6f, myTick + 2f, paint)
+                              if (isMajor) {
+                                  paint.textSize = 20f
+                                  canvas.drawText("${m}m", rX - 26f, myTick + 7f, paint)
+                              }
+                          }
+                      }
+                      // Etiqueta de Bioma Atmosferico + Indicador dorado de altura actual
+                      val biomeTxt = when {
+                          curMeters >= 75 -> "🪐 GALAXY"
+                          curMeters >= 45 -> "✨ STRATOSPHERE"
+                          curMeters >= 20 -> "☁️ CLOUDS"
+                          else -> "🏰 PALACE"
+                      }
+                      val curTickY = (baseZeroY - curMeters * pxPerMeter).coerceIn(rTopM + 18f, rBotM - 18f)
+                      val badgeW = 195f; val badgeH = 38f
+                      val bdgR = RectF(rX - badgeW - 12f, curTickY - badgeH * 0.5f, rX - 8f, curTickY + badgeH * 0.5f)
+                      paint.color = Color.parseColor("#3B0764")
+                      canvas.drawRoundRect(bdgR, 18f, 18f, paint)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#FACC15")
+                      canvas.drawRoundRect(bdgR, 18f, 18f, paint)
+                      paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 21f; paint.color = Color.parseColor("#FDE047")
+                      canvas.drawText("${curMeters}m • $biomeTxt", bdgR.centerX(), bdgR.centerY() + 7f, paint)"""
+
+          old_bal_part = """val balRatio = kotlin.math.abs(ctBalance).coerceIn(0f, 1f)
+                      val bBarL = wfM * 0.66f; val bBarR = wfM * 0.95f; val bBarT = hfM * 0.175f; val bBarB = hfM * 0.205f
+                      paint.color = Color.argb(190, 22, 11, 56); canvas.drawRoundRect(RectF(bBarL, bBarT, bBarR, bBarB), 14f, 14f, paint)
+                      paint.color = if (balRatio > 0.72f) Color.parseColor("#EF4444") else if (balRatio > 0.45f) Color.parseColor("#FACC15") else Color.parseColor("#34D399")
+                      canvas.drawRoundRect(RectF(bBarL + 4f, bBarT + 4f, bBarL + 4f + (bBarR - bBarL - 8f) * (1f - balRatio), bBarB - 4f), 10f, 10f, paint)
+                      paint.textAlign = Paint.Align.CENTER; paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+                      paint.textSize = 20f; paint.color = Color.WHITE
+                      canvas.drawText(if (balRatio > 0.72f) "⚠️ UNSTABLE!" else "BALANCE", (bBarL + bBarR) * 0.5f, bBarT - 5f, paint)"""
+          gv = gv.replace(old_bal_part, biome_ruler)
+
+
+
+
+
+
+          
+
           
           open(gv_p, "w").write(gv)
           EOF
