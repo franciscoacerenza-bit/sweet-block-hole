@@ -5488,6 +5488,43 @@ jobs:
           ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
           open(ma_p, "w").write(open(ma_p).read().replace("override fun onResume() { super.onResume(); if (gameView.screenState == 1) soundEngine.startBgm() }", back_handler_kt))
 
+          # === BOTON EXIT SIMETRICO ARRIBA A LA IZQUIERDA (espejado con el boton ON de musica) ===
+          exit_btn_draw = """paint.typeface = oldTf
+                      paint.strokeJoin = oldJoin
+                      paint.strokeCap = oldCap
+                      // Boton EXIT arriba a la izquierda en simetria exacta con muteBtnRect
+                      val exL = wfH - muteBtnRect.right
+                      val exR = wfH - muteBtnRect.left
+                      val exRect = RectF(exL, muteBtnRect.top, exR, muteBtnRect.bottom)
+                      val exRad = (exRect.bottom - exRect.top) * 0.5f
+                      paint.style = Paint.Style.FILL
+                      paint.shader = LinearGradient(0f, exRect.top, 0f, exRect.bottom, Color.parseColor("#FF4D94"), Color.parseColor("#BE185D"), Shader.TileMode.CLAMP)
+                      canvas.drawRoundRect(exRect, exRad, exRad, paint); paint.shader = null
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE
+                      canvas.drawRoundRect(exRect, exRad, exRad, paint)
+                      paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+                      paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                      paint.isFakeBoldText = true
+                      paint.textSize = (exRect.height() * 0.36f).coerceIn(22f, 32f)
+                      paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#4C0519")
+                      canvas.drawText("EXIT", exRect.centerX(), exRect.centerY() + paint.textSize * 0.35f, paint)
+                      paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+                      canvas.drawText("EXIT", exRect.centerX(), exRect.centerY() + paint.textSize * 0.35f, paint)
+                      paint.typeface = oldTf"""
+
+          old_hud_end = """paint.typeface = oldTf
+                      paint.strokeJoin = oldJoin
+                      paint.strokeCap = oldCap"""
+          gv = gv.replace(old_hud_end, exit_btn_draw, 1)
+
+          exit_btn_touch = """if (muteBtnRect.contains(x, y)) {"""
+          exit_btn_touch_rep = """if (zoom3D < 0.2f && x in (width - muteBtnRect.right)..(width - muteBtnRect.left) && y in muteBtnRect.top..muteBtnRect.bottom) {
+                    sound.playBark()
+                    (context as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+                    return true
+                }
+                if (muteBtnRect.contains(x, y)) {"""
+          gv = gv.replace(exit_btn_touch, exit_btn_touch_rep, 1)
           
 
           
