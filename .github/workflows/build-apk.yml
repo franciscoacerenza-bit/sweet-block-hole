@@ -5633,6 +5633,15 @@ jobs:
           se_cur = se_cur.replace("private val idBark by lazy { sp.load(context, R.raw.sfx_bark, 1) }", "private val idBark by lazy { sp.load(context, R.raw.sfx_bark, 1) }\n    private val idEmp by lazy { sp.load(context, R.raw.sfx_emp_spark, 1) }")
           se_cur = se_cur.replace("fun playSparkleCrack() { if (!muted) sp.play(idClear, 0.80f, 0.80f, 1, 0, 1.35f) }", "fun playSparkleCrack() { if (!muted) sp.play(idEmp, 0.92f, 0.92f, 2, 0, 1.0f) }")
           open(se_p, "w").write(se_cur)
+
+          # === CAKE TOWER: Recorte real del sobrante sin tope artificial (cero tolerancia a mala alineacion) ===
+          gv = gv.replace("val maxAllow6 = (topCake6[1] + mgCurrW) * 0.38f", "val maxAllow6 = (topCake6[1] + mgCurrW) * 0.44f")
+          gv = gv.replace("val newW6 = (mgCurrW - absDiff6 * 0.35f).coerceAtLeast(0.18f)", "val newW6 = (mgCurrW - absDiff6 * 0.92f).coerceAtLeast(0.045f)")
+          gv = gv.replace("if (absDiff6 <= maxAllow6) {", "if (absDiff6 <= maxAllow6 && (mgCurrW - absDiff6 * 0.92f) >= 0.045f) {")
+
+
+
+          
           
 
           
