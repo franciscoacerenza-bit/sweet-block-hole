@@ -5443,6 +5443,50 @@ jobs:
           gv = gv.replace("paint.textSize = 52f\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)", "paint.alpha = 255; paint.textSize = (wfC * 0.082f).coerceIn(76f, 98f)\n              paint.style = Paint.Style.STROKE; paint.strokeWidth = 14f; paint.color = Color.parseColor(\"#064E3B\")\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + paint.textSize * 0.35f, paint)")
           gv = gv.replace("paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)", "paint.style = Paint.Style.FILL; paint.color = Color.WHITE\n              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + paint.textSize * 0.35f, paint)")
 
+          # === BOTON ATRAS EN CELULAR: Dialogo "Quieres volver al inicio? Si / No" ===
+          gv = gv.replace("private var playedCry = false", "private var playedCry = false\n    var pauseDialogOpen = false")
+          gv = gv.replace("if (screenState != 1) return\n        val safeDt = kotlin.math.min(dt, 0.05f)", "if (screenState != 1 || pauseDialogOpen) return\n        val safeDt = kotlin.math.min(dt, 0.05f)")
+
+          back_handler_kt = """override fun onResume() { super.onResume(); if (gameView.screenState == 1) soundEngine.startBgm() }
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  when (gameView.screenState) {
+                      1, 2, 3 -> {
+                          gameView.pauseDialogOpen = true
+                          val isEs = (gameView.lang == 1)
+                          val titleTxt = if (isEs) "¿Quieres volver al inicio?" else "Return to Home Screen?"
+                          val yesTxt = if (isEs) "Sí" else "Yes"
+                          val noTxt = if (isEs) "No" else "No"
+                          android.app.AlertDialog.Builder(this)
+                              .setTitle("🐾 Sweet Block Hole")
+                              .setMessage(titleTxt)
+                              .setCancelable(false)
+                              .setPositiveButton(yesTxt) { _, _ ->
+                                  gameView.pauseDialogOpen = false
+                                  gameView.screenState = 0
+                                  soundEngine.bgmMode = 0
+                                  soundEngine.startBgm()
+                                  gameView.invalidate()
+                              }
+                              .setNegativeButton(noTxt) { d, _ ->
+                                  gameView.pauseDialogOpen = false
+                                  d.dismiss()
+                              }
+                              .show()
+                      }
+                      4, 6 -> {
+                          gameView.screenState = 0
+                          gameView.invalidate()
+                      }
+                      5 -> {
+                          gameView.screenState = 4
+                          gameView.invalidate()
+                      }
+                      else -> super.onBackPressed()
+                  }
+              }"""
+          ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
+          open(ma_p, "w").write(open(ma_p).read().replace("override fun onResume() { super.onResume(); if (gameView.screenState == 1) soundEngine.startBgm() }", back_handler_kt))
 
           
 
