@@ -5083,6 +5083,56 @@ jobs:
           gv = gv.replace("if (mgWinner != 0) { finishMinigame(); return true }", "if (mgWinner != 0) { if (mgFromCampaign) { finishMinigame(); return true }; mgScore = 0; mgCombo = 0; mgStack.clear(); mgStack.add(floatArrayOf(0.50f, 0.34f, 0f)); mgCurrW = 0.32f; " + reset_ct_vars + "; sound.playBark(); return true }")
 
 
+          # Hacer que la torre oscile como un solo bloque rigido desde su base (sin que las tortas se muevan sueltas)
+          old_tower_sway = """// Torre de pisos apilados con balanceo y derrumbe
+                      val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 4.2f) * (ctBalance * 0.22f) else 0f
+                      val slabH = hfM * 0.078f
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]
+                          var sx = wfM * st[0] + kotlin.math.sin(swayRad) * (i * 18f)
+                          var sy = hfM * (0.85f - i * 0.085f + ctCamY)
+                          var rotC = Math.toDegrees(swayRad.toDouble()).toFloat() * (i * 0.35f)
+                          if (ctLossReason == 2 && i > 0) {
+                              val dirF = if (ctBalance >= 0f) 1f else -1f
+                              sx += dirF * ctCollapseT * ctCollapseT * (180f + i * 55f)
+                              sy += ctCollapseT * ctCollapseT * (420f + i * 40f)
+                              rotC += dirF * ctCollapseT * (140f + i * 35f)
+                          }
+                          if (sy in -120f..(hfM + 140f)) {
+                              drawCakeSlab(sx, sy, wfM * st[1], slabH, st[2].toInt(), rotC)
+                          }
+                      }"""
+
+          new_tower_sway = """// Torre rigida oscilando en bloque desde su base (las tortas no se mueven sueltas entre si)
+                      val swayRad = if (mgWinner == 0) kotlin.math.sin(tM * 4.2f) * (ctBalance * 0.16f) else 0f
+                      val towerTiltDeg = Math.toDegrees(swayRad.toDouble()).toFloat()
+                      val basePivotX = if (mgStack.isNotEmpty()) wfM * mgStack[0][0] else wfM * 0.5f
+                      val basePivotY = hfM * (0.85f + ctCamY)
+                      val slabH = hfM * 0.078f
+
+                      if (ctLossReason != 2) {
+                          canvas.save()
+                          canvas.rotate(towerTiltDeg, basePivotX, basePivotY)
+                      }
+                      for (i in mgStack.indices) {
+                          val st = mgStack[i]
+                          var sx = wfM * st[0]
+                          var sy = hfM * (0.85f - i * 0.085f + ctCamY)
+                          var rotC = 0f
+                          if (ctLossReason == 2 && i > 0) {
+                              val dirF = if (ctBalance >= 0f) 1f else -1f
+                              sx += dirF * ctCollapseT * ctCollapseT * (180f + i * 55f)
+                              sy += ctCollapseT * ctCollapseT * (420f + i * 40f)
+                              rotC = dirF * ctCollapseT * (140f + i * 35f)
+                          }
+                          if (sy in -180f..(hfM + 180f)) {
+                              drawCakeSlab(sx, sy, wfM * st[1], slabH, st[2].toInt(), rotC)
+                          }
+                      }
+                      if (ctLossReason != 2) {
+                          canvas.restore()
+                      }"""
+          gv = gv.replace(old_tower_sway, new_tower_sway)
 
           
 
