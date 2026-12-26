@@ -5134,6 +5134,235 @@ jobs:
                       }"""
           gv = gv.replace(old_tower_sway, new_tower_sway)
 
+          # === PASE DE NIVEL OPCION 5 (Strawberry Wafer Boulevard - Ritmo Turbo): Sprites SVG ===
+          svg_hole_worried = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">
+            <defs>
+              <radialGradient id="hgW" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#05010D"/>
+                <stop offset="68%" stop-color="#19073B"/>
+                <stop offset="90%" stop-color="#6D28D9"/>
+                <stop offset="100%" stop-color="#F472B6"/>
+              </radialGradient>
+              <g id="hole_w">
+                <circle cx="256" cy="266" r="182" fill="url(#hgW)" stroke="#3B0764" stroke-width="14"/>
+                <ellipse cx="256" cy="266" rx="216" ry="58" transform="rotate(-14 256 266)" fill="none" stroke="#7DD3FC" stroke-width="14"/>
+              </g>
+            </defs>
+            <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"><use href="#hole_w"/></g>
+            <use href="#hole_w"/>
+            <!-- Ojos mirando preocupado hacia atras (izquierda) -->
+            <circle cx="182" cy="252" r="34" fill="#FFFFFF" stroke="#1E0636" stroke-width="8"/>
+            <circle cx="294" cy="252" r="34" fill="#FFFFFF" stroke="#1E0636" stroke-width="8"/>
+            <circle cx="170" cy="254" r="17" fill="#1E0636"/><circle cx="282" cy="254" r="17" fill="#1E0636"/>
+            <circle cx="164" cy="245" r="7" fill="#FFF"/><circle cx="276" cy="245" r="7" fill="#FFF"/>
+            <!-- Cejas preocupadas -->
+            <line x1="146" y1="214" x2="202" y2="200" stroke="#F472B6" stroke-width="12" stroke-linecap="round"/>
+            <line x1="274" y1="200" x2="330" y2="214" stroke="#F472B6" stroke-width="12" stroke-linecap="round"/>
+            <!-- Boquita nerviosa -->
+            <ellipse cx="236" cy="316" rx="32" ry="22" fill="#FF3D85" stroke="#FFFFFF" stroke-width="6"/>
+            <!-- Gota de sudor anime -->
+            <path d="M374 176 Q396 218 374 234 Q352 218 374 176 Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="6"/>
+            <!-- Cruz / Vena Kawaii de estres en la frente -->
+            <g stroke="#FF2E7E" stroke-width="12" stroke-linecap="round" fill="none">
+              <path d="M312 126 Q332 146 312 166"/>
+              <path d="M358 126 Q338 146 358 166"/>
+              <path d="M316 122 Q335 140 354 122"/>
+              <path d="M316 170 Q335 152 354 170"/>
+            </g>
+          </svg>'''
+
+          for r_idx, (p_ang1, p_ang2, y_bob) in enumerate([(-34, 32, 0), (28, -30, -10)]):
+              svg_pup_run = f'''<svg xmlns="{ns_svg}" width="512" height="512" viewBox="0 0 512 512">
+                <defs>
+                  <g id="prun_{r_idx}">
+                    <!-- Colita esponjosa -->
+                    <circle cx="104" cy="296" r="34" fill="#FFF8F0" stroke="#3D1A0A" stroke-width="12"/>
+                    <!-- Patitas traseras y delanteras galopando -->
+                    <rect x="115" y="334" width="76" height="36" rx="18" transform="rotate({p_ang1} 150 350)" fill="#F5D0A9" stroke="#3D1A0A" stroke-width="12"/>
+                    <rect x="295" y="328" width="84" height="36" rx="18" transform="rotate({p_ang2} 325 344)" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="12"/>
+                    <!-- Cuerpo alargado corriendo -->
+                    <ellipse cx="232" cy="308" rx="108" ry="64" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+                    <rect x="272" y="254" width="32" height="84" rx="14" transform="rotate(-18 288 296)" fill="#FF2E63" stroke="#3D1A0A" stroke-width="10"/>
+                    <circle cx="312" cy="322" r="18" fill="#FACC15" stroke="#3D1A0A" stroke-width="9"/>
+                    <!-- Cabeza mirando feliz hacia la derecha -->
+                    <circle cx="322" cy="206" r="96" fill="#FFFDF9" stroke="#3D1A0A" stroke-width="13"/>
+                    <!-- Oreja marron volando hacia atras por la velocidad -->
+                    <ellipse cx="236" cy="196" rx="64" ry="32" transform="rotate(-22 236 196)" fill="#A47148" stroke="#3D1A0A" stroke-width="12"/>
+                    <!-- Corona dorada con gema -->
+                    <polygon points="274,118 266,64 300,94 324,52 348,94 382,64 372,118" fill="#FACC15" stroke="#3D1A0A" stroke-width="11" stroke-linejoin="round"/>
+                    <circle cx="324" cy="96" r="10" fill="#FF2E63"/>
+                  </g>
+                </defs>
+                <g stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><use href="#prun_{r_idx}"/></g>
+                <use href="#prun_{r_idx}"/>
+                <circle cx="352" cy="196" r="19" fill="#3D1A0A"/><circle cx="346" cy="189" r="7" fill="#FFF"/>
+                <ellipse cx="336" cy="228" rx="18" ry="11" fill="#FF75A8" opacity="0.85"/>
+                <ellipse cx="412" cy="212" rx="14" ry="10" fill="#3D1A0A"/>
+                <path d="M366 238 Q386 266 404 236" stroke="#3D1A0A" stroke-width="9" fill="none" stroke-linecap="round"/>
+              </svg>'''
+              cairosvg.svg2png(bytestring=svg_pup_run.encode(), write_to=f"app/src/main/res/drawable/cut_pup_run{r_idx + 1}.png", output_width=512, output_height=512)
+
+          cairosvg.svg2png(bytestring=svg_hole_worried.encode(), write_to="app/src/main/res/drawable/cut_hole_worried.png", output_width=512, output_height=512)
+          # Cargar Bitmaps de persecucion y reemplazar drawLevelCompleteOverlay por Opcion 5 a ritmo turbo
+          cut_bmps = """private val bmpPalaceBg by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.start_palace_bg) }
+          private val bmpHoleWorried by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cut_hole_worried) }
+          private val bmpPupRun1 by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cut_pup_run1) }
+          private val bmpPupRun2 by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.cut_pup_run2) }"""
+          gv = gv.replace("private val bmpPalaceBg by lazy { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.start_palace_bg) }", cut_bmps)
+
+          p_lco = gv.find("private fun drawLevelCompleteOverlay(canvas: Canvas) {")
+          if p_lco != -1:
+              b_lco = gv.find("{", p_lco)
+              d_lco = 0; e_lco = b_lco
+              for k in range(b_lco, len(gv)):
+                  if gv[k] == "{": d_lco += 1
+                  elif gv[k] == "}":
+                      d_lco -= 1
+                      if d_lco == 0: e_lco = k + 1; break
+              turbo_wafer_lco = """private fun drawLevelCompleteOverlay(canvas: Canvas) {
+              val wfC = width.toFloat(); val hfC = height.toFloat()
+              val turboT = levelCutsceneTimer * 1.75f
+              val p = ((turboT * 0.42f) % 1f)
+              val popScale = (levelCutsceneTimer / 0.28f).coerceIn(0.1f, 1f)
+              val nextLvl = level + 1
+              val isEs = (lang == 1 || selLang == 1)
+              val btnLabel = if (isEs) "CONTINUAR" else "CONTINUE"
+              val clearLabel = if (isEs) "¡NIVEL SUPERADO!" else "LEVEL CLEAR!"
+
+              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              val roadTop = hfC * 0.52f
+
+              // 1. Cielo dulce pastel con arcoiris y nubes esponjosas en paralaje turbo
+              paint.shader = LinearGradient(0f, 0f, 0f, roadTop, intArrayOf(Color.parseColor("#A5F3FC"), Color.parseColor("#FBCFE8"), Color.parseColor("#FDE047")), null, Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfC, roadTop, paint); paint.shader = null
+
+              canvas.save(); canvas.clipRect(0f, 0f, wfC, roadTop)
+              val rbCols = intArrayOf(Color.argb(135, 255, 77, 148), Color.argb(135, 251, 191, 36), Color.argb(135, 52, 211, 153), Color.argb(135, 56, 189, 248))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = wfC * 0.036f
+              for (b in rbCols.indices) {
+                  val rBand = wfC * 0.64f - b * (wfC * 0.035f)
+                  paint.color = rbCols[b]
+                  canvas.drawArc(RectF(wfC * 0.5f - rBand, roadTop - rBand + 20f, wfC * 0.5f + rBand, roadTop + rBand + 20f), 180f, 180f, false, paint)
+              }
+              paint.style = Paint.Style.FILL
+              for (cl in 0 until 4) {
+                  val cxC = wfC - (((turboT * (140f + cl * 30f) + cl * 280f) % (wfC + 260f)) - 130f)
+                  val cyC = hfC * (0.22f + (cl % 2) * 0.08f)
+                  paint.color = Color.argb(215, 255, 255, 255)
+                  canvas.drawCircle(cxC - 34f, cyC + 6f, 28f, paint); canvas.drawCircle(cxC, cyC - 6f, 38f, paint); canvas.drawCircle(cxC + 36f, cyC + 6f, 28f, paint)
+              }
+
+              // Arcos de caramelo rayados pasando en paralaje turbo en el horizonte
+              for (ar in 0 until 3) {
+                  val ax = wfC - (((turboT * 320f + ar * (wfC * 0.45f)) % (wfC * 1.35f)) - wfC * 0.18f)
+                  val aW = wfC * 0.26f; val aH = hfC * 0.22f
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 22f; paint.color = Color.parseColor("#FF4D94")
+                  canvas.drawArc(RectF(ax - aW, roadTop - aH, ax + aW, roadTop + aH), 180f, 180f, false, paint)
+                  paint.strokeWidth = 10f; paint.color = Color.WHITE
+                  canvas.drawArc(RectF(ax - aW, roadTop - aH, ax + aW, roadTop + aH), 180f, 180f, false, paint)
+                  paint.style = Paint.Style.FILL
+              }
+              canvas.restore()
+
+              // 2. Avenida Strawberry Wafer Boulevard (Galleta horneada + Glace rosa con gotas + Chispas turbo)
+              paint.color = Color.parseColor("#D97706"); canvas.drawRect(0f, roadTop, wfC, hfC, paint)
+              paint.shader = LinearGradient(0f, roadTop, 0f, hfC, intArrayOf(Color.parseColor("#FF85B3"), Color.parseColor("#EC4899"), Color.parseColor("#9D174D")), null, Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, roadTop + 18f, wfC, hfC - 26f, paint); paint.shader = null
+              paint.color = Color.parseColor("#FFF8FB"); canvas.drawRect(0f, roadTop - 10f, wfC, roadTop + 18f, paint)
+              for (dr in 0..8) { canvas.drawCircle(wfC * (dr / 8f), roadTop + 18f, 18f, paint) }
+
+              // Lineas de velocidad y chispas cruzando la pista a ritmo turbo
+              val spCols = intArrayOf(Color.WHITE, Color.parseColor("#FDE047"), Color.parseColor("#7DD3FC"), Color.parseColor("#A7F3D0"))
+              for (ln in 0 until 8) {
+                  val lx = wfC - (((turboT * 680f + ln * 175f) % (wfC + 160f)) - 80f)
+                  val ly = roadTop + 46f + (ln % 4) * ((hfC - roadTop - 135f) / 4f)
+                  paint.color = spCols[ln % spCols.size]
+                  canvas.drawRoundRect(RectF(lx - 46f, ly - 6f, lx + 46f, ly + 6f), 6f, 6f, paint)
+              }
+
+              // 3. Cartel superior LEVEL CLEAR / LEVEL X estilo Magical Neon Capsule
+              val banR = RectF(wfC * 0.10f, hfC * 0.065f, wfC * 0.90f, hfC * 0.185f)
+              val banRad = (banR.bottom - banR.top) * 0.5f
+              canvas.save(); canvas.scale(popScale, popScale, banR.centerX(), banR.centerY())
+              paint.color = Color.argb(225, 22, 11, 56); canvas.drawRoundRect(banR, banRad, banRad, paint)
+              paint.setShadowLayer(22f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = Color.parseColor("#FF75B5")
+              canvas.drawRoundRect(banR, banRad, banRad, paint); paint.clearShadowLayer()
+              paint.strokeWidth = 3f; paint.color = Color.WHITE
+              canvas.drawRoundRect(RectF(banR.left + 6f, banR.top + 6f, banR.right - 6f, banR.bottom - 6f), banRad - 6f, banRad - 6f, paint)
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD); paint.isFakeBoldText = true
+              paint.textSize = 28f; paint.color = Color.parseColor("#7DD3FC")
+              canvas.drawText(clearLabel, banR.centerX(), banR.top + 44f, paint)
+              paint.textSize = 54f
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#4C0519")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - 26f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("LEVEL $nextLvl", banR.centerX(), banR.bottom - 26f, paint)
+              canvas.restore()
+
+              // 4. Escena de persecucion turbo con Stickers SVG en alta definicion
+              val baseY = roadTop + (hfC - roadTop) * 0.35f
+              val holeCx = wfC * (-0.12f + p * 1.45f)
+              val holeCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 18f)) * 46f
+              val pupCx = holeCx - wfC * 0.31f
+              val pupCy = baseY - kotlin.math.abs(kotlin.math.sin(p * 22f + 0.7f)) * 52f
+
+              // Agujero Negro Sticker Vortex mirando hacia atras preocupado con cruz anime 💢
+              paint.color = Color.argb(95, 75, 10, 50)
+              canvas.drawOval(RectF(holeCx - 125f, baseY + 66f, holeCx + 125f, baseY + 104f), paint)
+              if (bmpHoleWorried != null) {
+                  val hrW = wfC * 0.18f
+                  canvas.drawBitmap(bmpHoleWorried, null, RectF(holeCx - hrW, holeCy - hrW, holeCx + hrW, holeCy + hrW), paint)
+              }
+
+              // Nubecitas de polvo detras de la perrita galopando
+              for (df in 0 until 5) {
+                  val dx = pupCx - 95f - df * 36f
+                  val dy = baseY + 62f - ((df * 9) % 18)
+                  paint.color = Color.argb(235 - df * 32, 255, 250, 254)
+                  canvas.drawCircle(dx, dy, 32f - df * 4f, paint)
+              }
+              // Perrita Sticker Pop galopando en 2 frames alternados a ritmo turbo
+              val curRunBmp = if (((turboT * 14f).toInt() % 2) == 0) bmpPupRun1 else bmpPupRun2
+              if (curRunBmp != null) {
+                  val prW = wfC * 0.19f
+                  canvas.drawBitmap(curRunBmp, null, RectF(pupCx - prW, pupCy - prW * 0.9f, pupCx + prW, pupCy + prW * 1.1f), paint)
+              }
+
+              // 5. Boton CONTINUAR / CONTINUE estilo Magical Neon Capsule
+              val btnR = RectF(wfC * 0.15f, hfC * 0.80f, wfC * 0.85f, hfC * 0.91f)
+              val btnRad = (btnR.bottom - btnR.top) * 0.5f
+              val btnPulse = 1f + kotlin.math.sin(turboT * 6f) * 0.025f
+              canvas.save(); canvas.scale(btnPulse, btnPulse, btnR.centerX(), btnR.centerY())
+              paint.shader = LinearGradient(0f, btnR.top, 0f, btnR.bottom, Color.parseColor("#34D399"), Color.parseColor("#059669"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(btnR, btnRad, btnRad, paint); paint.shader = null
+              paint.setShadowLayer(20f, 0f, 0f, Color.parseColor("#34D399"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = Color.WHITE
+              canvas.drawRoundRect(btnR, btnRad, btnRad, paint); paint.clearShadowLayer()
+              paint.textSize = 52f
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 9f; paint.color = Color.parseColor("#064E3B")
+              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+              canvas.drawText(btnLabel, btnR.centerX(), btnR.centerY() + 18f, paint)
+              canvas.restore()
+
+              val confCols = intArrayOf(Color.parseColor("#FF4D94"), Color.parseColor("#FFF066"), Color.parseColor("#5CE1E6"), Color.parseColor("#C77DFF"))
+              for (cf in 0 until 28) {
+                  val cx = wfC * (((cf * 41 + 17) % 94 + 3) / 100f)
+                  val cy = ((hfC * ((cf * 29 + 11) % 100) / 100f + turboT * 340f) % hfC)
+                  paint.color = confCols[cf % confCols.size]
+                  canvas.save(); canvas.rotate(turboT * 240f + cf * 40f, cx, cy)
+                  canvas.drawRoundRect(RectF(cx - 10f, cy - 6f, cx + 10f, cy + 6f), 4f, 4f, paint)
+                  canvas.restore()
+              }
+          }"""
+          gv = gv[:p_lco] + turbo_wafer_lco + gv[e_lco:]
+
+
+
+          
+
           
 
           
