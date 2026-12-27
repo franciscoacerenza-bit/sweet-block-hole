@@ -6210,6 +6210,30 @@ jobs:
           gv = gv.replace('canvas.drawText(line1, cR.left + 26f, cT + 84f, paint)', 'val tpH = android.text.TextPaint(paint); val slH = android.text.StaticLayout.Builder.obtain(fullD, 0, fullD.length, tpH, (cR.width() - 52f).toInt()).setLineSpacing(6f, 1f).build(); canvas.save(); canvas.translate(cR.left + 26f, cT + 74f); slH.draw(canvas); canvas.restore()')
           gv = gv.replace('if (line2.isNotEmpty()) canvas.drawText(line2, cR.left + 26f, cT + 116f, paint)', '')
           gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 76f; paint.color = Color.WHITE')
+          # === APLICAR SKINS DEL AGUJERO NEGRO (CHOCO, RAINBOW, COTTON) EN LA ZONA 3D ===
+          skin_3d_hook = """// Agujero Negro gigante en 3D con Skin equipada (Choco, Rainbow o Cotton Hole)
+                      if (holeSkin in 1..3) {
+                          val bmp3D = bmpShopSkins.getOrNull(holeSkin + 2)
+                          if (bmp3D != null) {
+                              canvas.save()
+                              canvas.translate(hScX, hScY)
+                              canvas.scale(1.18f, 0.72f)
+                              canvas.rotate(animTime * 42f)
+                              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255
+                              val hr3D = hRadPx * 1.48f
+                              canvas.drawBitmap(bmp3D, null, RectF(-hr3D, -hr3D, hr3D, hr3D), paint)
+                              canvas.restore()
+                          }
+                      }"""
+
+          # Insertar justo despues de dibujar el agujero negro en la Zona 3D (donde se usa hScX y hRadPx)
+          idx_3d_hole = gv.find("hScX")
+          if idx_3d_hole != -1:
+              p_3d_anchor = gv.find("canvas.drawCircle(hScX, hScY, hRadPx", idx_3d_hole)
+              if p_3d_anchor != -1:
+                  nl_3d = gv.find("\n", p_3d_anchor)
+                  if nl_3d != -1:
+                      gv = gv[:nl_3d+1] + "                      " + skin_3d_hook + "\n" + gv[nl_3d+1:]
 
 
           
