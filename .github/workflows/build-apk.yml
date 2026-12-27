@@ -6074,6 +6074,15 @@ jobs:
           postInvalidateOnAnimation()"""
           gv = gv.replace("postInvalidateOnAnimation()", htp_draw, 1)
 
+          # Conectar directamente el dibujo y el toque de HOW TO PLAY (?) en la Pantalla de Inicio
+          gv = gv.replace('canvas.drawText("🛍 SHOP", wf * 0.72f, (bTop2 + bBot2) * 0.5f + 11f, paint)', 'canvas.drawText("🛍 SHOP", wf * 0.72f, (bTop2 + bBot2) * 0.5f + 11f, paint)\n              ' + htp_draw.replace("postInvalidateOnAnimation()", ""))
+
+          idx_ote_htp = gv.find("override fun onTouchEvent(")
+          if idx_ote_htp != -1:
+              b_ote_h = gv.find("{", idx_ote_htp)
+              p_ote_h = gv[gv.find("(", idx_ote_htp)+1 : gv.find(":", idx_ote_htp)].strip()
+              htp_first_touch = "{\n        if (screenState == 0 && showHowToPlay) {\n            if (" + p_ote_h + ".action == MotionEvent.ACTION_DOWN) {\n                val wfH2 = width.toFloat(); val hfH2 = height.toFloat()\n                if (" + p_ote_h + ".x in (wfH2 * 0.15f)..(wfH2 * 0.85f) && " + p_ote_h + ".y in (hfH2 * 0.82f)..(hfH2 * 0.94f)) {\n                    showHowToPlay = false; sound.playBark(); invalidate()\n                }\n            }\n            return true\n        }\n        if (screenState == 0 && " + p_ote_h + ".action == MotionEvent.ACTION_DOWN && " + p_ote_h + ".x > width * 0.80f && " + p_ote_h + ".y < height * 0.13f) {\n            showHowToPlay = true; sound.playBark(); invalidate(); return true\n        }"
+              gv = gv[:b_ote_h] + htp_first_touch + gv[b_ote_h+1:]
 
 
 
