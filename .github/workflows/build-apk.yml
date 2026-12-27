@@ -6212,6 +6212,14 @@ jobs:
           gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 76f; paint.color = Color.WHITE')
           old_tut_anch = "if (screenState == 1 && !tutDone && zoom3D < 0.2f) {"
           gv = gv.replace(old_tut_anch, "if (screenState == 1 && zoom3D >= 0.25f) { canvas.save(); canvas.translate(width * 0.5f + (holeX - camOffX) * width * 0.68f, height * 0.52f + (holeY - camOffY) * height * 0.36f); canvas.scale(1.18f, 0.74f); drawAnimeBlackHole(canvas, 0f, 0f, (holeRadius * width * 0.72f).coerceIn(58f, 165f)); canvas.restore() }; " + old_tut_anch, 1)
+
+
+
+
+
+
+
+          
           open(gv_p, "w").write(gv)
           EOF
 
