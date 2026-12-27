@@ -6210,8 +6210,11 @@ jobs:
           gv = gv.replace('canvas.drawText(line1, cR.left + 26f, cT + 84f, paint)', 'val tpH = android.text.TextPaint(paint); val slH = android.text.StaticLayout.Builder.obtain(fullD, 0, fullD.length, tpH, (cR.width() - 52f).toInt()).setLineSpacing(6f, 1f).build(); canvas.save(); canvas.translate(cR.left + 26f, cT + 74f); slH.draw(canvas); canvas.restore()')
           gv = gv.replace('if (line2.isNotEmpty()) canvas.drawText(line2, cR.left + 26f, cT + 116f, paint)', '')
           gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 76f; paint.color = Color.WHITE')
-          old_tut_anch = "if (screenState == 1 && !tutDone && zoom3D < 0.2f) {"
-          gv = gv.replace(old_tut_anch, "if (screenState == 1 && zoom3D >= 0.25f) { canvas.save(); canvas.translate(width * 0.5f + (holeX - camOffX) * width * 0.68f, height * 0.52f + (holeY - camOffY) * height * 0.36f); canvas.scale(1.18f, 0.74f); drawAnimeBlackHole(canvas, 0f, 0f, (holeRadius * width * 0.72f).coerceIn(58f, 165f)); canvas.restore() }; " + old_tut_anch, 1)
+          
+          p_3d_end = gv.find("drawSparkles(canvas)")
+          if p_3d_end != -1:
+              s3d = "if (screenState == 1 && zoom3D >= 0.25f) { val hx3 = width * 0.5f + (holeX - camOffX) * width * 0.68f; val hy3 = height * 0.52f + (holeY - camOffY) * height * 0.36f; val hr3 = (holeRadius * width * 0.72f).coerceIn(58f, 165f); canvas.save(); canvas.translate(hx3, hy3); canvas.scale(1.18f, 0.74f); drawAnimeBlackHole(canvas, 0f, 0f, hr3); canvas.restore() }\n        "
+              gv = gv[:p_3d_end] + s3d + gv[p_3d_end:]
 
 
 
