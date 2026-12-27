@@ -41,16 +41,21 @@ jobs:
           
           
           bash run_full.sh
+          
           python3 - << 'EOF'
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
+          # 1. Blindar finishMinigame para que nada automatico cierre el minijuego antes de 1.2s
+          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame(force: Boolean = false) {\n        if (!force && mgElapsed < 1.2f) return")
+          c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f) { finishMinigame(); return true }", "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f) { finishMinigame(true); return true }")
+          # 2. Evitar que mgTimer cierre el minijuego en campana
           c = c.replace("mgTimer -= sDt", "if (!mgFromCampaign) mgTimer -= sDt")
           c = c.replace("if (mgTimer <= 0f) { finishMinigame(); return }", "if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }")
-          c = c.replace("moveTimer -= safeDt", "if (screenState == 1 && !pauseDialogOpen) moveTimer -= safeDt")
+          # 3. Mantener moveTimer lleno al maximo mientras no estes en el tablero (screenState != 1)
+          c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) { moveTimer = maxMoveTime }")
           c = c.replace("if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }", "if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }")
           open(p, "w").write(c)
           EOF
-
 
 
 
