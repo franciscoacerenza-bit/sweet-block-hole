@@ -242,5 +242,82 @@ for fn_name, bmp_code in [
         b_fn = gv.find("{", p_fn)
         gv = gv[:b_fn+1] + "\n        " + bmp_code + gv[b_fn+1:]
 
+gv = gv.replace("private var dogSkin = 0", "private var dogSkin = 0\n    private val mgBest = IntArray(6) { 0 }")
+
+SR = 44100
+def save_wav(fname, sig, rev_mix=0.18, vol=0.85):
+    sig = np.asarray(sig, dtype=np.float32)
+    if rev_mix > 0.0:
+        wet = np.zeros_like(sig)
+        for d_ms, g in [(37, 0.45), (67, 0.32), (103, 0.22), (149, 0.14)]:
+            sh = int(SR * d_ms / 1000)
+            if sh < len(sig): wet[sh:] += sig[:-sh] * g
+        sig = sig * (1.0 - rev_mix) + wet * rev_mix
+    mx = np.max(np.abs(sig))
+    if mx > 1e-6: sig = (sig / mx) * vol
+    pcm = np.int16(np.clip(sig, -1.0, 1.0) * 32767)
+    with wave.open(f"app/src/main/res/raw/{fname}.wav", "wb") as wf_out:
+        wf_out.setnchannels(1); wf_out.setsampwidth(2); wf_out.setframerate(SR)
+        wf_out.writeframes(pcm.tobytes())
+
+t_m = np.linspace(0, 4.0, int(SR * 4.0), endpoint=False)
+save_wav("bgm_menu", np.sin(2 * np.pi * 523.25 * t_m) * np.exp(-t_m * 0.5) * 0.4, 0.2, 0.6)
+save_wav("bgm_game", np.sin(2 * np.pi * 659.25 * t_m) * np.exp(-t_m * 0.5) * 0.4, 0.18, 0.6)
+t_s = np.linspace(0, 0.22, int(SR * 0.22), endpoint=False)
+save_wav("sfx_eat", np.sin(2 * np.pi * 780.0 * t_s) * np.exp(-t_s * 14.0), 0.15, 0.88)
+save_wav("sfx_place", np.sin(2 * np.pi * 420.0 * t_s) * np.exp(-t_s * 18.0), 0.14, 0.88)
+save_wav("sfx_clear", np.sin(2 * np.pi * 1046.5 * t_s) * np.exp(-t_s * 10.0), 0.22, 0.90)
+shift = 2.0 ** (5.0 / 12.0); tb = np.linspace(0, 0.42, int(SR * 0.42), endpoint=False); bark_sig = np.zeros_like(tb)
+t1 = tb[tb < 0.14]; f1 = (540.0 * shift) + (260.0 * shift) * np.sin(np.pi * t1 / 0.14); ph1 = 2 * np.pi * np.cumsum(f1) / SR
+bark_sig[:len(t1)] += (np.sin(ph1) + 0.45 * np.sin(2 * ph1)) * np.sin(np.pi * t1 / 0.14) * np.exp(-t1 * 8.5) * 0.85
+for j_off, j_amp in [(0.06, 0.45), (0.14, 0.38), (0.23, 0.25)]:
+    mask_j = tb >= j_off; tj = tb[mask_j] - j_off
+    bark_sig[mask_j] += (np.sin(2 * np.pi * 2480.0 * shift * tj) + 0.65 * np.sin(2 * np.pi * 3720.0 * shift * tj)) * np.exp(-tj * 24.0) * j_amp
+save_wav("sfx_bark", bark_sig, 0.10, 0.90)
+t_emp = np.linspace(0, 0.36, int(SR * 0.36), endpoint=False); f_emp = 420.0 * (0.14 ** (t_emp / 0.36))
+save_wav("sfx_emp_spark", np.sin(2 * np.pi * np.cumsum(f_emp) / SR) * np.exp(-t_emp * 9.5) * 0.65, 0.22, 0.92)
+
+open("app/src/main/java/com/sweet/blockhole/SoundEngine.kt", "w").write("""package com.sweet.blockhole
+import android.content.Context
+import android.media.*
+class SoundEngine(private val ctx: Context? = null) {
+    companion object { var appCtx: Context? = null }
+    private val context: Context get() = ctx ?: appCtx!!
+    var bgmMode = 0
+    var muted = false
+        set(value) { field = value; if (value) stopBgm() else startBgm() }
+    private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+    private val sp by lazy { SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attrs).build() }
+    private val idEat by lazy { sp.load(context, R.raw.sfx_eat, 1) }
+    private val idPlace by lazy { sp.load(context, R.raw.sfx_place, 1) }
+    private val idClear by lazy { sp.load(context, R.raw.sfx_clear, 1) }
+    private val idBark by lazy { sp.load(context, R.raw.sfx_bark, 1) }
+    private val idEmp by lazy { sp.load(context, R.raw.sfx_emp_spark, 1) }
+    private var mpBgm: MediaPlayer? = null
+    private var curResId = 0
+    fun isMuted(): Boolean = muted
+    fun startBgm() {
+        if (muted) return
+        val targetRes = if (bgmMode == 0) R.raw.bgm_menu else R.raw.bgm_game
+        if (mpBgm != null && curResId == targetRes) { try { if (mpBgm?.isPlaying == false) mpBgm?.start() } catch (_: Exception) {}; return }
+        try { mpBgm?.stop(); mpBgm?.release(); mpBgm = MediaPlayer.create(context, targetRes); mpBgm?.isLooping = true; mpBgm?.setVolume(0.55f, 0.55f); mpBgm?.start(); curResId = targetRes } catch (_: Exception) {}
+    }
+    fun stopBgm() { try { mpBgm?.pause() } catch (_: Exception) {} }
+    fun playEat() { if (!muted) sp.play(idEat, 0.90f, 0.90f, 1, 0, 1.0f) }
+    fun playComboEat(step: Int) { if (!muted) sp.play(idEat, 0.92f, 0.92f, 1, 0, Math.pow(1.059463, (step % 8).toDouble()).toFloat().coerceIn(0.8f, 1.8f)) }
+    fun playPlace() { if (!muted) sp.play(idPlace, 0.90f, 0.90f, 1, 0, 1.0f) }
+    fun playClear(lines: Int) { if (!muted) sp.play(idClear, 0.95f, 0.95f, 2, 0, 1.0f) }
+    fun playBark() { if (!muted) sp.play(idBark, 0.90f, 0.90f, 2, 0, 1.0f) }
+    fun playSingleBark(pitch: Number = 1.0f) { playBark() }
+    fun playKiss() { if (!muted) sp.play(idClear, 0.70f, 0.70f, 1, 0, 1.25f) }
+    fun playWhimper() { if (!muted) sp.play(idPlace, 0.75f, 0.75f, 1, 0, 0.65f) }
+    fun playSparkleCrack() { if (!muted) sp.play(idEmp, 0.92f, 0.92f, 2, 0, 1.0f) }
+}
+""")
+
+
+
+
+
 open(gv_p, "w").write(gv)
 print("FULL_GAME_PATCHED_OK")
