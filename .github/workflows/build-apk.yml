@@ -5964,6 +5964,121 @@ jobs:
                   }
                   if (screenState == 3) drawGameOverOverlay(canvas)"""
           gv = gv.replace("if (screenState == 3) drawGameOverOverlay(canvas)", tut_draw, 1)
+          # === PANTALLA "HOW TO PLAY" (Boton ? en Inicio + Guia ilustrada en 4 pasos en el idioma elegido) ===
+          gv = gv.replace("var pauseDialogOpen = false", "var pauseDialogOpen = false\n    private var showHowToPlay = false")
+
+          # Boton circular ? arriba a la derecha en la Pantalla de Inicio
+          htp_btn_start = """val bTop2 = hf * 0.89f; val bBot2 = hf * 0.955f"""
+          htp_btn_start_rep = """// Boton circular ? HOW TO PLAY arriba a la derecha en Inicio
+            val qR = RectF(wf * 0.83f, hf * 0.032f, wf * 0.95f, hf * 0.032f + wf * 0.12f)
+            paint.style = Paint.Style.FILL; paint.color = Color.argb(220, 22, 11, 56)
+            canvas.drawOval(qR, paint)
+            paint.setShadowLayer(16f, 0f, 0f, Color.parseColor("#38BDF8"))
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#7DD3FC")
+            canvas.drawOval(qR, paint); paint.clearShadowLayer()
+            paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 46f; paint.color = Color.parseColor("#FDE047")
+            canvas.drawText("?", qR.centerX(), qR.centerY() + 16f, paint)
+            val bTop2 = hf * 0.89f; val bBot2 = hf * 0.955f"""
+          gv = gv.replace(htp_btn_start, htp_btn_start_rep, 1)
+
+          # Toques en boton ? de Inicio y dentro del modal HOW TO PLAY
+          htp_touch = """if (screenState == 0) {"""
+          htp_touch_rep = """if (screenState == 0 && showHowToPlay) {
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                val wfH2 = width.toFloat(); val hfH2 = height.toFloat()
+                if (event.x in (wfH2 * 0.18f)..(wfH2 * 0.82f) && event.y in (hfH2 * 0.84f)..(hfH2 * 0.93f)) {
+                    showHowToPlay = false; sound.playBark(); invalidate()
+                }
+            }
+            return true
+          }
+          if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) {
+            val wfH2 = width.toFloat(); val hfH2 = height.toFloat()
+            if (event.x in (wfH2 * 0.81f)..(wfH2 * 0.97f) && event.y in (hfH2 * 0.02f)..(hfH2 * 0.12f)) {
+                showHowToPlay = true; sound.playBark(); invalidate(); return true
+            }
+          }
+          if (screenState == 0) {"""
+          gv = gv.replace(htp_touch, htp_touch_rep, 1)
+
+          # Dibujo del Modal HOW TO PLAY encima de la Pantalla de Inicio
+          htp_draw = """if (screenState == 0 && showHowToPlay) {
+              val wfH = width.toFloat(); val hfH = height.toFloat()
+              val lIdx = selLang.coerceIn(0, 3)
+              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+              paint.color = Color.argb(232, 14, 7, 38)
+              canvas.drawRect(0f, 0f, wfH, hfH, paint)
+
+              val panelR = RectF(wfH * 0.055f, hfH * 0.06f, wfH * 0.945f, hfH * 0.94f)
+              paint.color = Color.parseColor("#24104F")
+              canvas.drawRoundRect(panelR, 42f, 42f, paint)
+              paint.setShadowLayer(22f, 0f, 0f, Color.parseColor("#FF2E93"))
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6.5f; paint.color = Color.parseColor("#FF75B5")
+              canvas.drawRoundRect(panelR, 42f, 42f, paint); paint.clearShadowLayer()
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER
+              paint.typeface = android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+              paint.isFakeBoldText = true
+
+              val hTitles = arrayOf("HOW TO PLAY", "CÓMO JUGAR", "COMO JOGAR", "玩法说明")
+              paint.textSize = 54f; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("🐾 " + hTitles[lIdx], wfH * 0.5f, hfH * 0.125f, paint)
+
+              val stepIcons = arrayOf("🌀", "🧩", "🔥", "⚡")
+              val stepHeads = arrayOf(
+                  arrayOf("1. HOLD & ABSORB", "2. DRAG & CLEAR", "3. SWEET FEVER x3", "4. POWER-UPS & SHOP"),
+                  arrayOf("1. MANTÉN Y ABSORBE", "2. ARRASTRA Y LIMPIA", "3. FIEBRE DULCE x3", "4. PODERES Y TIENDA"),
+                  arrayOf("1. SEGURE E ABSORVA", "2. ARRASTE E LIMPE", "3. FEBRE DOCE x3", "4. PODERES E LOJA"),
+                  arrayOf("1. 长按吞噬蛋糕", "2. 拖动消除方块", "3. 甜蜜狂热 x3", "4. 道具与皮肤商店")
+              )
+              val stepDescs = arrayOf(
+                  arrayOf("Hold the Black Hole in the pit to eat cakes and fill your 3 molds.", "Drag ready cake blocks onto the 8x8 board before the timer runs out.", "Clear 2+ lines or chain combos! Any cake fills any mold in Fever mode.", "Grab +8s clocks & bombs in the 3D pit, and unlock skins with coins!"),
+                  arrayOf("Mantén el Agujero Negro en el pozo para comer tortas y llenar tus 3 moldes.", "Arrastra las fichas listas al tablero 8x8 antes de que se acabe el tiempo.", "¡Limpia 2+ líneas en combo! En modo Fiebre cualquier torta llena cualquier molde.", "Atrapa relojes +8s y bombas en el pozo 3D, y desbloquea skins en la Tienda."),
+                  arrayOf("Segure o Buraco Negro no poço para comer bolos e encher os 3 moldes.", "Arraste as peças prontas para o tabuleiro 8x8 antes do tempo acabar.", "Limpe 2+ linhas em combo! No modo Febre qualquer bolo preenche os moldes.", "Pegue relógios +8s e bombas no poço 3D e desbloqueie skins na Loja."),
+                  arrayOf("在底部长按黑洞吞噬蛋糕，填满下方的3个方块模具。", "在倒计时结束前，将准备好的蛋糕方块拖入8x8棋盘消除。", "一次消除2行以上激活狂热模式，任何蛋糕都能填满任意模具！", "在3D黑洞中吞噬+8s时钟和炸弹，用金币在商店解锁皮肤！")
+              )
+
+              for (stI in 0 until 4) {
+                  val cT = hfH * (0.155f + stI * 0.165f)
+                  val cB = cT + hfH * 0.148f
+                  val cR = RectF(wfH * 0.095f, cT, wfH * 0.905f, cB)
+                  paint.color = Color.argb(210, 46, 16, 101)
+                  canvas.drawRoundRect(cR, 26f, 26f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f; paint.color = Color.parseColor("#7DD3FC")
+                  canvas.drawRoundRect(cR, 26f, 26f, paint); paint.style = Paint.Style.FILL
+
+                  paint.textAlign = Paint.Align.LEFT
+                  paint.textSize = 31f; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText("${stepIcons[stI]}  ${stepHeads[lIdx][stI]}", cR.left + 24f, cT + 44f, paint)
+
+                  // Dividir descripcion en 2 renglones automaticos para que entre perfecto
+                  val fullD = stepDescs[lIdx][stI]
+                  val mid = fullD.length / 2
+                  val spIdx = fullD.indexOf(' ', mid)
+                  val line1 = if (spIdx != -1) fullD.substring(0, spIdx) else fullD
+                  val line2 = if (spIdx != -1) fullD.substring(spIdx + 1) else ""
+                  paint.textSize = 24f; paint.color = Color.parseColor("#FFF0F7")
+                  canvas.drawText(line1, cR.left + 26f, cT + 84f, paint)
+                  if (line2.isNotEmpty()) canvas.drawText(line2, cR.left + 26f, cT + 116f, paint)
+              }
+
+              val okR = RectF(wfH * 0.20f, hfH * 0.84f, wfH * 0.80f, hfH * 0.92f)
+              val okRad = (okR.bottom - okR.top) * 0.5f
+              paint.shader = LinearGradient(0f, okR.top, 0f, okR.bottom, Color.parseColor("#34D399"), Color.parseColor("#059669"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(okR, okRad, okRad, paint); paint.shader = null
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 5.5f; paint.color = Color.WHITE
+              canvas.drawRoundRect(okR, okRad, okRad, paint); paint.style = Paint.Style.FILL
+              paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE
+              val okLabels = arrayOf("GOT IT!", "¡ENTENDIDO!", "ENTENDI!", "知道了！")
+              canvas.drawText(okLabels[lIdx], okR.centerX(), okR.centerY() + 15f, paint)
+          }
+          postInvalidateOnAnimation()"""
+          gv = gv.replace("postInvalidateOnAnimation()", htp_draw, 1)
+
+
+
+
+
+          
          
           
 
