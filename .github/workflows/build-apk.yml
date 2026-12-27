@@ -6261,6 +6261,24 @@ jobs:
                       }
                       """
                   gv = gv[:p_3d_items] + sol_3d_hole + gv[p_3d_items:]
+          # === ZONA 3D: Dibujar el Sticker del Agujero Negro / Skin equipada 100% solido encima del vortice 3D ===
+          p_joy_3d = gv.find("if (holdingHole")
+          if p_joy_3d == -1: p_joy_3d = gv.rfind("joyCenterX")
+          if p_joy_3d != -1:
+              nl_3d_end = gv.rfind("\n", 0, p_joy_3d)
+              sticker_3d_overlay = """
+                  // Sticker 100% solido del Agujero Negro / Skin equipada en perspectiva 3D
+                  if (zoom3D > 0.35f) {
+                      val hScrX = width * 0.5f + (holeX - camOffX) * (width * 0.68f)
+                      val hScrY = height * 0.52f + (holeY - camOffY) * (height * 0.36f)
+                      val hScrR = (holeRadius * width * 0.72f).coerceIn(58f, 165f)
+                      canvas.save()
+                      canvas.translate(hScrX, hScrY)
+                      canvas.scale(1.18f, 0.74f)
+                      drawAnimeBlackHole(canvas, 0f, 0f, hScrR)
+                      canvas.restore()
+                  }"""
+              gv = gv[:nl_3d_end] + sticker_3d_overlay + gv[nl_3d_end:]
 
 
           
