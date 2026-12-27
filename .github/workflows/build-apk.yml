@@ -41,6 +41,22 @@ jobs:
           
           
           bash run_full.sh
+          python3 - << 'EOF'
+          p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
+          c = open(p).read()
+          c = c.replace("mgTimer -= sDt", "if (!mgFromCampaign) mgTimer -= sDt")
+          c = c.replace("if (mgTimer <= 0f) { finishMinigame(); return }", "if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }")
+          c = c.replace("moveTimer -= safeDt", "if (screenState == 1 && !pauseDialogOpen) moveTimer -= safeDt")
+          c = c.replace("if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }", "if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }")
+          open(p, "w").write(c)
+          EOF
+
+
+
+
+
+
+          
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
