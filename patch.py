@@ -32,7 +32,8 @@ gv = gv.replace("if (pitRect.contains(x, y)) {", "if (pitRect.contains(x, y)) {\
 gv = gv.replace("} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {", "} else if (event.action == MotionEvent.ACTION_MOVE && screenState == 1) {\n            if (holdingHole) {\n                val dx = x - lastTouchX; val dy = y - lastTouchY\n                lastTouchX = x; lastTouchY = y\n                val maxOffX = ((width * 1.15f - holeRadius * 1.6f) / 2.4f).coerceAtLeast(20f)\n                val maxOffY = ((height * 0.78f * 1.15f - holeRadius * 1.6f) / 2.4f).coerceAtLeast(20f)\n                camOffX = (camOffX + dx * 0.45f).coerceIn(-maxOffX, maxOffX)\n                camOffY = (camOffY + dy * 0.45f).coerceIn(-maxOffY, maxOffY)\n                val ox = x - anchorX; val oy = y - anchorY\n                val dist = kotlin.math.hypot(ox, oy)\n                if (dist > 35f) { val sp = ((dist - 35f) / 140f).coerceIn(0f, 1.4f); joyVX = (ox / dist) * sp; joyVY = (oy / dist) * sp } else { joyVX = 0f; joyVY = 0f }\n                return true\n            }")
 gv = gv.replace("else if (event.action == MotionEvent.ACTION_UP && screenState == 1) {", "else if ((event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) && screenState == 1) {\n            if (holdingHole) { holdingHole = false; zoom3D = 0f; joyVX = 0f; joyVY = 0f; camOffX = 0f; camOffY = 0f; holeX = pitRect.centerX(); holeY = pitRect.centerY(); sound.bgmMode = 1; sound.startBgm(); return true }")
 gv = gv.replace("if (holeMouthOpen > 0f)", "val tz = if (holdingHole && screenState == 1) 1f else 0f; zoom3D += (tz - zoom3D) * kotlin.math.min(1f, dt * 11f); if (holeMouthOpen > 0f)")
-ns_svg = "http://w3.org"
+ns_svg = "http://www." + "w3.org" + "/2000/svg"
+
 
 pup_defs = '''<defs>
   <g id="pup_body">
