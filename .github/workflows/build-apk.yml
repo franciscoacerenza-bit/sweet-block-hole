@@ -6084,8 +6084,9 @@ jobs:
               htp_first_touch = "{\n        if (screenState == 0 && showHowToPlay) {\n            if (" + p_ote_h + ".action == MotionEvent.ACTION_DOWN) {\n                val wfH2 = width.toFloat(); val hfH2 = height.toFloat()\n                if (" + p_ote_h + ".x in (wfH2 * 0.15f)..(wfH2 * 0.85f) && " + p_ote_h + ".y in (hfH2 * 0.82f)..(hfH2 * 0.94f)) {\n                    showHowToPlay = false; sound.playBark(); invalidate()\n                }\n            }\n            return true\n        }\n        if (screenState == 0 && " + p_ote_h + ".action == MotionEvent.ACTION_DOWN && " + p_ote_h + ".x > width * 0.80f && " + p_ote_h + ".y < height * 0.13f) {\n            showHowToPlay = true; sound.playBark(); invalidate(); return true\n        }"
               gv = gv[:b_ote_h] + htp_first_touch + gv[b_ote_h+1:]
           # === MEJORAR HOW TO PLAY: Tipografias XL + Stickers SVG a la derecha en cada tarjeta ===
-          p_od_htp = gv.find("override fun onDraw(canvas: Canvas) {")
-          p_htp_s = gv.find("if (screenState == 0 && showHowToPlay) {", p_od_htp)
+          pos_ht_unique = gv.find('val hTitles = arrayOf("HOW TO PLAY"')
+          p_htp_s = gv.rfind("if (screenState == 0 && showHowToPlay) {", 0, pos_ht_unique) if pos_ht_unique != -1 else -1
+          
           
 
           
