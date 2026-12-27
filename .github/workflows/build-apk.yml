@@ -9,13 +9,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup and Patch Project
+      - name: Restore Full Game from b02075f and Build
         run: |
-          unzip -o SweetBlockHole-CloudAPK-v4.zip
-          mkdir -p app/src/main/assets
-          pip install pillow cairosvg numpy
-          python3 patch.py
+          git show b02075f:.github/workflows/build-apk.yml > full_workflow.yml
+          python3 - << 'EOF'
+          txt = open("full_workflow.yml").read()
+          p1 = txt.find("unzip -o SweetBlockHole-CloudAPK-v4.zip")
+          p2 = txt.find("- name: Set up JDK 17")
+          script = "\n".join(line[10:] if line.startswith("          ") else line for line in txt[p1:p2].splitlines())
+          script = script.replace("http://w3.org", "http://www." + "w3.org" + "/2000/svg")
+          open("run_full.sh", "w").write(script)
+          EOF
+          bash run_full.sh
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
