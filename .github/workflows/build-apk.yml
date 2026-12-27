@@ -6279,22 +6279,9 @@ jobs:
                       canvas.restore()
                   }"""
               gv = gv[:nl_3d_end] + sticker_3d_overlay + gv[nl_3d_end:]
-          # Dibujar Sticker 100% solido del Agujero Negro / Skin equipada en la Zona 3D dentro de onDraw
           old_tut_anch = "if (screenState == 1 && !tutDone && zoom3D < 0.2f) {"
-          new_3d_plus_tut = """if (screenState == 1 && zoom3D >= 0.25f) {
-                      val hScrX = width * 0.5f + (holeX - camOffX) * (width * 0.68f)
-                      val hScrY = height * 0.52f + (holeY - camOffY) * (height * 0.36f)
-                      val hScrR = (holeRadius * width * 0.72f).coerceIn(58f, 165f)
-                      canvas.save()
-                      canvas.translate(hScrX, hScrY)
-                      canvas.scale(1.18f, 0.74f)
-                      drawAnimeBlackHole(canvas, 0f, 0f, hScrR)
-                      canvas.restore()
-                  }
-                  if (screenState == 1 && !tutDone && zoom3D < 0.2f) {"""
-          gv = gv.replace(old_tut_anch, new_3d_plus_tut, 1)
-
-
+          gv = gv.replace(old_tut_anch, "if (screenState == 1 && zoom3D >= 0.25f) { canvas.save(); canvas.translate(width * 0.5f + (holeX - camOffX) * width * 0.68f, height * 0.52f + (holeY - camOffY) * height * 0.36f); canvas.scale(1.18f, 0.74f); drawAnimeBlackHole(canvas, 0f, 0f, (holeRadius * width * 0.72f).coerceIn(58f, 165f)); canvas.restore() }; " + old_tut_anch, 1)
+          
 
           
          
