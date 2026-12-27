@@ -26,6 +26,12 @@ jobs:
           sed -i 's/paint.shader = RadialGradient(cxScreen, cyScreen, hr3/if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() } else if (true) { paint.shader = RadialGradient(cxScreen, cyScreen, hr3/' run_full.sh
 
           sed -i 's/canvas.drawArc(RectF(cxScreen - hr3 \* 0.12f, cyScreen + hr3 \* 0.02f, cxScreen + hr3 \* 0.12f, cyScreen + hr3 \* 0.16f), 15f, 150f, false, paint)/canvas.drawArc(RectF(cxScreen - hr3 * 0.12f, cyScreen + hr3 * 0.02f, cxScreen + hr3 * 0.12f, cyScreen + hr3 * 0.16f), 15f, 150f, false, paint) }/' run_full.sh
+
+          sed -i 's/if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0)/if (false \&\& mgActive in 1..4 \&\& mgFromCampaign)/' run_full.sh
+          sed -i 's/if (mgActive in 1..4 && mgFromCampaign) "⏱/if (false) "⏱/' run_full.sh
+          
+
+          
           
           bash run_full.sh
 
