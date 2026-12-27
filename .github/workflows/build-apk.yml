@@ -34,6 +34,8 @@ jobs:
           sed -i 's/if (mgTimer <= 0f) { finishMinigame(); return }/if (false) { finishMinigame(); return }/g' run_full.sh
           sed -i 's/if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0)/if (false)/g' run_full.sh
           sed -i 's/if (mgActive == 1 && mgWinner == 0)/if (mgActive == 1 \&\& mgWinner == 0 \&\& mgElapsed >= 0f)/' run_full.sh
+          sed -i 's/moveTimer -= safeDt/if (screenState == 1 \&\& !pauseDialogOpen) moveTimer -= safeDt/g' run_full.sh
+          sed -i 's/if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }/if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }/g' run_full.sh
           
 
           
