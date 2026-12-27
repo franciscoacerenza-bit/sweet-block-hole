@@ -29,6 +29,8 @@ jobs:
 
           sed -i 's/if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0)/if (false \&\& mgActive in 1..4 \&\& mgFromCampaign)/' run_full.sh
           sed -i 's/if (mgActive in 1..4 && mgFromCampaign) "⏱/if (false) "⏱/' run_full.sh
+          sed -i 's/val hudTxt = if (false) "⏱/val hudTxt = if (mgFromCampaign \&\& mgActive in 1..4) "🎯 PTS $mgScore \/ 250  •  👑$curMgBest" else if (true) "⏱/' run_full.sh
+          sed -i 's/if (false && mgActive in 1..4 && mgFromCampaign)/if (mgFromCampaign \&\& mgActive in 1..4 \&\& mgWinner == 0 \&\& mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }; if (false)/' run_full.sh
           
 
           
