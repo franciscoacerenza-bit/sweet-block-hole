@@ -6197,6 +6197,13 @@ jobs:
           }"""
               gv = gv[:p_htp_s] + big_htp_draw + gv[e_htp:]
 
+          # Agrandar directamente todas las letras y el boton GOT IT! del modal HOW TO PLAY
+          gv = gv.replace('paint.textSize = 54f; paint.color = Color.parseColor("#FDE047")\n              canvas.drawText("🐾 " + hTitles[lIdx]', 'paint.textSize = 84f; paint.color = Color.parseColor("#FDE047")\n              canvas.drawText("🐾 " + hTitles[lIdx]')
+          gv = gv.replace('paint.textSize = 31f; paint.color = Color.parseColor("#FDE047")', 'paint.textSize = 46f; paint.color = Color.parseColor("#FDE047")')
+          gv = gv.replace('paint.textSize = 24f; paint.color = Color.parseColor("#FFF0F7")\n                  canvas.drawText(linesOut[li2], cR.left + 26f, cT + 84f', 'paint.textSize = 37f; paint.color = Color.parseColor("#FFF0F7")\n                  canvas.drawText(linesOut[li2], cR.left + 26f, cT + 114f')
+          gv = gv.replace('paint.textSize = 24f; paint.color = Color.parseColor("#FFF0F7")\n                  canvas.drawText(line1, cR.left + 26f, cT + 84f, paint)\n                  if (line2.isNotEmpty()) canvas.drawText(line2, cR.left + 26f, cT + 116f, paint)', 'paint.textSize = 36f; paint.color = Color.parseColor("#FFF0F7")\n                  val midA = fullD.length / 3; val s1 = fullD.indexOf(" ", midA); val midB = (fullD.length * 2) / 3; val s2 = if (s1 != -1) fullD.indexOf(" ", midB) else -1\n                  val r1 = if (s1 != -1) fullD.substring(0, s1) else fullD; val r2 = if (s1 != -1 && s2 != -1) fullD.substring(s1 + 1, s2) else if (s1 != -1) fullD.substring(s1 + 1) else ""; val r3 = if (s2 != -1) fullD.substring(s2 + 1) else ""\n                  canvas.drawText(r1, cR.left + 26f, cT + 104f, paint)\n                  if (r2.isNotEmpty()) canvas.drawText(r2, cR.left + 26f, cT + 150f, paint)\n                  if (r3.isNotEmpty()) canvas.drawText(r3, cR.left + 26f, cT + 196f, paint)')
+          gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE\n              val okLabels = arrayOf("GOT IT!"', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 74f; paint.color = Color.WHITE\n              val okLabels = arrayOf("GOT IT!"')
+          gv = gv.replace('canvas.drawText(okLabels[lIdx], okR.centerX(), okR.centerY() + 15f, paint)', 'canvas.drawText(okLabels[lIdx], okR.centerX(), okR.centerY() + 26f, paint)')
 
 
 
