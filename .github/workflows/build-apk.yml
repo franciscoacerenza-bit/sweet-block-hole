@@ -4379,7 +4379,7 @@ jobs:
                   }"""
           gv = gv.replace(old_ttt_draw, new_ttt_draw)
 
-          # === SOLUCION DEFINITIVA A MethodTooLargeException: Extraer Shop y Minijuegos fuera de onDraw ===
+          # === SOLUCION DEFINITIVA A MethodTooLargeException Extraer Shop y Minijuegos fuera de onDraw ===
           p_od_s = gv.find("override fun onDraw(canvas: Canvas) {")
           p_od_e = gv.find("private fun updateSimulation(dt: Float)")
           if p_od_s != -1 and p_od_e != -1:
@@ -5899,7 +5899,7 @@ jobs:
           gv = gv.replace("if (bmpHoleIdle != null) {\n                  val hrB = wf * 0.225f * hPulse\n                  canvas.drawBitmap(bmpHoleIdle, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint)\n              }", "val stHoleBmp = if (holeSkin in 1..3) bmpShopSkins[holeSkin + 2] else bmpHoleIdle\n              if (stHoleBmp != null) {\n                  paint.alpha = 255; val hrB = wf * 0.225f * hPulse\n                  canvas.drawBitmap(stHoleBmp, null, RectF(holeX3 - hrB, holeY3 - hrB, holeX3 + hrB, holeY3 + hrB), paint)\n              }")
           gv = gv.replace("if (bmpPupHappy != null) {\n                  val drB = wf * 0.175f\n                  canvas.drawBitmap(bmpPupHappy, null, RectF(dogX - drB, dogY + bob - drB * 0.88f, dogX + drB, dogY + bob + drB * 1.12f), paint)\n              }", "val stPupBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy\n              if (stPupBmp != null) {\n                  paint.alpha = 255; val drB = wf * 0.175f\n                  canvas.drawBitmap(stPupBmp, null, RectF(dogX - drB, dogY + bob - drB * 0.88f, dogX + drB, dogY + bob + drB * 1.12f), paint)\n              }")
           gv = gv.replace("if (bmpPupHappy != null) { val r2d = sz * 0.72f; canvas.drawBitmap(bmpPupHappy, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }", "val p2dBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (p2dBmp != null) { paint.alpha = 255; val r2d = sz * 0.72f; canvas.drawBitmap(p2dBmp, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }")
-           # === TUTORIAL VISUAL INTERACTIVO (Manito animada 0-texto en 2 pasos: Mantener pozo -> Arrastrar ficha) ===
+          # === TUTORIAL VISUAL INTERACTIVO (Manito animada 0-texto en 2 pasos: Mantener pozo -> Arrastrar ficha) ===
           gv = gv.replace("private var playedCry = false", "private var playedCry = false\n    private var tutDone = false")
           gv = gv.replace('unlockedMask = sp.getInt("umask", 0)', 'unlockedMask = sp.getInt("umask", 0); tutDone = sp.getBoolean("tut_done", false)')
           gv = gv.replace("sound.playPlace()\n                        eatNoteStep = 0", "sound.playPlace()\n                        if (!tutDone) { tutDone = true; try { context.getSharedPreferences(\"sbh_save\", android.content.Context.MODE_PRIVATE).edit().putBoolean(\"tut_done\", true).apply() } catch (_: Exception) {} }\n                        eatNoteStep = 0")
