@@ -6205,6 +6205,11 @@ jobs:
           gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE\n              val okLabels = arrayOf("GOT IT!"', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 74f; paint.color = Color.WHITE\n              val okLabels = arrayOf("GOT IT!"')
           gv = gv.replace('canvas.drawText(okLabels[lIdx], okR.centerX(), okR.centerY() + 15f, paint)', 'canvas.drawText(okLabels[lIdx], okR.centerX(), okR.centerY() + 26f, paint)')
 
+          # Agrandar directamente la descripcion de las 4 tarjetas y el boton GOT IT! (sin saltos de linea)
+          gv = gv.replace('paint.textSize = 24f; paint.color = Color.parseColor("#FFF0F7")', 'paint.textSize = 37f; paint.color = Color.parseColor("#FFF0F7")')
+          gv = gv.replace('canvas.drawText(line1, cR.left + 26f, cT + 84f, paint)', 'val tpH = android.text.TextPaint(paint); val slH = android.text.StaticLayout.Builder.obtain(fullD, 0, fullD.length, tpH, (cR.width() - 52f).toInt()).setLineSpacing(6f, 1f).build(); canvas.save(); canvas.translate(cR.left + 26f, cT + 74f); slH.draw(canvas); canvas.restore()')
+          gv = gv.replace('if (line2.isNotEmpty()) canvas.drawText(line2, cR.left + 26f, cT + 116f, paint)', '')
+          gv = gv.replace('paint.textAlign = Paint.Align.CENTER; paint.textSize = 44f; paint.color = Color.WHITE', 'paint.textAlign = Paint.Align.CENTER; paint.textSize = 76f; paint.color = Color.WHITE')
 
 
           
