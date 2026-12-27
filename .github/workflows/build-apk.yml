@@ -6234,6 +6234,33 @@ jobs:
                   nl_3d = gv.find("\n", p_3d_anchor)
                   if nl_3d != -1:
                       gv = gv[:nl_3d+1] + "                      " + skin_3d_hook + "\n" + gv[nl_3d+1:]
+          # === DIBUJAR AGUJERO NEGRO Y SKINS 100% SOLIDAS EN LA ZONA 3D ===
+          p_3d_proj = gv.find("project3D(holeX")
+          if p_3d_proj != -1:
+              # Buscar el final del dibujo del agujero 3D (justo antes de dibujar los items 3D / tortas)
+              p_3d_items = gv.find("for (item in pitItems)", p_3d_proj)
+              if p_3d_items == -1: p_3d_items = gv.find("pitItems", p_3d_proj + 80)
+              if p_3d_items != -1:
+                  sol_3d_hole = """// Agujero Negro 3D 100% solido (Sticker Vortex o Skin equipada: Choco, Rainbow, Cotton)
+                      run {
+                          val pH3 = project3D(holeX, 0f, holeY)
+                          val pEdge3 = project3D(holeX + holeRadius, 0f, holeY)
+                          val rx3 = kotlin.math.abs(pEdge3.x - pH3.x).coerceAtLeast(48f)
+                          val ry3 = rx3 * 0.56f
+                          val bmp3D = if (holeSkin in 1..3) bmpShopSkins.getOrNull(holeSkin + 2) else bmpHoleIdle
+                          if (bmp3D != null) {
+                              paint.reset(); paint.isAntiAlias = true; paint.alpha = 255; paint.style = Paint.Style.FILL
+                              paint.color = Color.BLACK
+                              canvas.drawOval(RectF(pH3.x - rx3 * 0.94f, pH3.y - ry3 * 0.94f, pH3.x + rx3 * 0.94f, pH3.y + ry3 * 0.94f), paint)
+                              canvas.save()
+                              canvas.translate(pH3.x, pH3.y)
+                              canvas.scale(1.22f, 0.72f)
+                              canvas.drawBitmap(bmp3D, null, RectF(-rx3 * 1.15f, -rx3 * 1.15f, rx3 * 1.15f, rx3 * 1.15f), paint)
+                              canvas.restore()
+                          }
+                      }
+                      """
+                  gv = gv[:p_3d_items] + sol_3d_hole + gv[p_3d_items:]
 
 
           
