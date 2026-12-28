@@ -46,14 +46,17 @@ jobs:
           import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
-          # Anular cualquier postDelayed heredado del codigo base que cambiaba screenState = 1 a los 2 segundos
-          c = c.replace("postDelayed({", "postDelayed({ if (screenState == 5) return@postDelayed;")
-          # Asegurar tambien que moveTimer arranque al 100% al entrar a screenState == 1
-          c = re.sub(r'mgTimer\s*-=\s*\w+', 'mgTimer = 999f', c)
-          c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)', 'if (false)', c)
-          c = c.replace("if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }", "if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }")
+          # 1. Eliminar reloj de 15s en campana y activar meta de 250 PTS (+25 monedas)
+          c = re.sub(r'mgTimer\s*-=\s*\w+', 'if (!mgFromCampaign) mgTimer -= sDt', c)
+          c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)', 'if (!mgFromCampaign && mgTimer <= 0f)', c)
+          # 2. Garantizar que al terminar CUALQUIER minijuego el reloj del siguiente nivel arranque al 100%
+          c = re.sub(r'private\s+fun\s+finishMinigame\s*\(\)\s*\{', 'private fun finishMinigame() {\n        moveTimer = maxMoveTime;', c)
+          c = re.sub(r'moveTimer\s*-=\s*safeDt', 'if (screenState == 1 && !pauseDialogOpen) moveTimer -= safeDt', c)
+          # 3. Evitar cierre instantaneo al perder: exigir que mgPopTimer haya bajado (< 0.45f) antes de aceptar TAP TO CONTINUE
+          c = c.replace('if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }', 'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer < 0.45f) finishMinigame(); return true }')
           open(p, "w").write(c)
           EOF
+          
           
           
           
