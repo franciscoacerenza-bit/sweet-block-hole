@@ -46,9 +46,9 @@ jobs:
 
           # 4. Agujero Negro 3D 100% solido con boca animada al comer y skins equipadas
           old_3d = 'paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
-          new_3d = 'if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() } else { paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
+          new_3d = 'if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() }; paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
           c = c.replace(old_3d, new_3d, 1)
-
+          
           
           open(p, "w").write(c)
           EOF
