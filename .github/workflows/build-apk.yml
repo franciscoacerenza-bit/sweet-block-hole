@@ -41,16 +41,32 @@ jobs:
           
           
           bash run_full.sh
+          
           python3 - << 'EOF'
           import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
-          # 1. Anular cualquier postDelayed del .zip original (con o sin espacios/saltos)
-          c = re.sub(r'postDelayed\s*\(\s*\{', 'postDelayed({ if (screenState != 2) return@postDelayed;', c)
-          # 2. Proteger todas las asignaciones screenState = 1 para que NUNCA interrumpan un minijuego activo (screenState == 5)
-          c = re.sub(r'(?<!var\s)screenState\s*=\s*1\b', 'if (screenState != 5 || mgActive == 0) { moveTimer = maxMoveTime; screenState = 1 }', c)
-          # 3. Asegurar que finishMinigame ponga mgActive = 0 antes de volver a screenState = 1
-          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n        mgActive = 0; moveTimer = maxMoveTime")
+
+          # 1. Bloquear finishMinigame() para que nada automatico cierre el minijuego en campana
+          c = re.sub(
+              r'(private\s+)?fun\s+finishMinigame\s*\(\s*\)\s*\{',
+              'fun finishMinigame(manualOrGoal: Boolean = false) {\n        if (mgFromCampaign && !manualOrGoal && mgWinner == 0) return\n        moveTimer = maxMoveTime;',
+              c, count=1
+          )
+
+          # 2. Habilitar el cierre manual al tocar EXIT o al ganar/perder de verdad
+          c = c.replace('finishMinigame(); return true', 'finishMinigame(true); return true')
+          c = c.replace('finishMinigame(); return', 'finishMinigame(false); return')
+
+          # 3. Meta de 250 PTS (+25 monedas) en campana y reloj del nivel siguiente siempre al 100%
+          c = re.sub(r'moveTimer\s*-=.*', 'if (screenState == 1 && !pauseDialogOpen) moveTimer -= dt', c)
+          c = c.replace('override fun onDraw(canvas: Canvas) {', 'override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime\n        if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(true); return }')
+
+          # 4. Imprimir diagnostico en el log de Actions para verificar las lineas exactas
+          for i, line in enumerate(c.splitlines(), 1):
+              if "finishMinigame" in line or "mgTimer" in line:
+                  print(f"L{i}: {line.strip()}")
+
           open(p, "w").write(c)
           EOF
           
