@@ -41,21 +41,20 @@ jobs:
           
           
           bash run_full.sh
-          
           python3 - << 'EOF'
           import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
-          # 1. Eliminar reloj de 15s en campana y activar meta de 250 PTS (+25 monedas)
-          c = re.sub(r'mgTimer\s*-=\s*\w+', 'if (!mgFromCampaign) mgTimer -= sDt', c)
-          c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)', 'if (!mgFromCampaign && mgTimer <= 0f)', c)
-          # 2. Garantizar que al terminar CUALQUIER minijuego el reloj del siguiente nivel arranque al 100%
-          c = re.sub(r'private\s+fun\s+finishMinigame\s*\(\)\s*\{', 'private fun finishMinigame() {\n        moveTimer = maxMoveTime;', c)
-          c = re.sub(r'moveTimer\s*-=\s*safeDt', 'if (screenState == 1 && !pauseDialogOpen) moveTimer -= safeDt', c)
-          # 3. Evitar cierre instantaneo al perder: exigir que mgPopTimer haya bajado (< 0.45f) antes de aceptar TAP TO CONTINUE
-          c = c.replace('if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }', 'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer < 0.45f) finishMinigame(); return true }')
+          # 1. Anular cualquier postDelayed del .zip original (con o sin espacios/saltos)
+          c = re.sub(r'postDelayed\s*\(\s*\{', 'postDelayed({ if (screenState != 2) return@postDelayed;', c)
+          # 2. Proteger todas las asignaciones screenState = 1 para que NUNCA interrumpan un minijuego activo (screenState == 5)
+          c = re.sub(r'(?<!var\s)screenState\s*=\s*1\b', 'if (screenState != 5 || mgActive == 0) { moveTimer = maxMoveTime; screenState = 1 }', c)
+          # 3. Asegurar que finishMinigame ponga mgActive = 0 antes de volver a screenState = 1
+          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n        mgActive = 0; moveTimer = maxMoveTime")
           open(p, "w").write(c)
           EOF
+          
+          
           
           
           
