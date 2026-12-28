@@ -43,32 +43,22 @@ jobs:
           bash run_full.sh
           
           python3 - << 'EOF'
-          import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
 
-          # 1. Bloquear finishMinigame() para que nada automatico cierre el minijuego en campana
-          c = re.sub(
-              r'(private\s+)?fun\s+finishMinigame\s*\(\s*\)\s*\{',
-              'fun finishMinigame(manualOrGoal: Boolean = false) {\n        if (mgFromCampaign && !manualOrGoal && mgWinner == 0) return\n        moveTimer = maxMoveTime;',
-              c, count=1
+          # 1. Arreglar el bug critico de la linea 1509 (faltaban llaves y ponia screenState = 3 siempre)
+          c = c.replace(
+              "if (screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3",
+              "if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }"
           )
 
-          # 2. Habilitar el cierre manual al tocar EXIT o al ganar/perder de verdad
-          c = c.replace('finishMinigame(); return true', 'finishMinigame(true); return true')
-          c = c.replace('finishMinigame(); return', 'finishMinigame(false); return')
-
-          # 3. Meta de 250 PTS (+25 monedas) en campana y reloj del nivel siguiente siempre al 100%
-          c = re.sub(r'moveTimer\s*-=.*', 'if (screenState == 1 && !pauseDialogOpen) moveTimer -= dt', c)
-          c = c.replace('override fun onDraw(canvas: Canvas) {', 'override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime\n        if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(true); return }')
-
-          # 4. Imprimir diagnostico en el log de Actions para verificar las lineas exactas
-          for i, line in enumerate(c.splitlines(), 1):
-              if "finishMinigame" in line or "mgTimer" in line:
-                  print(f"L{i}: {line.strip()}")
+          # 2. Anular el corte prematuro en mgTimer <= 14.45f (L2798) y mantener el reloj del nivel lleno
+          c = c.replace("if (mgTimer <= 14.45f) {", "if (!mgFromCampaign && mgTimer <= 14.45f) {")
+          c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime\n        if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }")
 
           open(p, "w").write(c)
           EOF
+          
           
           
           
