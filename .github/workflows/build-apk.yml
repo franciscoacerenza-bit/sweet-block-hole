@@ -46,20 +46,15 @@ jobs:
           import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
-          # 1. Eliminar CUALQUIER resta o chequeo de mgTimer <= 0f en todo GameView.kt
+          # Anular cualquier postDelayed heredado del codigo base que cambiaba screenState = 1 a los 2 segundos
+          c = c.replace("postDelayed({", "postDelayed({ if (screenState == 5) return@postDelayed;")
+          # Asegurar tambien que moveTimer arranque al 100% al entrar a screenState == 1
           c = re.sub(r'mgTimer\s*-=\s*\w+', 'mgTimer = 999f', c)
           c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)', 'if (false)', c)
-          # 2. Poner candado en screenState (con o sin private / : Int)
-          c, n_sc = re.subn(
-              r'(private\s+)?var\s+screenState(\s*:\s*Int)?\s*=\s*0',
-              r'var screenState: Int = 0\n        set(value) { if (field == 5 && mgActive != 0 && value != 5) return; if (value == 1) { moveTimer = maxMoveTime }; field = value }',
-              c, count=1
-          )
-          # 3. Asegurar que finishMinigame ponga mgActive = 0 ANTES de cambiar screenState
-          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n        val prevMg = mgActive; mgActive = 0")
-          print("PATCH_VERIFY_COUNT:", n_sc)
+          c = c.replace("if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }", "if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }")
           open(p, "w").write(c)
           EOF
+          
           
           
           
