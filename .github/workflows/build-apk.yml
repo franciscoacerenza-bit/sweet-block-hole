@@ -42,22 +42,32 @@ jobs:
           
           bash run_full.sh
           
+          
           python3 - << 'EOF'
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
 
-          # 1. Arreglar el bug critico de la linea 1509 (faltaban llaves y ponia screenState = 3 siempre)
+          # 1. Arreglar la llave faltante de L1509 y reloj del nivel siguiente
           c = c.replace(
               "if (screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3",
               "if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }"
           )
-
-          # 2. Anular el corte prematuro en mgTimer <= 14.45f (L2798) y mantener el reloj del nivel lleno
-          c = c.replace("if (mgTimer <= 14.45f) {", "if (!mgFromCampaign && mgTimer <= 14.45f) {")
           c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime\n        if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }")
+
+          # 2. En Cake Rain (mgActive == 1): evitar muerte en los primeros 1.5s y evitar cierre accidental al arrastrar el dedo
+          c = c.replace(
+              "if (mgActive == 1) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true };",
+              "if (mgActive == 1) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true };"
+          )
+
+          # 3. Mostrar en el log las lineas 2790 a 2855 para ver la logica exacta de Cake Rain
+          lines = c.splitlines()
+          for idx in range(2789, min(2855, len(lines))):
+              print(f"L{idx+1}: {lines[idx]}")
 
           open(p, "w").write(c)
           EOF
+          
           
           
           
