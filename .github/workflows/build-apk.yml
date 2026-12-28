@@ -18,59 +18,41 @@ jobs:
           python3 - << 'EOF'
           txt = open("full_workflow.yml").read()
           p1 = txt.find("unzip -o SweetBlockHole-CloudAPK-v4.zip")
-          p2 = txt.find("- name: Set up JDK 17")
+          p2 = txt.find("- name: Step 2A - MainActivity")
+          if p2 == -1: p2 = txt.find("- name: Set up JDK 17")
           script = "\n".join(line[10:] if line.startswith("          ") else line for line in txt[p1:p2].splitlines())
           script = script.replace("http://w3.org", "http://www." + "w3.org" + "/2000/svg")
           open("run_full.sh", "w").write(script)
           EOF
-          sed -i 's/paint.shader = RadialGradient(cxScreen, cyScreen, hr3/if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() } else if (true) { paint.shader = RadialGradient(cxScreen, cyScreen, hr3/' run_full.sh
-
-          sed -i 's/canvas.drawArc(RectF(cxScreen - hr3 \* 0.12f, cyScreen + hr3 \* 0.02f, cxScreen + hr3 \* 0.12f, cyScreen + hr3 \* 0.16f), 15f, 150f, false, paint)/canvas.drawArc(RectF(cxScreen - hr3 * 0.12f, cyScreen + hr3 * 0.02f, cxScreen + hr3 * 0.12f, cyScreen + hr3 * 0.16f), 15f, 150f, false, paint) }/' run_full.sh
-
-          sed -i 's/if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0)/if (false \&\& mgActive in 1..4 \&\& mgFromCampaign)/' run_full.sh
-          sed -i 's/if (mgActive in 1..4 && mgFromCampaign) "⏱/if (false) "⏱/' run_full.sh
-          sed -i 's/val hudTxt = if (false) "⏱/val hudTxt = if (mgFromCampaign \&\& mgActive in 1..4) "🎯 PTS $mgScore \/ 250  •  👑$curMgBest" else if (true) "⏱/' run_full.sh
-          sed -i 's/if (false && mgActive in 1..4 && mgFromCampaign)/if (mgFromCampaign \&\& mgActive in 1..4 \&\& mgWinner == 0 \&\& mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }; if (false)/' run_full.sh
-          sed -i 's/if (mgTimer <= 0f) { finishMinigame(); return }/if (false) { finishMinigame(); return }/g' run_full.sh
-          sed -i 's/if (mgActive in 1..4 && mgFromCampaign && mgWinner == 0)/if (false)/g' run_full.sh
-          sed -i 's/if (mgActive == 1 && mgWinner == 0)/if (mgActive == 1 \&\& mgWinner == 0 \&\& mgElapsed >= 0f)/' run_full.sh
-          sed -i 's/moveTimer -= safeDt/if (screenState == 1 \&\& !pauseDialogOpen) moveTimer -= safeDt/g' run_full.sh
-          sed -i 's/if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }/if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }/g' run_full.sh
-          
-
-          
-          
           bash run_full.sh
-          
-          
           python3 - << 'EOF'
+          import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
 
-          # 1. Arreglar la llave faltante de L1509 y reloj del nivel siguiente
-          c = c.replace(
-              "if (screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3",
-              "if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }"
-          )
-          c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime\n        if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }")
-
-          # 2. En Cake Rain (mgActive == 1): evitar muerte en los primeros 1.5s y evitar cierre accidental al arrastrar el dedo
-          c = c.replace(
-              "if (mgActive == 1) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true };",
-              "if (mgActive == 1) { if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true };"
+          # 1. Arreglar L1509 (poner screenState = 3 DENTRO de las llaves del if)
+          c = re.sub(
+              r'if\s*\(\s*screenState\s*==\s*1\s*&&\s*!checkAnyMovePossible\(\)\s*\)\s*if\s*\(\s*!playedCry\s*\)\s*\{\s*sound\.playWhimper\(\);\s*playedCry\s*=\s*true\s*\};\s*screenState\s*=\s*3',
+              'if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }',
+              c
           )
 
-          # 3. Mostrar en el log las lineas 2790 a 2855 para ver la logica exacta de Cake Rain
-          lines = c.splitlines()
-          for idx in range(2789, min(2855, len(lines))):
-              print(f"L{idx+1}: {lines[idx]}")
+          # 2. Quitar reloj de 15s en campana y poner meta de 250 PTS (+25 monedas)
+          c = re.sub(r'if\s*\(\s*mgActive\s+in\s+1\.\.4\s*&&\s*mgFromCampaign\s*&&\s*mgWinner\s*==\s*0\s*\)', 'if (mgFromCampaign && mgActive in 1..4 && mgWinner == 0 && mgScore >= 250) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }; if (false)', c)
+          c = c.replace('if (mgActive in 1..4 && mgFromCampaign) "⏱', 'if (mgFromCampaign && mgActive in 1..4) "🎯 PTS $mgScore / 250  •  👑$curMgBest" else if (false) "⏱')
+
+          # 3. Mantener moveTimer lleno mientras estas en minijuegos (screenState != 1)
+          c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (screenState != 1) moveTimer = maxMoveTime")
+
+          # 4. Agujero Negro 3D 100% solido con boca animada al comer y skins equipadas
+          old_3d = 'paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
+          new_3d = 'if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() } else if (true) { paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
+          c = c.replace(old_3d, new_3d, 1)
+          c = c.replace('canvas.drawArc(RectF(cxScreen - hr3 * 0.12f, cyScreen + hr3 * 0.02f, cxScreen + hr3 * 0.12f, cyScreen + hr3 * 0.16f), 15f, 150f, false, paint)\n            paint.style = Paint.Style.FILL\n        }', 'canvas.drawArc(RectF(cxScreen - hr3 * 0.12f, cyScreen + hr3 * 0.02f, cxScreen + hr3 * 0.12f, cyScreen + hr3 * 0.16f), 15f, 150f, false, paint)\n            paint.style = Paint.Style.FILL\n        } }', 1)
 
           open(p, "w").write(c)
           EOF
-          
-          
-          
-          
+      
           
           
           
