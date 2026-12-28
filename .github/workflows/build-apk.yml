@@ -43,19 +43,24 @@ jobs:
           bash run_full.sh
           
           python3 - << 'EOF'
+          import re
           p = "app/src/main/java/com/sweet/blockhole/GameView.kt"
           c = open(p).read()
-          # Candado absoluto en screenState: mientras mgActive != 0, NADIE puede sacar al jugador del minijuego
-          c = c.replace("var screenState = 0", """var screenState = 0
-              set(value) {
-                  if (field == 5 && mgActive != 0 && value != 5) return
-                  if (value == 1) { moveTimer = maxMoveTime }
-                  field = value
-              }""")
-          c = c.replace("mgActive = 0\n              if (mgFromCampaign)", "mgActive = 0\n              if (mgFromCampaign)")
-          c = c.replace("if (mgTimer <= 0f) { finishMinigame(); return }", "if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }")
+          # 1. Eliminar CUALQUIER resta o chequeo de mgTimer <= 0f en todo GameView.kt
+          c = re.sub(r'mgTimer\s*-=\s*\w+', 'mgTimer = 999f', c)
+          c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)', 'if (false)', c)
+          # 2. Poner candado en screenState (con o sin private / : Int)
+          c, n_sc = re.subn(
+              r'(private\s+)?var\s+screenState(\s*:\s*Int)?\s*=\s*0',
+              r'var screenState: Int = 0\n        set(value) { if (field == 5 && mgActive != 0 && value != 5) return; if (value == 1) { moveTimer = maxMoveTime }; field = value }',
+              c, count=1
+          )
+          # 3. Asegurar que finishMinigame ponga mgActive = 0 ANTES de cambiar screenState
+          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n        val prevMg = mgActive; mgActive = 0")
+          print("PATCH_VERIFY_COUNT:", n_sc)
           open(p, "w").write(c)
           EOF
+          
           
           
 
