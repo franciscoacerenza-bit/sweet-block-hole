@@ -102,12 +102,15 @@ jobs:
           # 3. Exigir toque dentro del boton OK para salir del cartel de bonus (solo en onTouchEvent)
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
-          # Limpiar dibujo de la perrita vieja en la primera pasada de drawGameplay (L785..L855)
+          # Limpiar TODAS las llamadas previas a drawAnimePuppy antes del HUD final (L750..L2200)
           lines_p = c.splitlines()
-          for idx in range(785, min(855, len(lines_p))):
-              if "drawAnimePuppy" in lines_p[idx] or "puppy" in lines_p[idx].lower():
-                  lines_p[idx] = "        // old pup 2d removed"
+          for idx, ln in enumerate(lines_p):
+              if "drawAnimePuppy(" in ln and "fun drawAnimePuppy" not in ln:
+                  print(f"PUP_CALL L{idx+1}: {ln.strip()}")
+                  if idx < 2200:
+                      lines_p[idx] = "        // old pup 2d removed"
           c = "\n".join(lines_p)
+          
           
           
 
