@@ -49,13 +49,10 @@ jobs:
           new_3d = 'if (bmpHoleIdle != null) { val gSc = 1f + kotlin.math.sin(holeEatPulse * Math.PI).toFloat() * 0.24f; canvas.save(); canvas.translate(cxScreen, cyScreen); canvas.scale(1.18f * gSc, 0.74f * (2f - gSc)); drawAnimeBlackHole(canvas, 0f, 0f, hr3 * 0.92f); if (holeEatPulse > 0.08f) { val mH = hr3 * (0.16f + holeEatPulse * 0.26f); paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#FF2E7E"); canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.color = Color.parseColor("#FF85B3"); canvas.drawOval(RectF(-hr3 * 0.13f, hr3 * 0.06f + mH * 0.45f, hr3 * 0.13f, hr3 * 0.06f + mH * 0.92f), paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.WHITE; canvas.drawOval(RectF(-hr3 * 0.22f, hr3 * 0.06f, hr3 * 0.22f, hr3 * 0.06f + mH), paint); paint.style = Paint.Style.FILL }; canvas.restore() }; paint.shader = RadialGradient(cxScreen, cyScreen, hr3'
           c = c.replace(old_3d, new_3d, 1)
           
-          # Candado absoluto en onDraw: mientras el minijuego de campana este activo (mgActive != 0 && mgWinner == 0), ningun timer de 2000ms puede cambiar screenState a 1
-          c = c.replace("override fun onDraw(canvas: Canvas) {", "override fun onDraw(canvas: Canvas) {\n        if (mgFromCampaign && mgActive != 0 && mgWinner == 0 && screenState == 1) { screenState = 5 }\n        if (screenState != 1) moveTimer = maxMoveTime")
-          c = c.replace("private fun finishMinigame() {", "private fun finishMinigame() {\n        mgActive = 0; moveTimer = maxMoveTime;")
-          for i, line in enumerate(c.splitlines(), 1):
-              if "screenState =" in line or "2000" in line:
-                  print(f"STATE_LINE L{i}: {line.strip()}")
-
+          # Eliminar TODAS las restas y salidas por mgTimer en ambos bloques de minijuegos (L2517 y L2650)
+          c = re.sub(r'mgTimer\s*-=\s*sDt', 'if (!mgFromCampaign) mgTimer -= sDt', c)
+          c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)\s*\{\s*finishMinigame\(\);\s*return\s*\}', 'if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }', c)
+          c = c.replace('if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }', 'if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }')
           
           
           open(p, "w").write(c)
