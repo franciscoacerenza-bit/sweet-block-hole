@@ -329,6 +329,72 @@ jobs:
           """
           c = c.replace("drawSparkles(canvas)", fever_ui + "\n        drawSparkles(canvas)", 1)
           
+
+          # 1. Ocultar intro.html (FranSoft) para que la placa navidena sea lo primero que aparezca al abrir el juego
+          ma_p = "app/src/main/java/com/sweet/blockhole/MainActivity.kt"
+          ma_c = open(ma_p).read()
+          ma_c = ma_c.replace("root.addView(introWeb)", "introWeb.visibility = View.GONE; soundEngine.bgmMode = 0; soundEngine.startBgm()")
+          open(ma_p, "w").write(ma_c)
+
+          # 2. Placa Navidena especial para Delfi y Valen al abrir el juego + boton 🎄 para volver a verla
+          c = c.replace("private var animTime = 0f", "private var showXmasCard = true\n    private var animTime = 0f", 1)
+
+          xmas_ui = """if (screenState == 0 && showXmasCard) {
+              val wfX = width.toFloat(); val hfX = height.toFloat()
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfX, intArrayOf(Color.parseColor("#09152E"), Color.parseColor("#1E3A8A"), Color.parseColor("#701A75"), Color.parseColor("#991B1B")), floatArrayOf(0f, 0.36f, 0.72f, 1f), Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfX, hfX, paint); paint.shader = null
+              for (sn in 0 until 42) {
+                  val sx = (wfX * (((sn * 41 + 17) % 96 + 2) / 100f) + kotlin.math.sin(animTime * 1.8f + sn).toFloat() * 18f)
+                  val sy = ((hfX * ((sn * 59) % 100) / 100f + animTime * (75f + (sn % 4) * 24f)) % hfX)
+                  paint.color = Color.argb(170 + (sn % 3) * 28, 255, 255, 255)
+                  canvas.drawCircle(sx, sy, if (sn % 3 == 0) 6.5f else 4f, paint)
+              }
+              val bulbCols = intArrayOf(Color.parseColor("#EF4444"), Color.parseColor("#FACC15"), Color.parseColor("#22C55E"), Color.parseColor("#38BDF8"), Color.parseColor("#F472B6"))
+              for (bi in 0 until 9) {
+                  val bx = wfX * (0.08f + bi * 0.105f); val by = hfX * 0.055f + kotlin.math.sin(bi * 0.8f).toFloat() * 12f
+                  val glow = 0.6f + 0.4f * kotlin.math.sin(animTime * 5f + bi).toFloat()
+                  paint.color = bulbCols[bi % bulbCols.size]; paint.alpha = (glow * 255).toInt()
+                  canvas.drawCircle(bx, by, 14f, paint); paint.alpha = 255
+              }
+              val cardX = RectF(wfX * 0.07f, hfX * 0.12f, wfX * 0.93f, hfX * 0.86f)
+              paint.color = Color.argb(215, 18, 24, 58); canvas.drawRoundRect(cardX, 46f, 46f, paint)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 8f; paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(cardX, 46f, 46f, paint)
+              paint.style = Paint.Style.FILL
+              val pxX = wfX * 0.5f; val pyX = hfX * 0.34f; val prX = wfX * 0.18f
+              drawKawaiiCake(canvas, wfX * 0.22f, pyX + 24f, 46f, CakeFlavor.STRAWBERRY)
+              drawKawaiiCake(canvas, wfX * 0.78f, pyX + 24f, 46f, CakeFlavor.MINT)
+              if (bmpPupHappy != null) { canvas.drawBitmap(bmpPupHappy, null, RectF(pxX - prX, pyX - prX, pxX + prX, pyX + prX), paint) }
+              // Gorrito de Papa Noel encima de la perrita
+              val hatP = Path().apply { moveTo(pxX - prX * 0.52f, pyX - prX * 0.56f); quadTo(pxX - prX * 0.05f, pyX - prX * 1.28f, pxX + prX * 0.62f, pyX - prX * 0.92f); lineTo(pxX + prX * 0.48f, pyX - prX * 0.56f); close() }
+              paint.color = Color.parseColor("#DC2626"); canvas.drawPath(hatP, paint)
+              paint.color = Color.WHITE; canvas.drawRoundRect(RectF(pxX - prX * 0.56f, pyX - prX * 0.64f, pxX + prX * 0.54f, pyX - prX * 0.46f), 16f, 16f, paint)
+              canvas.drawCircle(pxX + prX * 0.64f, pyX - prX * 0.90f, 20f, paint)
+              paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true
+              paint.textSize = (wfX * 0.064f).coerceIn(50f, 70f); paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("🎄 ¡FELIZ NAVIDAD", wfX * 0.5f, hfX * 0.53f, paint)
+              canvas.drawText("DELFI Y VALEN! 🎄", wfX * 0.5f, hfX * 0.595f, paint)
+              paint.textSize = (wfX * 0.038f).coerceIn(30f, 42f); paint.color = Color.parseColor("#FFC2DC")
+              canvas.drawText("Con Amor, Agos, Fran, Fortu y Penny", wfX * 0.5f, hfX * 0.665f, paint)
+              val btnPlayX = RectF(wfX * 0.20f, hfX * 0.72f, wfX * 0.80f, hfX * 0.815f)
+              paint.shader = LinearGradient(0f, btnPlayX.top, 0f, btnPlayX.bottom, Color.parseColor("#EF4444"), Color.parseColor("#B91C1C"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(btnPlayX, 40f, 40f, paint); paint.shader = null
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#FDE047"); canvas.drawRoundRect(btnPlayX, 40f, 40f, paint)
+              paint.style = Paint.Style.FILL; paint.textSize = (wfX * 0.052f).coerceIn(42f, 56f); paint.color = Color.WHITE
+              canvas.drawText("¡A JUGAR! 🐾", btnPlayX.centerX(), btnPlayX.centerY() + 18f, paint)
+              postInvalidateOnAnimation()
+              return
+          }
+          """
+          c = c.replace("if (screenState == 0 && showHowToPlay) {", xmas_ui + "\n        if (screenState == 0 && showHowToPlay) {", 1)
+
+          # Boton 🎄 arriba a la izquierda en el Inicio para reabrir la placa cuando quieran + toque de cierre
+          xmas_btn = 'if (screenState == 0 && !showXmasCard) { paint.style = Paint.Style.FILL; paint.color = Color.argb(175, 255, 255, 255); canvas.drawCircle(width * 0.11f, height * 0.075f, 40f, paint); paint.textAlign = Paint.Align.CENTER; paint.textSize = 42f; canvas.drawText("🎄", width * 0.11f, height * 0.075f + 15f, paint) }; '
+          c = c.replace("if (screenState == 0 && showHowToPlay) {", xmas_btn + "if (screenState == 0 && showHowToPlay) {", 1)
+
+          xmas_touch = 'if (screenState == 0 && showXmasCard && event.action == MotionEvent.ACTION_DOWN) { val wfX = width.toFloat(); val hfX = height.toFloat(); if (event.x in (wfX * 0.20f)..(wfX * 0.80f) && event.y in (hfX * 0.72f)..(hfX * 0.815f)) { showXmasCard = false; sound.playBark(); invalidate() }; return true }; if (screenState == 0 && !showXmasCard && event.action == MotionEvent.ACTION_DOWN && event.x < width * 0.20f && event.y < height * 0.13f) { showXmasCard = true; sound.playBark(); invalidate(); return true }; '
+          c = c.replace("if (screenState == 0 && showHowToPlay) {", xmas_touch + "if (screenState == 0 && showHowToPlay) {")
+
           
           
           
