@@ -85,6 +85,7 @@ jobs:
           
           open(p, "w").write(c)
           
+          
           # Asegurar MainActivity.kt completo (con boton Atras + SoundEngine.appCtx)
           open("app/src/main/java/com/sweet/blockhole/MainActivity.kt", "w").write("""package com.sweet.blockhole
           import android.app.AlertDialog
