@@ -102,9 +102,12 @@ jobs:
           # 3. Exigir toque dentro del boton OK para salir del cartel de bonus (solo en onTouchEvent)
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
+          # Forzar sticker en TODAS las sobrecargas de drawAnimePuppy e imprimir L3770..L3815
+          c = re.sub(r'(fun\s+drawAnimePuppy\s*\([^)]+\)\s*\{)', r'\1\n        val bPup = if (screenState == 3) bmpPupCry else if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (bPup != null) { paint.alpha = 255; val rr = size * 1.18f; canvas.drawBitmap(bPup, null, RectF(x - rr, y - rr, x + rr, y + rr), paint); return };', c)
+          lines_p = c.splitlines()
+          for idx in range(3770, min(3815, len(lines_p))):
+              print(f"L3780_CTX L{idx+1}: {lines_p[idx]}")
 
-          # Eliminar la perrita vieja gigante (L3782) que se dibujaba en Inicio y Tablero 2D
-          c = c.replace('if (screenState != 3) drawAnimePuppy(canvas, wf * 0.5f, hf * 0.22f, 125f, mouthOpen = false)', '// perrita vieja L3782 eliminada')
           
           
           
