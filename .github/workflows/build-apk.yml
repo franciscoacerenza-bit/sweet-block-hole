@@ -288,11 +288,11 @@ jobs:
                   lines_t[idx] = f"{indent}paint.typeface = tfBubble; {orig_call}; paint.typeface = Typeface.DEFAULT"
           c = "\n".join(lines_t)
           
+          # Agregar las formas de L normal (base abajo: derecha e izquierda, tanto cortas de 3 como largas de 4)
+          old_tpl = "PieceTemplate(listOf(0 to 0, 1 to 0, 0 to 1, 1 to 1))"
+          new_tpl = old_tpl + ",\n        PieceTemplate(listOf(0 to 0, 0 to 1, 1 to 1)),\n        PieceTemplate(listOf(1 to 0, 0 to 1, 1 to 1)),\n        PieceTemplate(listOf(0 to 0, 0 to 1, 0 to 2, 1 to 2)),\n        PieceTemplate(listOf(1 to 0, 1 to 1, 1 to 2, 0 to 2))"
+          c = c.replace(old_tpl, new_tpl, 1)
           
-          # Imprimir la definicion exacta de las plantillas de piezas en GameView.kt
-          for i, line in enumerate(c.splitlines(), 1):
-              if "PieceTemplate" in line or "templates" in line.lower():
-                  print(f"TPL L{i}: {line.strip()}")
           
           
           
