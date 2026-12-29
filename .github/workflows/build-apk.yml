@@ -103,14 +103,11 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # 1. Limpiar la silueta de la perrita vieja detras del sticker en el tablero 2D (L750..L2400)
+          # Imprimir L2280..L2365 para ubicar la perrita vieja en el tablero 2D
           lines_p = c.splitlines()
-          for idx, ln in enumerate(lines_p):
-              if "drawAnimePuppy(" in ln and "fun drawAnimePuppy" not in ln and 750 < idx < 2400:
-                  for k in range(max(0, idx - 12), idx):
-                      if "canvas.draw" in lines_p[k]:
-                          lines_p[k] = "        // old pup cleaned"
-          c = "\n".join(lines_p)
+          for idx in range(2280, min(2365, len(lines_p))):
+              print(f"PUP2D L{idx+1}: {lines_p[idx]}")
+          
 
           # 2. Game Over Cosmic Sugar Vortex con boca gigante abriendose al tragar a la perrita
           go_ui = """if (screenState == 3) {
