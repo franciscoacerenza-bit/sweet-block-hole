@@ -103,12 +103,14 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # Reemplazar el cuerpo completo de drawAnimePuppy para que SOLO dibuje el sticker limpio (0 dibujo viejo)
-          c = re.sub(
-              r'fun\s+drawAnimePuppy\s*\(\s*(\w+)\s*:\s*Canvas\s*,\s*(\w+)\s*:\s*Float\s*,\s*(\w+)\s*:\s*Float\s*,\s*(\w+)\s*:\s*Float[^)]*\)\s*\{',
-              r'fun drawAnimePuppy(\1: Canvas, \2: Float, \3: Float, \4: Float, happy: Boolean = true, mouthOpen: Boolean = false) { val bPup = if (!happy || screenState == 3) bmpPupCry else if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (bPup != null) { paint.alpha = 255; val rr = \4 * 1.18f; \1.drawBitmap(bPup, null, RectF(\2 - rr, \3 - rr, \2 + rr, \3 + rr), paint); return };',
-              c
-          )
+          # Imprimir las 12 lineas previas a cada dibujo de bmpPupHappy para eliminar el dibujo viejo que queda detras
+          lines_p = c.splitlines()
+          for idx, ln in enumerate(lines_p):
+              if "bmpPupHappy" in ln and "by lazy" not in ln and "fun drawAnimePuppy" not in ln:
+                  print(f"--- ANTES DE bmpPupHappy (L{idx+1}) ---")
+                  for k in range(max(0, idx - 12), idx + 1):
+                      print(f"L{k+1}: {lines_p[k]}")
+          
           
           
           
