@@ -88,6 +88,12 @@ jobs:
           for a, b in [(194, 220), (4750, 4775)]:
               for idx in range(a, min(b, len(lines))):
                   print(f"DBG L{idx+1}: {lines[idx]}")
+
+          # Reemplazar TODAS las copias (sin limite) de muerte por bomba en Cake Rain en campana
+          c = c.replace('mgCombo = 0; mgWinner = 2', 'if (mgFromCampaign && mgActive == 1) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0) } else { mgCombo = 0; mgWinner = 2 }')
+          c = c.replace('if (mgFromCampaign && !userExit && mgWinner == 0 && mgScore < 250) return', 'if (mgFromCampaign && !userExit && mgScore < 250) return')
+          
+
           
           
           open(p, "w").write(c)
