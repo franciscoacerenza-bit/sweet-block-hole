@@ -93,7 +93,10 @@ jobs:
           c = c.replace('mgCombo = 0; mgWinner = 2', 'if (mgFromCampaign && mgActive == 1) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0) } else { mgCombo = 0; mgWinner = 2 }')
           c = c.replace('if (mgFromCampaign && !userExit && mgWinner == 0 && mgScore < 250) return', 'if (mgFromCampaign && !userExit && mgScore < 250) return')
           
-
+          # Candado directo en L211 (score += mgScore; mgActive = 0): imposible salir en campana antes de 250 PTS o 45s salvo tocando EXIT
+          c = c.replace("score += mgScore; mgActive = 0", "if (mgFromCampaign && mgScore < 250 && mgElapsed < 45f) return; score += mgScore; mgActive = 0")
+          c = c.replace("event.y < hfM * 0.09f) { finishMinigame(", "event.y < hfM * 0.09f) { mgElapsed = 99f; finishMinigame(")
+          
           
           
           open(p, "w").write(c)
