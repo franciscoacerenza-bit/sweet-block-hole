@@ -103,6 +103,86 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
+          # 1. Limpiar halo viejo detras de la perrita en el tablero principal
+          c = re.sub(r'paint\.color\s*=\s*Color\.argb\(90,\s*255,\s*255,\s*255\);\s*canvas\.drawCircle\(px,\s*py,\s*pSize\s*\*\s*1\.12f,\s*paint\)', '// halo viejo eliminado', c)
+
+          # 2. Renovar pantalla Game Over (Opcion 1: Cosmic Sugar Vortex + Agujero Sticker + Perrita llorando + Botones XL REINTENTAR e INICIO)
+          go_ui = """if (screenState == 3) {
+              val wfG = width.toFloat(); val hfG = height.toFloat()
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfG, intArrayOf(Color.parseColor("#0A031C"), Color.parseColor("#240B4C"), Color.parseColor("#581C87"), Color.parseColor("#831843")), floatArrayOf(0f, 0.38f, 0.75f, 1f), Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfG, hfG, paint); paint.shader = null
+              for (st in 0 until 28) {
+                  val sx = wfG * (((st * 37 + 13) % 94 + 3) / 100f)
+                  val sy = hfG * (((st * 53 + 19) % 92 + 4) / 100f)
+                  val tw = (0.45f + 0.55f * kotlin.math.sin(animTime * 3.2f + st).toFloat())
+                  paint.color = Color.argb((tw * 210).toInt(), 255, 255, 255)
+                  canvas.drawCircle(sx, sy, if (st % 4 == 0) 4.2f else 2.4f, paint)
+              }
+              val vx = wfG * 0.44f; val vy = hfG * 0.51f
+              paint.style = Paint.Style.STROKE
+              for (orIdx in 1..3) {
+                  val rX = wfG * (0.19f + orIdx * 0.085f); val rY = rX * 0.62f
+                  paint.strokeWidth = 4.5f; paint.color = Color.argb(145 - orIdx * 28, 244, 114, 182)
+                  canvas.save(); canvas.translate(vx, vy); canvas.rotate(-14f + kotlin.math.sin(animTime + orIdx).toFloat() * 4f)
+                  canvas.drawOval(RectF(-rX, -rY, rX, rY), paint); canvas.restore()
+              }
+              paint.style = Paint.Style.FILL
+              for (ckIdx in 0 until 5) {
+                  val ang = animTime * (1.1f + ckIdx * 0.14f) + ckIdx * 1.25f
+                  val dist = wfG * (0.24f + (ckIdx % 3) * 0.065f)
+                  val ckx = vx + kotlin.math.cos(ang).toFloat() * dist
+                  val cky = vy + kotlin.math.sin(ang).toFloat() * dist * 0.62f
+                  drawKawaiiCake(canvas, ckx, cky, 34f, CakeFlavor.values()[ckIdx % CakeFlavor.values().size])
+              }
+              drawAnimeBlackHole(canvas, vx, vy, wfG * 0.175f)
+              val bobY = kotlin.math.sin(animTime * 3.4f).toFloat() * 14f
+              val pupX = wfG * 0.76f; val pupY = hfG * 0.53f + bobY
+              canvas.save(); canvas.translate(pupX, pupY); canvas.rotate(-10f + kotlin.math.sin(animTime * 2.5f).toFloat() * 6f)
+              drawAnimePuppy(canvas, 0f, 0f, wfG * 0.145f, false); canvas.restore()
+              paint.color = Color.parseColor("#38BDF8")
+              for (td in 0..2) {
+                  val dropP = ((animTime * 1.6f + td * 0.33f) % 1f)
+                  canvas.drawCircle(pupX - 24f + td * 18f, pupY + 38f + dropP * 95f, 7f * (1f - dropP * 0.4f), paint)
+              }
+              val banR = RectF(wfG * 0.07f, hfG * 0.10f, wfG * 0.93f, hfG * 0.25f)
+              paint.shader = LinearGradient(0f, banR.top, 0f, banR.bottom, Color.parseColor("#FF2E7E"), Color.parseColor("#9D174D"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(banR, 38f, 38f, paint); paint.shader = null
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#FDE047")
+              canvas.drawRoundRect(banR, 38f, 38f, paint); paint.style = Paint.Style.FILL
+              val isEs = (lang == 1)
+              val titleGo = if (isEs) "FIN DEL JUEGO" else "GAME OVER"
+              paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true; paint.textSize = (wfG * 0.088f).coerceIn(68f, 96f)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 10f; paint.color = Color.parseColor("#3D0A24")
+              canvas.drawText(titleGo, wfG * 0.5f, hfG * 0.192f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+              canvas.drawText(titleGo, wfG * 0.5f, hfG * 0.192f, paint)
+              val statR = RectF(wfG * 0.10f, hfG * 0.27f, wfG * 0.90f, hfG * 0.35f)
+              paint.color = Color.argb(185, 22, 9, 54); canvas.drawRoundRect(statR, 28f, 28f, paint)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#F472B6"); canvas.drawRoundRect(statR, 28f, 28f, paint)
+              paint.style = Paint.Style.FILL; paint.textSize = (wfG * 0.044f).coerceIn(36f, 48f); paint.color = Color.parseColor("#FDE047")
+              val stTxt = if (isEs) "NIVEL $level  •  PUNTOS $score  •  👑 $bestScore" else "LEVEL $level  •  SCORE $score  •  👑 $bestScore"
+              canvas.drawText(stTxt, wfG * 0.5f, hfG * 0.322f, paint)
+              val btnRetry = RectF(wfG * 0.08f, hfG * 0.77f, wfG * 0.56f, hfG * 0.875f)
+              paint.shader = LinearGradient(0f, btnRetry.top, 0f, btnRetry.bottom, Color.parseColor("#34D399"), Color.parseColor("#059669"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(btnRetry, 38f, 38f, paint); paint.shader = null
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawRoundRect(btnRetry, 38f, 38f, paint)
+              paint.style = Paint.Style.FILL; paint.textSize = (wfG * 0.052f).coerceIn(42f, 56f); paint.color = Color.WHITE
+              canvas.drawText(if (isEs) "REINTENTAR" else "RETRY", btnRetry.centerX(), btnRetry.centerY() + 18f, paint)
+              val btnHome = RectF(wfG * 0.60f, hfG * 0.77f, wfG * 0.92f, hfG * 0.875f)
+              paint.shader = LinearGradient(0f, btnHome.top, 0f, btnHome.bottom, Color.parseColor("#A855F7"), Color.parseColor("#6D28D9"), Shader.TileMode.CLAMP)
+              canvas.drawRoundRect(btnHome, 38f, 38f, paint); paint.shader = null
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawRoundRect(btnHome, 38f, 38f, paint)
+              paint.style = Paint.Style.FILL; paint.textSize = (wfG * 0.048f).coerceIn(38f, 52f); paint.color = Color.WHITE
+              canvas.drawText(if (isEs) "INICIO" else "HOME", btnHome.centerX(), btnHome.centerY() + 17f, paint)
+              return
+          }
+          """
+          c = c.replace("if (screenState == 3) {", go_ui + "\n        if (screenState == 3) {", 1)
+          go_touch = 'if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) { val wfG = width.toFloat(); val hfG = height.toFloat(); if (event.y in (hfG * 0.77f)..(hfG * 0.875f)) { if (event.x in (wfG * 0.08f)..(wfG * 0.56f)) { loseCutsceneTimer = 0f; startNewGame(); return true }; if (event.x in (wfG * 0.60f)..(wfG * 0.92f)) { loseCutsceneTimer = 0f; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } } }; '
+          c = c.replace("if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {", go_touch + "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {")
+
+          
           
           
           
