@@ -221,16 +221,20 @@ jobs:
           go_touch = 'if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) { val wfG = width.toFloat(); val hfG = height.toFloat(); if (event.y in (hfG * 0.77f)..(hfG * 0.875f)) { if (event.x in (wfG * 0.08f)..(wfG * 0.56f)) { loseCutsceneTimer = 0f; startNewGame(); return true }; if (event.x in (wfG * 0.60f)..(wfG * 0.92f)) { loseCutsceneTimer = 0f; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } } }; '
           c = c.replace("if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {", go_touch + "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {")
           
-          # 1. Agregar permiso VIBRATE en AndroidManifest.xml
+          # 1. Asegurar permiso VIBRATE en AndroidManifest.xml
           mf_p = "app/src/main/AndroidManifest.xml"
           mf = open(mf_p).read()
-          if "android.permission.VIBRATE" not in mf:
-              mf = mf.replace("<application", '<uses-permission android:name="android.permission.VIBRATE"/>\n    <application', 1)
+          if "VIBRATE" not in mf:
+              mf = mf.replace("<manifest", '<manifest xmlns:android="http://android.com"', 1) if "xmlns:android" not in mf else mf
+              mf = mf.replace(">", '>\n    <uses-permission android:name="android.permission.VIBRATE"/>', 1)
               open(mf_p, "w").write(mf)
 
-          # 2. Agregar helper de vibracion y pulso en los ultimos 5 segundos (al compas del recuadro rojo, incluso en Zona 3D)
+          # 2. Vibracion dual garantizada (HapticFeedback nativo + Vibrator USAGE_GAME)
           vib_fn = """private var lastWarnSec = 6
               private fun doVibrate(ms: Long) {
+                  try {
+                      performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING or android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING)
+                  } catch (_: Exception) {}
                   try {
                       val v = if (android.os.Build.VERSION.SDK_INT >= 31) {
                           (context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
@@ -239,7 +243,9 @@ jobs:
                           context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
                       }
                       if (android.os.Build.VERSION.SDK_INT >= 26) {
-                          v?.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                          val aa = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build()
+                          @Suppress("DEPRECATION")
+                          v?.vibrate(android.os.VibrationEffect.createOneShot(ms, 255), aa)
                       } else {
                           @Suppress("DEPRECATION")
                           v?.vibrate(ms)
@@ -249,16 +255,15 @@ jobs:
               private var animTime = 0f"""
           c = c.replace("private var animTime = 0f", vib_fn, 1)
 
-          # Disparar vibracion corta al compas de cada segundo (5, 4, 3, 2, 1) cuando moveTimer <= 5f
+          # 3. Pulso de aviso en los ultimos 5 segundos (5, 4, 3, 2, 1) al compas del recuadro rojo
           c = c.replace(
               "if (moveTimer <= 0f)",
-              "if (screenState == 1 && moveTimer in 0.01f..5.0f) { val secNow = kotlin.math.ceil(moveTimer).toInt(); if (secNow < lastWarnSec) { lastWarnSec = secNow; doVibrate(90L) } } else if (moveTimer > 5.0f) { lastWarnSec = 6 }; if (moveTimer <= 0f)"
+              "if (screenState == 1 && moveTimer in 0.01f..5.0f) { val secNow = kotlin.math.ceil(moveTimer).toInt(); if (secNow < lastWarnSec) { lastWarnSec = secNow; doVibrate(110L) } } else if (moveTimer > 5.0f) { lastWarnSec = 6 }; if (moveTimer <= 0f)"
           )
 
-          # 3. Vibracion corta (140ms) al tocar una bomba en los minijuegos
-          c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(140L); mgPopTxt = "💥 BOOM!"')
-          c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(140L); mgPopTxt = "💥 -25 PTS!"')
-
+          # 4. Vibracion corta (160ms) al tocar una bomba en cualquier minijuego
+          c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(160L); mgPopTxt = "💥 BOOM!"')
+          c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(160L); mgPopTxt = "💥 -25 PTS!"')
           
           
           
