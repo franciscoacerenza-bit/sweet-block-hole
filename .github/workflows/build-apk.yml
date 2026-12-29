@@ -221,6 +221,43 @@ jobs:
           go_touch = 'if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) { val wfG = width.toFloat(); val hfG = height.toFloat(); if (event.y in (hfG * 0.77f)..(hfG * 0.875f)) { if (event.x in (wfG * 0.08f)..(wfG * 0.56f)) { loseCutsceneTimer = 0f; startNewGame(); return true }; if (event.x in (wfG * 0.60f)..(wfG * 0.92f)) { loseCutsceneTimer = 0f; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } } }; '
           c = c.replace("if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {", go_touch + "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {")
           
+          # 1. Agregar permiso VIBRATE en AndroidManifest.xml
+          mf_p = "app/src/main/AndroidManifest.xml"
+          mf = open(mf_p).read()
+          if "android.permission.VIBRATE" not in mf:
+              mf = mf.replace("<application", '<uses-permission android:name="android.permission.VIBRATE"/>\n    <application', 1)
+              open(mf_p, "w").write(mf)
+
+          # 2. Agregar helper de vibracion y pulso en los ultimos 5 segundos (al compas del recuadro rojo, incluso en Zona 3D)
+          vib_fn = """private var lastWarnSec = 6
+              private fun doVibrate(ms: Long) {
+                  try {
+                      val v = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                          (context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+                      } else {
+                          @Suppress("DEPRECATION")
+                          context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+                      }
+                      if (android.os.Build.VERSION.SDK_INT >= 26) {
+                          v?.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                      } else {
+                          @Suppress("DEPRECATION")
+                          v?.vibrate(ms)
+                      }
+                  } catch (_: Exception) {}
+              }
+              private var animTime = 0f"""
+          c = c.replace("private var animTime = 0f", vib_fn, 1)
+
+          # Disparar vibracion corta al compas de cada segundo (5, 4, 3, 2, 1) cuando moveTimer <= 5f
+          c = c.replace(
+              "if (moveTimer <= 0f)",
+              "if (screenState == 1 && moveTimer in 0.01f..5.0f) { val secNow = kotlin.math.ceil(moveTimer).toInt(); if (secNow < lastWarnSec) { lastWarnSec = secNow; doVibrate(90L) } } else if (moveTimer > 5.0f) { lastWarnSec = 6 }; if (moveTimer <= 0f)"
+          )
+
+          # 3. Vibracion corta (140ms) al tocar una bomba en los minijuegos
+          c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(140L); mgPopTxt = "💥 BOOM!"')
+          c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(140L); mgPopTxt = "💥 -25 PTS!"')
 
           
           
