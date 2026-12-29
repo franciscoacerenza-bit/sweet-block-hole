@@ -294,6 +294,40 @@ jobs:
           c = c.replace(old_tpl, new_tpl, 1)
           
           
+          # Barra de Sweet Fever x3 agrandada con latido rítmico y degradado neón encima del tablero
+          fever_ui = """if (screenState == 1 && zoom3D < 0.2f && feverTimer > 0f) {
+              val wfF = width.toFloat()
+              val pulseF = 1f + kotlin.math.sin(animTime * 11f).toFloat() * 0.055f
+              val barW = wfF * 0.72f
+              val barH = 38f
+              val fCy = boardTop - 26f
+              canvas.save()
+              canvas.translate(wfF * 0.5f, fCy)
+              canvas.scale(pulseF, pulseF)
+              val outerR = RectF(-barW * 0.5f, -barH * 0.5f, barW * 0.5f, barH * 0.5f)
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.color = Color.argb(140, 255, 46, 126)
+              canvas.drawRoundRect(RectF(outerR.left - 8f, outerR.top - 8f, outerR.right + 8f, outerR.bottom + 8f), 26f, 26f, paint)
+              paint.color = Color.parseColor("#1E0944")
+              canvas.drawRoundRect(outerR, 20f, 20f, paint)
+              val pctF = (feverTimer / 6.5f).coerceIn(0f, 1f)
+              if (pctF > 0.02f) {
+                  val fillR = RectF(outerR.left + 4f, outerR.top + 4f, outerR.left + 4f + (barW - 8f) * pctF, outerR.bottom - 4f)
+                  paint.shader = LinearGradient(fillR.left, 0f, fillR.right, 0f, intArrayOf(Color.parseColor("#FF2E7E"), Color.parseColor("#FACC15"), Color.parseColor("#34D399")), null, Shader.TileMode.CLAMP)
+                  canvas.drawRoundRect(fillR, 16f, 16f, paint); paint.shader = null
+              }
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 4.5f; paint.color = Color.parseColor("#FDE047")
+              canvas.drawRoundRect(outerR, 20f, 20f, paint)
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true
+              paint.textSize = 26f
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#3D0A24")
+              canvas.drawText("🔥 SWEET FEVER x3 🔥", 0f, 9f, paint)
+              paint.style = Paint.Style.FILL; paint.color = Color.WHITE
+              canvas.drawText("🔥 SWEET FEVER x3 🔥", 0f, 9f, paint)
+              canvas.restore()
+          }
+          """
+          c = c.replace("drawSparkles(canvas)", fever_ui + "\n        drawSparkles(canvas)", 1)
           
           
           
