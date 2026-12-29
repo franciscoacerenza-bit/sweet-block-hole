@@ -50,7 +50,8 @@ jobs:
           c = c.replace(old_3d, new_3d, 1)
           
           # Eliminar TODAS las restas y salidas por mgTimer en ambos bloques de minijuegos (L2517 y L2650)
-          c = re.sub(r'mgTimer\s*-=\s*sDt', 'if (!mgFromCampaign) mgTimer -= sDt', c)
+          c = re.sub(r'mgTimer\s*-=\s*\w+', 'if (!mgFromCampaign) mgTimer -= dt', c)
+          
           c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)\s*\{\s*finishMinigame\(\);\s*return\s*\}', 'if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }', c)
           c = c.replace('if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }', 'if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }')
           
