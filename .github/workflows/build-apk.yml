@@ -75,11 +75,10 @@ jobs:
               'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true }'
           )
           
-          # Solucion definitiva: reiniciar mgElapsed = 0f al iniciar cada minijuego y bloquear salida automatica antes de 250 PTS / 60s
-          c = c.replace("mgActive = id;", "mgActive = id; mgElapsed = 0f; mgWinner = 0; mgScore = 0;")
-          c = c.replace("score += mgScore; mgActive = 0", "if (mgFromCampaign && mgScore < 250 && mgElapsed < 60f) return; score += mgScore; mgActive = 0")
-          c = c.replace("event.y < hfM * 0.09f) { finishMinigame();", "event.y < hfM * 0.09f) { mgElapsed = 999f; finishMinigame();")
-
+          # Candado absoluto en screenState: mientras mgFromCampaign sea true y mgScore < 250, NADIE puede cambiar screenState fuera de 5
+          c = c.replace("var screenState = 0", "var screenState = 0\n        set(value) { if (field == 5 && mgFromCampaign && mgActive != 0 && mgScore < 250 && value != 5) return; if (value == 1) moveTimer = maxMoveTime; field = value }")
+          c = c.replace("event.y < hfM * 0.09f) { finishMinigame();", "event.y < hfM * 0.09f) { mgFromCampaign = false; finishMinigame();")
+         
           
           
           
