@@ -221,13 +221,13 @@ jobs:
           go_touch = 'if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) { val wfG = width.toFloat(); val hfG = height.toFloat(); if (event.y in (hfG * 0.77f)..(hfG * 0.875f)) { if (event.x in (wfG * 0.08f)..(wfG * 0.56f)) { loseCutsceneTimer = 0f; startNewGame(); return true }; if (event.x in (wfG * 0.60f)..(wfG * 0.92f)) { loseCutsceneTimer = 0f; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } } }; '
           c = c.replace("if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {", go_touch + "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {")
           
-          # 1. Asegurar permiso VIBRATE en AndroidManifest.xml
+          # 1. Asegurar permiso VIBRATE dentro de <manifest> en AndroidManifest.xml
           mf_p = "app/src/main/AndroidManifest.xml"
           mf = open(mf_p).read()
-          if "VIBRATE" not in mf:
-              mf = mf.replace("<manifest", '<manifest xmlns:android="http://android.com"', 1) if "xmlns:android" not in mf else mf
-              mf = mf.replace(">", '>\n    <uses-permission android:name="android.permission.VIBRATE"/>', 1)
+          if "android.permission.VIBRATE" not in mf:
+              mf = mf.replace("</manifest>", '    <uses-permission android:name="android.permission.VIBRATE"/>\n</manifest>', 1)
               open(mf_p, "w").write(mf)
+          
 
           # 2. Vibracion dual garantizada (HapticFeedback nativo + Vibrator USAGE_GAME)
           vib_fn = """private var lastWarnSec = 6
