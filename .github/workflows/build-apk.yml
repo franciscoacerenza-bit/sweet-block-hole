@@ -83,15 +83,22 @@ jobs:
           c = c.replace("mgScore < 250", "mgScore < 2500")
           c = c.replace("mgScore >= 250", "mgScore >= 2500")
           c = c.replace("/ 250 ", "/ 2500 ")
-          # 2. Al llegar a 2500 PTS: mostrar cartel celebratorio BONUS CLEAR! +25 monedas y esperar toque para continuar
+          # 1. Al llegar a 2500 PTS: pausar minijuego con mgWinner = 1 en vez de cerrar directo
           c = c.replace(
-              "if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 2500) { sweetCoins += 25; sound.playClear(2); finishMinigame(); return }",
-              "if (screenState == 5 && mgFromCampaign && mgWinner == 0 && mgScore >= 2500) { mgWinner = 1; sweetCoins += 25; sound.playClear(2); try { context.getSharedPreferences(\"sbh_save\", android.content.Context.MODE_PRIVATE).edit().putInt(\"coins\", sweetCoins).apply() } catch (_: Exception) {} }"
+              "sweetCoins += 25; sound.playClear(2); finishMinigame(); return",
+              'if (mgWinner == 0) { mgWinner = 1; sweetCoins += 25; sound.playClear(2); try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("coins", sweetCoins).apply() } catch (_: Exception) {} }'
           )
+
+          # 2. Dibujar cartel BONUS CLEAR + boton OK encima del minijuego antes del return de drawMinigamesAll
+          bonus_ui = 'if (screenState == 5 && mgFromCampaign && mgWinner == 1) { val wfB = width.toFloat(); val hfB = height.toFloat(); paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL; paint.color = Color.argb(195, 14, 7, 38); canvas.drawRect(0f, 0f, wfB, hfB, paint); val cardR = RectF(wfB * 0.08f, hfB * 0.33f, wfB * 0.92f, hfB * 0.67f); paint.color = Color.parseColor("#24104F"); canvas.drawRoundRect(cardR, 42f, 42f, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(cardR, 42f, 42f, paint); paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true; paint.textSize = (wfB * 0.068f).coerceIn(56f, 76f); paint.color = Color.parseColor("#FDE047"); canvas.drawText("🎉 BONUS CLEAR!", wfB * 0.5f, hfB * 0.425f, paint); paint.textSize = (wfB * 0.056f).coerceIn(46f, 64f); paint.color = Color.parseColor("#6EE7B7"); canvas.drawText("+25 🪙 COINS!", wfB * 0.5f, hfB * 0.495f, paint); val okR = RectF(wfB * 0.25f, hfB * 0.545f, wfB * 0.75f, hfB * 0.635f); paint.color = Color.parseColor("#10B981"); canvas.drawRoundRect(okR, 36f, 36f, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE; canvas.drawRoundRect(okR, 36f, 36f, paint); paint.style = Paint.Style.FILL; paint.textSize = (wfB * 0.058f).coerceIn(48f, 66f); paint.color = Color.WHITE; canvas.drawText("OK", wfB * 0.5f, hfB * 0.608f, paint) }'
           c = c.replace(
-              "drawSparkles(canvas)",
-              "drawSparkles(canvas); if (screenState == 5 && mgFromCampaign && mgWinner == 1) { val wfB = width.toFloat(); val hfB = height.toFloat(); paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL; paint.color = Color.argb(185, 14, 7, 38); canvas.drawRect(0f, 0f, wfB, hfB, paint); val cardR = RectF(wfB * 0.08f, hfB * 0.36f, wfB * 0.92f, hfB * 0.62f); paint.color = Color.parseColor(\"#24104F\"); canvas.drawRoundRect(cardR, 42f, 42f, paint); paint.style = Paint.Style.STROKE; paint.strokeWidth = 7f; paint.color = Color.parseColor(\"#34D399\"); canvas.drawRoundRect(cardR, 42f, 42f, paint); paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true; paint.textSize = (wfB * 0.068f).coerceIn(58f, 76f); paint.color = Color.parseColor(\"#FDE047\"); canvas.drawText(\"🎉 BONUS CLEAR!\", wfB * 0.5f, hfB * 0.45f, paint); paint.textSize = (wfB * 0.056f).coerceIn(48f, 64f); paint.color = Color.parseColor(\"#6EE7B7\"); canvas.drawText(\"+25 🪙 COINS!\", wfB * 0.5f, hfB * 0.515f, paint); paint.textSize = (wfB * 0.036f).coerceIn(32f, 42f); paint.color = Color.WHITE; canvas.drawText(\"TAP TO CONTINUE\", wfB * 0.5f, hfB * 0.575f, paint) }"
+              "if (screenState == 4 || screenState == 5) { drawMinigamesAll(canvas); return }",
+              "if (screenState == 4 || screenState == 5) { drawMinigamesAll(canvas); " + bonus_ui + "; return }"
           )
+
+          # 3. Exigir toque dentro del boton OK para salir del cartel de bonus
+          ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
+          c = c.replace("if (screenState == 5) {", "if (screenState == 5) { " + ok_touch)
           
           
           
