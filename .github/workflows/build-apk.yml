@@ -289,6 +289,12 @@ jobs:
           c = "\n".join(lines_t)
           
           
+          # Agregar las 2 formas de L normal (base abajo: L derecha y J / L izquierda) a las plantillas de piezas
+          c = re.sub(
+              r'(PieceTemplate\s*\(\s*listOf\s*\(\s*0\s*to\s*0\s*,\s*1\s*to\s*0\s*,\s*0\s*to\s*1\s*,\s*0\s*to\s*2\s*\)\s*\))',
+              r'\1, PieceTemplate(listOf(0 to 0, 0 to 1, 0 to 2, 1 to 2)), PieceTemplate(listOf(1 to 0, 1 to 1, 1 to 2, 0 to 2))',
+              c
+          )
           
           
           
