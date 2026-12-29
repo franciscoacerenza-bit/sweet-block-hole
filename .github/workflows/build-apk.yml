@@ -56,16 +56,24 @@ jobs:
           c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)\s*\{\s*finishMinigame\(\);\s*return\s*\}', 'if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }', c)
           c = c.replace('if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }', 'if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }')
           
+          
           # 1. Arreglar L1509 (poner llaves alrededor de screenState = 3)
-          c = c.replace("if (screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3", "if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }")
-          # 2. En Cake Rain (L2653): exigir mgWinner == 0, escudo de 2s al inicio y evitar cierre accidental al tocar una bomba en campana
-          c = c.replace("if (mgActive == 1) {", "if (mgActive == 1 && mgWinner == 0) {", 1)
-          c = c.replace("} else {\n                        mgCombo = 0; mgWinner = 2\n                        mgPopTxt = \"💥 BOOM!\"", "} else if (mgElapsed > 2.0f) {\n                        if (mgFromCampaign) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0); mgPopTxt = \"💥 -25 PTS!\"; mgPopX = o[0]; mgPopY = 0.72f; mgPopTimer = 0.9f; sound.playWhimper() } else { mgCombo = 0; mgWinner = 2; mgPopTxt = \"💥 BOOM!\"")
-          c = c.replace("sound.playWhimper()\n                    }", "sound.playWhimper() }\n                    }", 1)
-
-          lines = c.splitlines()
-          for idx in range(2514, min(2655, len(lines))):
-              print(f"L{idx+1}: {lines[idx]}")
+          c = re.sub(
+              r'if\s*\(\s*screenState\s*==\s*1\s*&&\s*!checkAnyMovePossible\(\)\s*\)\s*if\s*\(\s*!playedCry\s*\)\s*\{\s*sound\.playWhimper\(\);\s*playedCry\s*=\s*true\s*\};\s*screenState\s*=\s*3',
+              'if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }',
+              c
+          )
+          # 2. En Cake Rain (L2675): en campana una bomba resta -25 PTS en lugar de poner mgWinner = 2
+          c = c.replace(
+              'mgCombo = 0; mgWinner = 2',
+              'if (mgFromCampaign && mgActive == 1) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0) } else { mgCombo = 0; mgWinner = 2 }',
+              1
+          )
+          # 3. Evitar que cualquier toque accidental cierre el minijuego antes de que baje mgPopTimer
+          c = c.replace(
+              'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN) finishMinigame(); return true }',
+              'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true }'
+          )
           
           
           
