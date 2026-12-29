@@ -265,31 +265,34 @@ jobs:
           c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(160L); mgPopTxt = "💥 BOOM!"')
           c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(160L); mgPopTxt = "💥 -25 PTS!"')
           
-          # Tipografia estilo Bubble Gum / Nube inflada con brillo glaseado para el titulo Sweet Block Hole en el Inicio
-          bubble_title = """val tfBubble = Typeface.create("sans-serif-rounded", Typeface.BOLD)
-              paint.typeface = tfBubble; paint.isFakeBoldText = true
-              paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND
-              val titleSbh = "Sweet Block Hole"
-              val bSize = (wf * 0.104f).coerceIn(78f, 114f)
-              paint.textSize = bSize; paint.textAlign = Paint.Align.CENTER
-              // 1. Sombra profunda inferior (relieve 3D)
-              paint.style = Paint.Style.STROKE; paint.strokeWidth = 26f; paint.color = Color.parseColor("#3D0A24")
-              canvas.drawText(titleSbh, wf * 0.5f, hf * 0.38f + 10f, paint)
-              // 2. Borde grueso blanco tipo nube / sticker
-              paint.strokeWidth = 22f; paint.color = Color.WHITE
-              canvas.drawText(titleSbh, wf * 0.5f, hf * 0.38f, paint)
-              // 3. Contorno fucsia oscuro para inflar las curvas
-              paint.strokeWidth = 11f; paint.color = Color.parseColor("#AD1457")
-              canvas.drawText(titleSbh, wf * 0.5f, hf * 0.38f, paint)
-              // 4. Relleno degradado chicle rosa-crema
-              paint.style = Paint.Style.FILL
-              paint.shader = LinearGradient(0f, hf * 0.31f, 0f, hf * 0.40f, Color.parseColor("#FF85B3"), Color.parseColor("#FF2E7E"), Shader.TileMode.CLAMP)
-              canvas.drawText(titleSbh, wf * 0.5f, hf * 0.38f, paint); paint.shader = null
-              // 5. Brillo especular suave arriba (efecto caramelo inflado)
-              paint.color = Color.argb(145, 255, 255, 255)
-              canvas.drawText(titleSbh, wf * 0.5f, hf * 0.38f - 4f, paint)
-              paint.strokeJoin = Paint.Join.MITER; paint.strokeCap = Paint.Cap.BUTT"""
-          c = c.replace('canvas.drawText("Sweet Block Hole", wf * 0.5f, hf * 0.38f, paint)', bubble_title)
+          # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) y aplicarla al titulo del Inicio
+          import urllib.request
+          os.makedirs("app/src/main/assets", exist_ok=True)
+          try:
+              urllib.request.urlretrieve("https://github.com", "app/src/main/assets/bubble.ttf")
+          except Exception:
+              pass
+
+          c = c.replace(
+              "private var animTime = 0f",
+              'private val tfBubble: Typeface by lazy { try { Typeface.createFromAsset(context.assets, "bubble.ttf") } catch (_: Exception) { Typeface.create("sans-serif-rounded", Typeface.BOLD) } }\n    private var animTime = 0f',
+              1
+          )
+
+          # Aplicar tfBubble + borde nube blanco en el titulo de la pantalla de inicio (L517..L670)
+          lines_t = c.splitlines()
+          for idx in range(515, min(675, len(lines_t))):
+              if "Sweet Block Hole" in lines_t[idx] and "canvas.drawText" in lines_t[idx]:
+                  indent = lines_t[idx][:len(lines_t[idx]) - len(lines_t[idx].lstrip())]
+                  orig_call = lines_t[idx].strip()
+                  lines_t[idx] = (
+                      f"{indent}paint.typeface = tfBubble; paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND; "
+                      f"paint.style = Paint.Style.STROKE; paint.strokeWidth = 22f; paint.color = Color.WHITE; {orig_call}; "
+                      f"paint.strokeWidth = 10f; paint.color = Color.parseColor(\"#AD1457\"); {orig_call}; "
+                      f"paint.style = Paint.Style.FILL; paint.color = Color.parseColor(\"#FF2E7E\"); {orig_call}; "
+                      f"paint.typeface = Typeface.DEFAULT; paint.strokeJoin = Paint.Join.MITER; paint.strokeCap = Paint.Cap.BUTT"
+                  )
+          c = "\n".join(lines_t)
           
           
           
