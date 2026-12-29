@@ -266,12 +266,13 @@ jobs:
           c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(160L); mgPopTxt = "💥 -25 PTS!"')
           
           # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) y aplicarla al titulo del Inicio
-          import urllib.request
+          import os, urllib.request
           os.makedirs("app/src/main/assets", exist_ok=True)
           try:
-              urllib.request.urlretrieve("https://github.com", "app/src/main/assets/bubble.ttf")
+              urllib.request.urlretrieve("https://githubusercontent.com", "app/src/main/assets/bubble.ttf")
           except Exception:
               pass
+          
 
           c = c.replace(
               "private var animTime = 0f",
