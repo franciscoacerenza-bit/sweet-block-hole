@@ -63,7 +63,10 @@ jobs:
           c = c.replace("} else {\n                        mgCombo = 0; mgWinner = 2\n                        mgPopTxt = \"💥 BOOM!\"", "} else if (mgElapsed > 2.0f) {\n                        if (mgFromCampaign) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0); mgPopTxt = \"💥 -25 PTS!\"; mgPopX = o[0]; mgPopY = 0.72f; mgPopTimer = 0.9f; sound.playWhimper() } else { mgCombo = 0; mgWinner = 2; mgPopTxt = \"💥 BOOM!\"")
           c = c.replace("sound.playWhimper()\n                    }", "sound.playWhimper() }\n                    }", 1)
 
-
+          lines = c.splitlines()
+          for idx in range(2514, min(2655, len(lines))):
+              print(f"L{idx+1}: {lines[idx]}")
+          
           
           
           open(p, "w").write(c)
