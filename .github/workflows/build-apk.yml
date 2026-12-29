@@ -102,11 +102,13 @@ jobs:
           # 3. Exigir toque dentro del boton OK para salir del cartel de bonus (solo en onTouchEvent)
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
-          
-          # Imprimir L2280..L2365 para ubicar la perrita vieja en el tablero 2D
+          # Limpiar dibujo de la perrita vieja en la primera pasada de drawGameplay (L785..L855)
           lines_p = c.splitlines()
-          for idx in range(2280, min(2365, len(lines_p))):
-              print(f"PUP2D L{idx+1}: {lines_p[idx]}")
+          for idx in range(785, min(855, len(lines_p))):
+              if "drawAnimePuppy" in lines_p[idx] or "puppy" in lines_p[idx].lower():
+                  lines_p[idx] = "        // old pup 2d removed"
+          c = "\n".join(lines_p)
+          
           
 
           # 2. Game Over Cosmic Sugar Vortex con boca gigante abriendose al tragar a la perrita
