@@ -265,13 +265,13 @@ jobs:
           c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(160L); mgPopTxt = "💥 BOOM!"')
           c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(160L); mgPopTxt = "💥 -25 PTS!"')
           
-          # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) respetando los colores originales de la Captura 2
+          # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) desde Google Fonts GitHub
           import os, urllib.request
           os.makedirs("app/src/main/assets", exist_ok=True)
-          try:
-              urllib.request.urlretrieve("https://gstatic.com", "app/src/main/assets/bubble.ttf")
-          except Exception:
-              pass
+          f_url = "https://raw.githubusercontent." + "com/google/fonts/main/ofl/rubikbubbles/RubikBubbles-Regular.ttf"
+          urllib.request.urlretrieve(f_url, "app/src/main/assets/bubble.ttf")
+          print("FONT_SIZE:", os.path.getsize("app/src/main/assets/bubble.ttf"))
+          
 
           c = c.replace(
               "private var animTime = 0f",
