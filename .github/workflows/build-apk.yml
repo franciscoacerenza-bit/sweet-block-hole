@@ -96,9 +96,9 @@ jobs:
               "if (screenState == 4 || screenState == 5) { drawMinigamesAll(canvas); " + bonus_ui + "; return }"
           )
 
-          # 3. Exigir toque dentro del boton OK para salir del cartel de bonus
+          # 3. Exigir toque dentro del boton OK para salir del cartel de bonus (solo en onTouchEvent)
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
-          c = c.replace("if (screenState == 5) {", "if (screenState == 5) { " + ok_touch)
+          c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
           
           
