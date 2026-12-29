@@ -103,13 +103,14 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # Imprimir las 12 lineas previas a cada dibujo de bmpPupHappy para eliminar el dibujo viejo que queda detras
+          # Eliminar definitivamente el dibujo de la perrita vieja antes de val p2dBmp (en las 3 copias del tablero 2D)
           lines_p = c.splitlines()
           for idx, ln in enumerate(lines_p):
-              if "bmpPupHappy" in ln and "by lazy" not in ln and "fun drawAnimePuppy" not in ln:
-                  print(f"--- ANTES DE bmpPupHappy (L{idx+1}) ---")
-                  for k in range(max(0, idx - 12), idx + 1):
-                      print(f"L{k+1}: {lines_p[k]}")
+              if "val p2dBmp =" in ln:
+                  for k in range(max(0, idx - 26), idx):
+                      if any(w in lines_p[k] for w in ("canvas.", "paint.", "val crY", "val tan", "val ink")):
+                          lines_p[k] = "            // old 2d pup cleaned"
+          c = "\n".join(lines_p)
           
           
           
