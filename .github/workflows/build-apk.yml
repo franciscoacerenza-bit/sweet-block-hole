@@ -103,47 +103,49 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # 1. Limpiar halo viejo detras de la perrita en el tablero principal
-          c = re.sub(r'paint\.color\s*=\s*Color\.argb\(90,\s*255,\s*255,\s*255\);\s*canvas\.drawCircle\(px,\s*py,\s*pSize\s*\*\s*1\.12f,\s*paint\)', '// halo viejo eliminado', c)
+          # 1. Eliminar definitivamente cualquier dibujo de la perrita vieja en el tablero 2D principal
+          c = re.sub(r'paint\.color\s*=\s*Color\.parseColor\("#A47148"\);\s*canvas\.drawOval\(RectF\(px\s*-\s*pSize[^;]+;[^;]+;', '// perrita vieja eliminada;', c)
 
-          # 2. Renovar pantalla Game Over (Opcion 1: Cosmic Sugar Vortex + Agujero Sticker + Perrita llorando + Botones XL REINTENTAR e INICIO)
+          # 2. Game Over Cosmic Sugar Vortex 100% animado (usando loseCutsceneTimer + postInvalidateOnAnimation + bmpPupCry llorando)
           go_ui = """if (screenState == 3) {
-              val wfG = width.toFloat(); val hfG = height.toFloat()
+              val wfG = width.toFloat(); val hfG = height.toFloat(); val tG = loseCutsceneTimer
               paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
               paint.shader = LinearGradient(0f, 0f, 0f, hfG, intArrayOf(Color.parseColor("#0A031C"), Color.parseColor("#240B4C"), Color.parseColor("#581C87"), Color.parseColor("#831843")), floatArrayOf(0f, 0.38f, 0.75f, 1f), Shader.TileMode.CLAMP)
               canvas.drawRect(0f, 0f, wfG, hfG, paint); paint.shader = null
-              for (st in 0 until 28) {
+              for (st in 0 until 32) {
                   val sx = wfG * (((st * 37 + 13) % 94 + 3) / 100f)
                   val sy = hfG * (((st * 53 + 19) % 92 + 4) / 100f)
-                  val tw = (0.45f + 0.55f * kotlin.math.sin(animTime * 3.2f + st).toFloat())
-                  paint.color = Color.argb((tw * 210).toInt(), 255, 255, 255)
-                  canvas.drawCircle(sx, sy, if (st % 4 == 0) 4.2f else 2.4f, paint)
+                  val tw = (0.35f + 0.65f * kotlin.math.sin(tG * 4.5f + st).toFloat())
+                  paint.color = Color.argb((tw * 235).toInt(), 255, 255, 255)
+                  canvas.drawCircle(sx, sy, if (st % 4 == 0) 4.8f else 2.6f, paint)
               }
-              val vx = wfG * 0.44f; val vy = hfG * 0.51f
+              val vx = wfG * 0.42f; val vy = hfG * 0.51f
               paint.style = Paint.Style.STROKE
               for (orIdx in 1..3) {
-                  val rX = wfG * (0.19f + orIdx * 0.085f); val rY = rX * 0.62f
-                  paint.strokeWidth = 4.5f; paint.color = Color.argb(145 - orIdx * 28, 244, 114, 182)
-                  canvas.save(); canvas.translate(vx, vy); canvas.rotate(-14f + kotlin.math.sin(animTime + orIdx).toFloat() * 4f)
+                  val rX = wfG * (0.20f + orIdx * 0.088f); val rY = rX * 0.62f
+                  paint.strokeWidth = 5f; paint.color = Color.argb(175 - orIdx * 30, 244, 114, 182)
+                  canvas.save(); canvas.translate(vx, vy); canvas.rotate(-14f + kotlin.math.sin(tG * 2.2f + orIdx).toFloat() * 8f)
                   canvas.drawOval(RectF(-rX, -rY, rX, rY), paint); canvas.restore()
               }
               paint.style = Paint.Style.FILL
               for (ckIdx in 0 until 5) {
-                  val ang = animTime * (1.1f + ckIdx * 0.14f) + ckIdx * 1.25f
-                  val dist = wfG * (0.24f + (ckIdx % 3) * 0.065f)
+                  val ang = tG * (1.8f + ckIdx * 0.22f) + ckIdx * 1.25f
+                  val dist = wfG * (0.23f + (ckIdx % 3) * 0.068f)
                   val ckx = vx + kotlin.math.cos(ang).toFloat() * dist
                   val cky = vy + kotlin.math.sin(ang).toFloat() * dist * 0.62f
-                  drawKawaiiCake(canvas, ckx, cky, 34f, CakeFlavor.values()[ckIdx % CakeFlavor.values().size])
+                  drawKawaiiCake(canvas, ckx, cky, 38f, CakeFlavor.values()[ckIdx % CakeFlavor.values().size])
               }
-              drawAnimeBlackHole(canvas, vx, vy, wfG * 0.175f)
-              val bobY = kotlin.math.sin(animTime * 3.4f).toFloat() * 14f
-              val pupX = wfG * 0.76f; val pupY = hfG * 0.53f + bobY
-              canvas.save(); canvas.translate(pupX, pupY); canvas.rotate(-10f + kotlin.math.sin(animTime * 2.5f).toFloat() * 6f)
-              drawAnimePuppy(canvas, 0f, 0f, wfG * 0.145f, false); canvas.restore()
+              val hPulse = 1f + kotlin.math.sin(tG * 4.0f).toFloat() * 0.06f
+              drawAnimeBlackHole(canvas, vx, vy, wfG * 0.185f * hPulse)
+              val bobY = kotlin.math.sin(tG * 4.8f).toFloat() * 18f
+              val pupX = wfG * 0.77f; val pupY = hfG * 0.53f + bobY
+              canvas.save(); canvas.translate(pupX, pupY); canvas.rotate(-12f + kotlin.math.sin(tG * 3.8f).toFloat() * 9f)
+              if (bmpPupCry != null) { val pr = wfG * 0.165f; canvas.drawBitmap(bmpPupCry, null, RectF(-pr, -pr, pr, pr), paint) }
+              canvas.restore()
               paint.color = Color.parseColor("#38BDF8")
-              for (td in 0..2) {
-                  val dropP = ((animTime * 1.6f + td * 0.33f) % 1f)
-                  canvas.drawCircle(pupX - 24f + td * 18f, pupY + 38f + dropP * 95f, 7f * (1f - dropP * 0.4f), paint)
+              for (td in 0..3) {
+                  val dropP = ((tG * 2.1f + td * 0.25f) % 1f)
+                  canvas.drawCircle(pupX - 28f + td * 18f, pupY + 36f + dropP * 115f, 8f * (1f - dropP * 0.35f), paint)
               }
               val banR = RectF(wfG * 0.07f, hfG * 0.10f, wfG * 0.93f, hfG * 0.25f)
               paint.shader = LinearGradient(0f, banR.top, 0f, banR.bottom, Color.parseColor("#FF2E7E"), Color.parseColor("#9D174D"), Shader.TileMode.CLAMP)
@@ -175,12 +177,14 @@ jobs:
               paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE; canvas.drawRoundRect(btnHome, 38f, 38f, paint)
               paint.style = Paint.Style.FILL; paint.textSize = (wfG * 0.048f).coerceIn(38f, 52f); paint.color = Color.WHITE
               canvas.drawText(if (isEs) "INICIO" else "HOME", btnHome.centerX(), btnHome.centerY() + 17f, paint)
+              postInvalidateOnAnimation()
               return
           }
           """
           c = c.replace("if (screenState == 3) {", go_ui + "\n        if (screenState == 3) {", 1)
           go_touch = 'if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) { val wfG = width.toFloat(); val hfG = height.toFloat(); if (event.y in (hfG * 0.77f)..(hfG * 0.875f)) { if (event.x in (wfG * 0.08f)..(wfG * 0.56f)) { loseCutsceneTimer = 0f; startNewGame(); return true }; if (event.x in (wfG * 0.60f)..(wfG * 0.92f)) { loseCutsceneTimer = 0f; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } } }; '
           c = c.replace("if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {", go_touch + "if (screenState == 3 && event.action == MotionEvent.ACTION_DOWN) {")
+          
 
           
           
