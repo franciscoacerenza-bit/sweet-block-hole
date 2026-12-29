@@ -75,33 +75,11 @@ jobs:
               'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true }'
           )
           
-          # Candado absoluto en finishMinigame y log de L195..220 + L4750..4775
-          c = re.sub(
-              r'(private\s+)?fun\s+finishMinigame\s*\(\s*\)\s*\{',
-              'fun finishMinigame(userExit: Boolean = false) {\n        if (mgFromCampaign && !userExit && mgWinner == 0 && mgScore < 250) return\n        moveTimer = maxMoveTime;',
-              c, count=1
+          # Solucion definitiva: bloquear cualquier cierre automatico que venga de drawMinigamesAll antes de 250 PTS
+          c = c.replace(
+              "var screenState = 0",
+              'var screenState = 0\n        set(value) { if (field == 5 && value != 5 && mgScore < 250 && Thread.currentThread().stackTrace.any { it.methodName == "drawMinigamesAll" }) return; if (value == 1) moveTimer = maxMoveTime; field = value }'
           )
-          # Marcar userExit = true SOLO cuando tocas el boton EXIT arriba a la derecha
-          c = c.replace('event.y < hfM * 0.09f) { finishMinigame();', 'event.y < hfM * 0.09f) { finishMinigame(true);')
-          # Imprimir L195..220 y L4750..4775 para ver la llamada exacta
-          lines = c.splitlines()
-          for a, b in [(194, 220), (4750, 4775)]:
-              for idx in range(a, min(b, len(lines))):
-                  print(f"DBG L{idx+1}: {lines[idx]}")
-
-          # Reemplazar TODAS las copias (sin limite) de muerte por bomba en Cake Rain en campana
-          c = c.replace('mgCombo = 0; mgWinner = 2', 'if (mgFromCampaign && mgActive == 1) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0) } else { mgCombo = 0; mgWinner = 2 }')
-          c = c.replace('if (mgFromCampaign && !userExit && mgWinner == 0 && mgScore < 250) return', 'if (mgFromCampaign && !userExit && mgScore < 250) return')
-          
-          # Candado directo en L211 (score += mgScore; mgActive = 0): imposible salir en campana antes de 250 PTS o 45s salvo tocando EXIT
-          c = c.replace("score += mgScore; mgActive = 0", "if (mgFromCampaign && mgScore < 250 && mgElapsed < 45f) return; score += mgScore; mgActive = 0")
-          c = c.replace("event.y < hfM * 0.09f) { finishMinigame(", "event.y < hfM * 0.09f) { mgElapsed = 99f; finishMinigame(")
-          # Eliminar definitivamente la llamada automatica a finishMinigame() en drawMinigamesAll:2653 (solo sale al llegar a 250 PTS o al tocar EXIT)
-          lines = c.splitlines()
-          for idx in range(2645, min(2660, len(lines))):
-              if "finishMinigame" in lines[idx] and "250" not in lines[idx]:
-                  lines[idx] = "        // auto-exit eliminado"
-          c = "\n".join(lines)
           
           
           
