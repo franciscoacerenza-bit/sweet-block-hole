@@ -265,11 +265,11 @@ jobs:
           c = c.replace('mgPopTxt = "💥 BOOM!"', 'doVibrate(160L); mgPopTxt = "💥 BOOM!"')
           c = c.replace('mgPopTxt = "💥 -25 PTS!"', 'doVibrate(160L); mgPopTxt = "💥 -25 PTS!"')
           
-          # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) y aplicarla al titulo del Inicio
+          # Descargar fuente real estilo Nube / Bubble Gum (Rubik Bubbles) respetando los colores originales de la Captura 2
           import os, urllib.request
           os.makedirs("app/src/main/assets", exist_ok=True)
           try:
-              urllib.request.urlretrieve("https://githubusercontent.com", "app/src/main/assets/bubble.ttf")
+              urllib.request.urlretrieve("https://gstatic.com", "app/src/main/assets/bubble.ttf")
           except Exception:
               pass
 
@@ -279,20 +279,15 @@ jobs:
               1
           )
 
-          # Aplicar tfBubble + borde nube blanco en el titulo de la pantalla de inicio (L515..L675)
+          # Aplicar SOLO la tipografia redondeada tfBubble en el titulo del Inicio (L515..L675) sin pisar los colores originales
           lines_t = c.splitlines()
           for idx in range(515, min(675, len(lines_t))):
               if "canvas.drawText" in lines_t[idx] and any(w in lines_t[idx].upper() for w in ("SWEET", "BLOCK", "HOLE")):
                   indent = lines_t[idx][:len(lines_t[idx]) - len(lines_t[idx].lstrip())]
                   orig_call = lines_t[idx].strip()
-                  lines_t[idx] = (
-                      f"{indent}paint.typeface = tfBubble; paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND; "
-                      f"paint.style = Paint.Style.STROKE; paint.strokeWidth = 24f; paint.color = Color.WHITE; {orig_call}; "
-                      f"paint.strokeWidth = 11f; paint.color = Color.parseColor(\"#AD1457\"); {orig_call}; "
-                      f"paint.style = Paint.Style.FILL; paint.color = Color.parseColor(\"#FF2E7E\"); {orig_call}; "
-                      f"paint.typeface = Typeface.DEFAULT; paint.strokeJoin = Paint.Join.MITER; paint.strokeCap = Paint.Cap.BUTT"
-                  )
+                  lines_t[idx] = f"{indent}paint.typeface = tfBubble; {orig_call}; paint.typeface = Typeface.DEFAULT"
           c = "\n".join(lines_t)
+          
           
           
           
