@@ -272,7 +272,6 @@ jobs:
               urllib.request.urlretrieve("https://githubusercontent.com", "app/src/main/assets/bubble.ttf")
           except Exception:
               pass
-          
 
           c = c.replace(
               "private var animTime = 0f",
@@ -280,20 +279,21 @@ jobs:
               1
           )
 
-          # Aplicar tfBubble + borde nube blanco en el titulo de la pantalla de inicio (L517..L670)
+          # Aplicar tfBubble + borde nube blanco en el titulo de la pantalla de inicio (L515..L675)
           lines_t = c.splitlines()
           for idx in range(515, min(675, len(lines_t))):
-              if "Sweet Block Hole" in lines_t[idx] and "canvas.drawText" in lines_t[idx]:
+              if "canvas.drawText" in lines_t[idx] and any(w in lines_t[idx].upper() for w in ("SWEET", "BLOCK", "HOLE")):
                   indent = lines_t[idx][:len(lines_t[idx]) - len(lines_t[idx].lstrip())]
                   orig_call = lines_t[idx].strip()
                   lines_t[idx] = (
                       f"{indent}paint.typeface = tfBubble; paint.strokeJoin = Paint.Join.ROUND; paint.strokeCap = Paint.Cap.ROUND; "
-                      f"paint.style = Paint.Style.STROKE; paint.strokeWidth = 22f; paint.color = Color.WHITE; {orig_call}; "
-                      f"paint.strokeWidth = 10f; paint.color = Color.parseColor(\"#AD1457\"); {orig_call}; "
+                      f"paint.style = Paint.Style.STROKE; paint.strokeWidth = 24f; paint.color = Color.WHITE; {orig_call}; "
+                      f"paint.strokeWidth = 11f; paint.color = Color.parseColor(\"#AD1457\"); {orig_call}; "
                       f"paint.style = Paint.Style.FILL; paint.color = Color.parseColor(\"#FF2E7E\"); {orig_call}; "
                       f"paint.typeface = Typeface.DEFAULT; paint.strokeJoin = Paint.Join.MITER; paint.strokeCap = Paint.Cap.BUTT"
                   )
           c = "\n".join(lines_t)
+          
           
           
           
