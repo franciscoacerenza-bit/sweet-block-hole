@@ -55,6 +55,15 @@ jobs:
           
           c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)\s*\{\s*finishMinigame\(\);\s*return\s*\}', 'if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }', c)
           c = c.replace('if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }', 'if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }')
+          lines = c.splitlines()
+          for idx, ln in enumerate(lines):
+              if "mgActive == 1" in ln and idx < 3000:
+                  print(f"--- BLOQUE CAKE RAIN (L{idx+1}) ---")
+                  for sub in range(idx, min(idx + 55, len(lines))):
+                      print(f"L{sub+1}: {lines[sub]}")
+          
+
+
           
           
           open(p, "w").write(c)
