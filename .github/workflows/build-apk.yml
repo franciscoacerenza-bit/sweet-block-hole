@@ -103,14 +103,15 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # Eliminar definitivamente el dibujo de la perrita vieja antes de val p2dBmp (en las 3 copias del tablero 2D)
+          # Eliminar definitivamente el dibujo de la perrita y corona vieja antes y despues de val p2dBmp
           lines_p = c.splitlines()
           for idx, ln in enumerate(lines_p):
               if "val p2dBmp =" in ln:
-                  for k in range(max(0, idx - 26), idx):
-                      if any(w in lines_p[k] for w in ("canvas.", "paint.", "val crY", "val tan", "val ink")):
+                  for k in range(max(0, idx - 26), min(len(lines_p), idx + 5)):
+                      if k != idx and "canvas." in lines_p[k]:
                           lines_p[k] = "            // old 2d pup cleaned"
           c = "\n".join(lines_p)
+          
           
           
           
