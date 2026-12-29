@@ -103,16 +103,16 @@ jobs:
           ok_touch = 'if (mgFromCampaign && mgWinner == 1) { if (event.action == MotionEvent.ACTION_DOWN) { val wfB = width.toFloat(); val hfB = height.toFloat(); if (event.x in (wfB * 0.25f)..(wfB * 0.75f) && event.y in (hfB * 0.545f)..(hfB * 0.635f)) { sound.playBark(); finishMinigame() } }; return true }; '
           c = c.replace("if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)", ok_touch + "if (event.action == MotionEvent.ACTION_DOWN && event.x > wfM * 0.72f && event.y < hfM * 0.09f)")
           
-          # 1. Imprimir las 8 lineas previas a drawAnimePuppy en el tablero 2D para limpiar la silueta vieja exacta
+          # 1. Limpiar la silueta de la perrita vieja detras del sticker en el tablero 2D (L750..L2400)
           lines_p = c.splitlines()
           for idx, ln in enumerate(lines_p):
-              if "drawAnimePuppy(" in ln and "fun drawAnimePuppy" not in ln and idx < 1200:
-                  for k in range(max(0, idx - 8), idx):
+              if "drawAnimePuppy(" in ln and "fun drawAnimePuppy" not in ln and 750 < idx < 2400:
+                  for k in range(max(0, idx - 12), idx):
                       if "canvas.draw" in lines_p[k]:
                           lines_p[k] = "        // old pup cleaned"
           c = "\n".join(lines_p)
 
-          # 2. Game Over Cosmic Sugar Vortex con absorcion en espiral de la perrita hacia el agujero negro
+          # 2. Game Over Cosmic Sugar Vortex con boca gigante abriendose al tragar a la perrita
           go_ui = """if (screenState == 3) {
               val wfG = width.toFloat(); val hfG = height.toFloat(); val tG = loseCutsceneTimer
               paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
@@ -143,7 +143,22 @@ jobs:
               }
               val swallowProg = ((tG - 2.15f) / 0.35f).coerceIn(0f, 1f)
               val gulpScale = if (swallowProg > 0f && swallowProg < 1f) 1f + kotlin.math.sin(swallowProg * Math.PI).toFloat() * 0.25f else 1f + kotlin.math.sin(tG * 4.0f).toFloat() * 0.05f
-              drawAnimeBlackHole(canvas, vx, vy, wfG * 0.195f * gulpScale)
+              val hRad = wfG * 0.195f * gulpScale
+              drawAnimeBlackHole(canvas, vx, vy, hRad)
+              val mouthOpen = if (tG in 1.55f..2.50f) kotlin.math.sin(((tG - 1.55f) / 0.95f) * Math.PI).toFloat() else 0f
+              if (mouthOpen > 0.05f) {
+                  val mW = hRad * (0.34f + mouthOpen * 0.24f)
+                  val mH = hRad * (0.22f + mouthOpen * 0.44f)
+                  val mTop = vy + hRad * 0.06f
+                  paint.style = Paint.Style.FILL; paint.color = Color.parseColor("#3D0A24")
+                  canvas.drawOval(RectF(vx - mW, mTop, vx + mW, mTop + mH), paint)
+                  paint.color = Color.parseColor("#FF2E7E")
+                  canvas.drawOval(RectF(vx - mW * 0.88f, mTop + mH * 0.12f, vx + mW * 0.88f, mTop + mH * 0.95f), paint)
+                  paint.color = Color.parseColor("#FF85B3")
+                  canvas.drawOval(RectF(vx - mW * 0.56f, mTop + mH * 0.48f, vx + mW * 0.56f, mTop + mH * 0.94f), paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.WHITE
+                  canvas.drawOval(RectF(vx - mW, mTop, vx + mW, mTop + mH), paint); paint.style = Paint.Style.FILL
+              }
               val absorbP = (tG / 2.35f).coerceIn(0f, 1f)
               if (absorbP < 0.99f && bmpPupCry != null) {
                   val easeP = absorbP * absorbP
