@@ -55,13 +55,13 @@ jobs:
           
           c = re.sub(r'if\s*\(\s*mgTimer\s*<=\s*0f\s*\)\s*\{\s*finishMinigame\(\);\s*return\s*\}', 'if (!mgFromCampaign && mgTimer <= 0f) { finishMinigame(); return }', c)
           c = c.replace('if (mgFromCampaign) { mgFromCampaign = false; screenState = 1 }', 'if (mgFromCampaign) { mgFromCampaign = false; moveTimer = maxMoveTime; screenState = 1 }')
-          lines = c.splitlines()
-          for idx, ln in enumerate(lines):
-              if "mgActive == 1" in ln and idx < 3000:
-                  print(f"--- BLOQUE CAKE RAIN (L{idx+1}) ---")
-                  for sub in range(idx, min(idx + 55, len(lines))):
-                      print(f"L{sub+1}: {lines[sub]}")
           
+          # 1. Arreglar L1509 (poner llaves alrededor de screenState = 3)
+          c = c.replace("if (screenState == 1 && !checkAnyMovePossible()) if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3", "if (screenState == 1 && !checkAnyMovePossible()) { if (!playedCry) { sound.playWhimper(); playedCry = true }; screenState = 3 }")
+          # 2. En Cake Rain (L2653): exigir mgWinner == 0, escudo de 2s al inicio y evitar cierre accidental al tocar una bomba en campana
+          c = c.replace("if (mgActive == 1) {", "if (mgActive == 1 && mgWinner == 0) {", 1)
+          c = c.replace("} else {\n                        mgCombo = 0; mgWinner = 2\n                        mgPopTxt = \"💥 BOOM!\"", "} else if (mgElapsed > 2.0f) {\n                        if (mgFromCampaign) { mgCombo = 0; mgScore = (mgScore - 25).coerceAtLeast(0); mgPopTxt = \"💥 -25 PTS!\"; mgPopX = o[0]; mgPopY = 0.72f; mgPopTimer = 0.9f; sound.playWhimper() } else { mgCombo = 0; mgWinner = 2; mgPopTxt = \"💥 BOOM!\"")
+          c = c.replace("sound.playWhimper()\n                    }", "sound.playWhimper() }\n                    }", 1)
 
 
           
