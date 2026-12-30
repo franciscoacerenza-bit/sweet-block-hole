@@ -409,6 +409,130 @@ jobs:
           c = c.replace('if (isEs) "INICIO" else "HOME"', 'if (isBn) "হোম" else if (isEs) "INICIO" else "HOME"')
           c = c.replace('if (isEs) "FIN DEL JUEGO" else "GAME OVER"', 'if (isBn) "গেম ওভার" else if (isEs) "FIN DEL JUEGO" else "GAME OVER"')
           c = c.replace('if (isEs) "REINTENTAR" else "RETRY"', 'if (isBn) "আবার খেলুন" else if (isEs) "REINTENTAR" else "RETRY"')
+
+          # PUNTO 1 (Parte A): Guardado automatico de partida + Contadores de Misiones Diarias
+          save_quest_kt = '''private var showQuestsModal = false
+              private var qCakesEaten = 0
+              private var qFeversDone = 0
+              private var qLinesDone = 0
+              private var qClaimedMask = 0
+              private fun loadDailyQuests() {
+                  try {
+                      val sp = context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE)
+                      val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+                      if (sp.getString("q_day", "") != today) {
+                          qCakesEaten = 0; qFeversDone = 0; qLinesDone = 0; qClaimedMask = 0
+                          sp.edit().putString("q_day", today).putInt("q_cakes", 0).putInt("q_fevers", 0).putInt("q_lines", 0).putInt("q_mask", 0).apply()
+                      } else {
+                          qCakesEaten = sp.getInt("q_cakes", 0)
+                          qFeversDone = sp.getInt("q_fevers", 0)
+                          qLinesDone = sp.getInt("q_lines", 0)
+                          qClaimedMask = sp.getInt("q_mask", 0)
+                      }
+                  } catch (_: Exception) {}
+              }
+              private fun saveDailyQuests() {
+                  try {
+                      val sp = context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE)
+                      sp.edit().putInt("q_cakes", qCakesEaten).putInt("q_fevers", qFeversDone).putInt("q_lines", qLinesDone).putInt("q_mask", qClaimedMask).apply()
+                  } catch (_: Exception) {}
+              }
+              private fun saveGameProgress() {
+                  try {
+                      if (screenState != 1 || (level == 1 && score == 0 && linesCleared == 0)) return
+                      val sb = StringBuilder()
+                      for (r in 0 until gridRows) for (col in 0 until gridCols) {
+                          val cell = grid[r][col]
+                          sb.append(if (cell == null) -1 else cell.ordinal).append(',')
+                      }
+                      context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit()
+                          .putBoolean("has_run", true).putInt("run_lvl", level).putInt("run_scr", score)
+                          .putInt("run_lns", linesCleared).putString("run_grid", sb.toString()).apply()
+                  } catch (_: Exception) {}
+              }
+              private fun clearSavedRun() {
+                  try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putBoolean("has_run", false).apply() } catch (_: Exception) {}
+              }
+              private fun hasSavedRun(): Boolean = try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).getBoolean("has_run", false) } catch (_: Exception) { false }
+              private fun resumeSavedRun() {
+                  try {
+                      val sp = context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE)
+                      if (!sp.getBoolean("has_run", false)) return
+                      startNewGame()
+                      level = sp.getInt("run_lvl", 1); score = sp.getInt("run_scr", 0); linesCleared = sp.getInt("run_lns", 0)
+                      linesTarget = 2 + level
+                      val parts = (sp.getString("run_grid", "") ?: "").split(",")
+                      val flvs = CakeFlavor.values()
+                      var idxG = 0
+                      for (r in 0 until gridRows) for (col in 0 until gridCols) {
+                          val v = parts.getOrNull(idxG++)?.toIntOrNull() ?: -1
+                          grid[r][col] = if (v in flvs.indices) flvs[v] else null
+                      }
+                      screenState = 1; sound.bgmMode = 1; sound.startBgm(); invalidate()
+                  } catch (_: Exception) {}
+              }
+              private var animTime = 0f'''
+          c = c.replace("private var animTime = 0f", save_quest_kt, 1)
+          c = c.replace("targetHoleRadius = min(baseHoleRadius * 2.0f, targetHoleRadius + 1.4f)", "qCakesEaten++; saveDailyQuests(); targetHoleRadius = min(baseHoleRadius * 2.0f, targetHoleRadius + 1.4f)")
+          c = c.replace("feverTimer = 6.5f", "if (feverTimer <= 0f) { qFeversDone++; saveDailyQuests() }; feverTimer = 6.5f")
+          c = c.replace("checkAndClearLines()", "checkAndClearLines(); qLinesDone = maxOf(qLinesDone, linesCleared); saveDailyQuests(); saveGameProgress()")
+          c = c.replace("if (screenState == 3) drawGameOverOverlay(canvas)", "clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)", 1)
+          # PUNTO 1 (Parte B): UI y Toques de Misiones Diarias + Continuar Partida
+          quest_ui = '''if (screenState == 0) {
+              if (qCakesEaten == 0 && qClaimedMask == 0) loadDailyQuests()
+              val wfQ = width.toFloat(); val hfQ = height.toFloat(); val isEs = (lang == 1)
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.color = Color.parseColor("#F59E0B")
+              canvas.drawCircle(wfQ * 0.25f, hfQ * 0.082f, 44f, paint)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.WHITE
+              canvas.drawCircle(wfQ * 0.25f, hfQ * 0.082f, 44f, paint)
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 40f; paint.color = Color.WHITE
+              canvas.drawText("🎯", wfQ * 0.25f, hfQ * 0.082f + 14f, paint)
+              if (hasSavedRun() && !showQuestsModal) {
+                  val spR = context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE)
+                  val svLvl = spR.getInt("run_lvl", 1)
+                  val rBtn = RectF(wfQ * 0.18f, hfQ * 0.675f, wfQ * 0.82f, hfQ * 0.745f)
+                  paint.color = Color.parseColor("#0D9488"); canvas.drawRoundRect(rBtn, 34f, 34f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 5f; paint.color = Color.parseColor("#5EEAD4"); canvas.drawRoundRect(rBtn, 34f, 34f, paint)
+                  paint.style = Paint.Style.FILL; paint.isFakeBoldText = true; paint.textSize = 34f; paint.color = Color.WHITE
+                  val cLbl = if (isBn) "▶ চালিয়ে যান (লেভেল $svLvl)" else if (isEs) "▶ CONTINUAR (NIVEL $svLvl)" else "▶ RESUME (LEVEL $svLvl)"
+                  canvas.drawText(cLbl, rBtn.centerX(), rBtn.centerY() + 12f, paint)
+              }
+              if (showQuestsModal) {
+                  paint.color = Color.argb(215, 12, 5, 32); canvas.drawRect(0f, 0f, wfQ, hfQ, paint)
+                  val qCard = RectF(wfQ * 0.07f, hfQ * 0.18f, wfQ * 0.93f, hfQ * 0.82f)
+                  paint.color = Color.parseColor("#240B4C"); canvas.drawRoundRect(qCard, 42f, 42f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(qCard, 42f, 42f, paint)
+                  paint.style = Paint.Style.FILL; paint.isFakeBoldText = true; paint.textSize = 48f; paint.color = Color.parseColor("#FDE047")
+                  canvas.drawText(if (isBn) "🎯 দৈনিক মিশন" else if (isEs) "🎯 MISIONES DIARIAS" else "🎯 DAILY QUESTS", wfQ * 0.5f, hfQ * 0.255f, paint)
+                  val qTitles = if (isBn) arrayOf("২৫টি কেক খান", "২ বার ফিভার চালু করুন", "৫টি লাইন সম্পূর্ণ করুন") else if (isEs) arrayOf("Comé 25 tortas en el pozo", "Activá Sweet Fever 2 veces", "Completá 5 líneas") else arrayOf("Eat 25 cakes in the pit", "Trigger Sweet Fever 2 times", "Clear 5 board lines")
+                  val qVals = intArrayOf(qCakesEaten, qFeversDone, qLinesDone)
+                  val qGoals = intArrayOf(25, 2, 5)
+                  for (qi in 0 until 3) {
+                      val rowT = hfQ * (0.30f + qi * 0.145f); val rowB = rowT + hfQ * 0.12f
+                      val rRow = RectF(wfQ * 0.11f, rowT, wfQ * 0.89f, rowB)
+                      paint.color = Color.parseColor("#3B147A"); canvas.drawRoundRect(rRow, 26f, 26f, paint)
+                      paint.textAlign = Paint.Align.LEFT; paint.textSize = 30f; paint.color = Color.WHITE
+                      canvas.drawText(qTitles[qi], wfQ * 0.14f, rowT + 44f, paint)
+                      paint.textSize = 26f; paint.color = Color.parseColor("#F9A8D4")
+                      canvas.drawText("${qVals[qi].coerceAtMost(qGoals[qi])} / ${qGoals[qi]}", wfQ * 0.14f, rowT + 84f, paint)
+                      val done = qVals[qi] >= qGoals[qi]
+                      val claimed = (qClaimedMask and (1 shl qi)) != 0
+                      val bClm = RectF(wfQ * 0.63f, rowT + 20f, wfQ * 0.86f, rowB - 20f)
+                      paint.color = if (claimed) Color.parseColor("#475569") else if (done) Color.parseColor("#10B981") else Color.parseColor("#6D28D9")
+                      canvas.drawRoundRect(bClm, 22f, 22f, paint)
+                      paint.textAlign = Paint.Align.CENTER; paint.textSize = 26f; paint.color = Color.WHITE
+                      canvas.drawText(if (claimed) "✓" else if (done) "+50 🪙" else "50 🪙", bClm.centerX(), bClm.centerY() + 9f, paint)
+                  }
+                  val bCloseQ = RectF(wfQ * 0.25f, hfQ * 0.735f, wfQ * 0.75f, hfQ * 0.80f)
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(bCloseQ, 32f, 32f, paint)
+                  paint.textSize = 36f; paint.color = Color.WHITE
+                  canvas.drawText(if (isBn) "বন্ধ করুন" else if (isEs) "CERRAR" else "CLOSE", bCloseQ.centerX(), bCloseQ.centerY() + 12f, paint)
+              }
+          }'''
+          c = c.replace("drawSparkles(canvas)", quest_ui + "\n        drawSparkles(canvas)", 1)
+          quest_touch = 'if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) { val wfQ = width.toFloat(); val hfQ = height.toFloat(); if (showQuestsModal) { if (event.y in (hfQ * 0.735f)..(hfQ * 0.80f)) { showQuestsModal = false; invalidate(); return true }; val qVals = intArrayOf(qCakesEaten, qFeversDone, qLinesDone); val qGoals = intArrayOf(25, 2, 5); for (qi in 0 until 3) { val rowT = hfQ * (0.30f + qi * 0.145f); val rowB = rowT + hfQ * 0.12f; if (event.x in (wfQ * 0.63f)..(wfQ * 0.86f) && event.y in rowT..rowB && qVals[qi] >= qGoals[qi] && (qClaimedMask and (1 shl qi)) == 0) { qClaimedMask = qClaimedMask or (1 shl qi); sweetCoins += 50; sound.playClear(2); saveDailyQuests(); try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("coins", sweetCoins).apply() } catch (_: Exception) {}; invalidate(); return true } }; return true } else { if (event.x in (wfQ * 0.18f)..(wfQ * 0.32f) && event.y < hfQ * 0.14f) { loadDailyQuests(); showQuestsModal = true; sound.playBark(); invalidate(); return true }; if (hasSavedRun() && event.x in (wfQ * 0.18f)..(wfQ * 0.82f) && event.y in (hfQ * 0.675f)..(hfQ * 0.745f)) { sound.playBark(); resumeSavedRun(); return true } } }; '
+          c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + quest_touch, 1)
           
           
           
