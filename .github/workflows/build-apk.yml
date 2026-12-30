@@ -542,6 +542,9 @@ jobs:
           c = c.replace("hfQ * 0.675f, wfQ * 0.82f, hfQ * 0.745f", "hfQ * 0.595f, wfQ * 0.82f, hfQ * 0.665f")
           c = c.replace("hfQ * 0.675f)..(hfQ * 0.745f)", "hfQ * 0.595f)..(hfQ * 0.665f)")
          
+          # Dibujar boton CONTINUAR y modal de Misiones ENCIMA del fondo del Inicio + evitar borrado prematuro del guardado
+          c = c.replace("clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)", "if (screenState == 3 && loseCutsceneTimer > 0.2f) clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)")
+          c = c.replace("if (screenState == 0 && showHowToPlay) {", quest_ui + "\n        if (screenState == 0 && showHowToPlay) {", 1)
           
           
           open(p, "w").write(c)
