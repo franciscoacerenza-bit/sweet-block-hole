@@ -475,7 +475,9 @@ jobs:
           c = c.replace("private var animTime = 0f", save_quest_kt, 1)
           c = c.replace("targetHoleRadius = min(baseHoleRadius * 2.0f, targetHoleRadius + 1.4f)", "qCakesEaten++; saveDailyQuests(); targetHoleRadius = min(baseHoleRadius * 2.0f, targetHoleRadius + 1.4f)")
           c = c.replace("feverTimer = 6.5f", "if (feverTimer <= 0f) { qFeversDone++; saveDailyQuests() }; feverTimer = 6.5f")
-          c = c.replace("checkAndClearLines()\n", "checkAndClearLines(); qLinesDone = maxOf(qLinesDone, linesCleared); saveDailyQuests(); saveGameProgress()\n")
+          c = re.sub(r'(?<!fun\s)checkAndClearLines\(\)', 'checkAndClearLines(); qLinesDone = maxOf(qLinesDone, linesCleared); saveDailyQuests(); saveGameProgress()', c)
+          c = c.replace("pauseDialogOpen = true;", "saveGameProgress(); pauseDialogOpen = true;")
+          
           
           c = c.replace("if (screenState == 3) drawGameOverOverlay(canvas)", "clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)", 1)
           # PUNTO 1 (Parte B): UI y Toques de Misiones Diarias + Continuar Partida
