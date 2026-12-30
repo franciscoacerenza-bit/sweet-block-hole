@@ -390,7 +390,8 @@ jobs:
 
           # Boton 🎄 arriba a la izquierda en el Inicio para reabrir la placa cuando quieran + toque de cierre
           xmas_btn = 'if (screenState == 0 && !showXmasCard) { paint.style = Paint.Style.FILL; paint.color = Color.argb(175, 255, 255, 255); canvas.drawCircle(width * 0.11f, height * 0.075f, 40f, paint); paint.textAlign = Paint.Align.CENTER; paint.textSize = 42f; canvas.drawText("🎄", width * 0.11f, height * 0.075f + 15f, paint) }; '
-          c = c.replace("if (screenState == 0 && showHowToPlay) {", xmas_btn + "if (screenState == 0 && showHowToPlay) {", 1)
+          c = c.replace("if (screenState == 4 || screenState == 5)", xmas_ui + "\n        if (screenState == 4 || screenState == 5)", 1)
+          
 
           xmas_touch = 'if (screenState == 0 && showXmasCard && event.action == MotionEvent.ACTION_DOWN) { val wfX = width.toFloat(); val hfX = height.toFloat(); if (event.x in (wfX * 0.20f)..(wfX * 0.80f) && event.y in (hfX * 0.72f)..(hfX * 0.815f)) { showXmasCard = false; sound.playBark(); invalidate() }; return true }; if (screenState == 0 && !showXmasCard && event.action == MotionEvent.ACTION_DOWN && event.x < width * 0.20f && event.y < height * 0.13f) { showXmasCard = true; sound.playBark(); invalidate(); return true }; '
           c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + xmas_touch, 1)
