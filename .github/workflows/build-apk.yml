@@ -558,7 +558,13 @@ jobs:
           c = c.replace('"开始"', '"খেলুন"').replace('"关卡"', '"লেভেল"').replace('"行数"', '"লাইন"').replace('"得分"', '"স্কোর"').replace('"分数"', '"স্কোর"')
           
           # Ampliar Sweet Shop a 10 items (2x5) sumando las camisetas de Argentina, Brasil, Chile y Mexico
-          jersey_helper = '''private fun drawDogJersey(canvas: Canvas, cx: Float, cy: Float, r: Float, skinId: Int) {
+          jersey_helper = '''private var ownedMask = 0
+              private fun saveShopData() {
+                  try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("coins", sweetCoins).putInt("owned_mask10", ownedMask).putInt("hole_skin", holeSkin).putInt("dog_skin", dogSkin).apply() } catch (_: Exception) {}
+              }
+
+          
+              private fun drawDogJersey(canvas: Canvas, cx: Float, cy: Float, r: Float, skinId: Int) {
               if (skinId !in 4..7) return
               val jW = r * 0.86f; val jH = r * 0.56f; val jTop = cy + r * 0.28f
               val bodyR = RectF(cx - jW * 0.5f, jTop, cx + jW * 0.5f, jTop + jH)
@@ -595,6 +601,7 @@ jobs:
 
           # Ampliar la grilla del Sweet Shop (screenState == 6) a 10 tarjetas (2 columnas x 5 filas)
           shop10_draw = '''if (screenState == 6) {
+              if (ownedMask == 0) ownedMask = context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).getInt("owned_mask10", 0)
               val wfS = width.toFloat(); val hfS = height.toFloat(); val isEs = (lang == 1)
               paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
               paint.shader = LinearGradient(0f, 0f, 0f, hfS, Color.parseColor("#2E1065"), Color.parseColor("#701A75"), Shader.TileMode.CLAMP)
