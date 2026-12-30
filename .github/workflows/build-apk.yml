@@ -647,6 +647,12 @@ jobs:
           shop10_touch = 'if (screenState == 6 && event.action == MotionEvent.ACTION_DOWN) { val wfS = width.toFloat(); val hfS = height.toFloat(); if (event.y in (hfS * 0.875f)..(hfS * 0.945f)) { screenState = 0; invalidate(); return true }; val pricesS = intArrayOf(100, 200, 300, 150, 250, 350, 500, 500, 500, 500); for (idxS in 0 until 10) { val col = idxS % 2; val row = idxS / 2; val cL = wfS * (0.06f + col * 0.46f); val cR = cL + wfS * 0.42f; val cT = hfS * (0.095f + row * 0.152f); val cB = cT + hfS * 0.138f; if (event.x in cL..cR && event.y in cT..cB) { val owned = (ownedMask and (1 shl idxS)) != 0; if (owned) { if (idxS < 3) holeSkin = idxS + 1 else dogSkin = idxS - 2; sound.playBark(); saveShopData() } else if (sweetCoins >= pricesS[idxS]) { sweetCoins -= pricesS[idxS]; ownedMask = ownedMask or (1 shl idxS); if (idxS < 3) holeSkin = idxS + 1 else dogSkin = idxS - 2; sound.playClear(2); saveShopData() }; invalidate(); return true } }; return true }; '
           c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + shop10_touch, 1)
 
+          # Agrandar iconos (+130%) y textos del Sweet Shop + mostrar colores reales de cada hole skin
+          c = c.replace("drawAnimeBlackHole(canvas, icX, icY, 34f)", "val prevHS = holeSkin; holeSkin = idxS + 1; drawAnimeBlackHole(canvas, icX, icY - 12f, 78f); holeSkin = prevHS")
+          c = c.replace("RectF(icX - 38f, icY - 38f, icX + 38f, icY + 38f)", "RectF(icX - 86f, icY - 98f, icX + 86f, icY + 74f)")
+          c = c.replace("drawDogJersey(canvas, icX, icY, 38f, idxS - 2)", "drawDogJersey(canvas, icX, icY - 12f, 86f, idxS - 2)")
+          c = c.replace("paint.textSize = 26f; paint.color = Color.WHITE", "paint.textSize = 36f; paint.color = Color.WHITE")
+          c = c.replace("paint.textSize = 24f; paint.color = if (eq)", "paint.textSize = 33f; paint.color = if (eq)")
           
           
           open(p, "w").write(c)
