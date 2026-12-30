@@ -557,6 +557,88 @@ jobs:
           c = c.replace('"中文"', '"বাংলা"')
           c = c.replace('"开始"', '"খেলুন"').replace('"关卡"', '"লেভেল"').replace('"行数"', '"লাইন"').replace('"得分"', '"স্কোর"').replace('"分数"', '"স্কোর"')
           
+          # Ampliar Sweet Shop a 10 items (2x5) sumando las camisetas de Argentina, Brasil, Chile y Mexico
+          jersey_helper = '''private fun drawDogJersey(canvas: Canvas, cx: Float, cy: Float, r: Float, skinId: Int) {
+              if (skinId !in 4..7) return
+              val jW = r * 0.86f; val jH = r * 0.56f; val jTop = cy + r * 0.28f
+              val bodyR = RectF(cx - jW * 0.5f, jTop, cx + jW * 0.5f, jTop + jH)
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              when (skinId) {
+                  4 -> {
+                      // Argentina: bastones celestes y blancos
+                      canvas.save(); val pClip = Path().apply { addRoundRect(bodyR, 16f, 16f, Path.Direction.CW) }; canvas.clipPath(pClip)
+                      paint.color = Color.WHITE; canvas.drawRect(bodyR, paint)
+                      paint.color = Color.parseColor("#60A5FA")
+                      val sw = jW / 5f
+                      for (si in 0..4 step 2) canvas.drawRect(bodyR.left + si * sw, bodyR.top, bodyR.left + (si + 1) * sw, bodyR.bottom, paint)
+                      canvas.restore()
+                  }
+                  5 -> { paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(bodyR, 16f, 16f, paint) }
+                  6 -> { paint.color = Color.parseColor("#DC2626"); canvas.drawRoundRect(bodyR, 16f, 16f, paint) }
+                  7 -> { paint.color = Color.parseColor("#15803D"); canvas.drawRoundRect(bodyR, 16f, 16f, paint) }
+              }
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.5f
+              paint.color = when (skinId) { 4 -> Color.parseColor("#1E3A8A"); 5 -> Color.parseColor("#16A34A"); 6 -> Color.parseColor("#1D4ED8"); else -> Color.parseColor("#DC2626") }
+              canvas.drawRoundRect(bodyR, 16f, 16f, paint)
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true
+              paint.textSize = (jH * 0.62f).coerceAtLeast(16f)
+              paint.color = when (skinId) { 4 -> Color.parseColor("#1E3A8A"); 5 -> Color.parseColor("#15803D"); else -> Color.WHITE }
+              canvas.drawText("10", cx, jTop + jH * 0.72f, paint)
+          }
+          private var animTime = 0f'''
+          c = c.replace("private var animTime = 0f", jersey_helper, 1)
+
+          # Dibujar camiseta equipada sobre la perrita tanto en el Inicio/Minijuegos como en el Tablero 2D
+          c = c.replace("val bPup = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy", "val bPup = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy")
+          c = c.replace("val p2dBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (p2dBmp != null) { paint.alpha = 255; val r2d = sz * 0.72f; canvas.drawBitmap(p2dBmp, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint) }", "val p2dBmp = if (dogSkin in 1..3) bmpShopSkins[dogSkin - 1] else bmpPupHappy; if (p2dBmp != null) { paint.alpha = 255; val r2d = sz * 0.72f; canvas.drawBitmap(p2dBmp, null, RectF(px - r2d, cy - r2d, px + r2d, cy + r2d), paint); drawDogJersey(canvas, px, cy, r2d, dogSkin) }")
+          c = c.replace("\\1.drawBitmap(bPup, null, RectF(\\2 - rr, \\3 - rr, \\2 + rr, \\3 + rr), paint); return", "\\1.drawBitmap(bPup, null, RectF(\\2 - rr, \\3 - rr, \\2 + rr, \\3 + rr), paint); drawDogJersey(\\1, \\2, \\3, rr, dogSkin); return")
+
+          # Ampliar la grilla del Sweet Shop (screenState == 6) a 10 tarjetas (2 columnas x 5 filas)
+          shop10_draw = '''if (screenState == 6) {
+              val wfS = width.toFloat(); val hfS = height.toFloat(); val isEs = (lang == 1)
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.shader = LinearGradient(0f, 0f, 0f, hfS, Color.parseColor("#2E1065"), Color.parseColor("#701A75"), Shader.TileMode.CLAMP)
+              canvas.drawRect(0f, 0f, wfS, hfS, paint); paint.shader = null
+              paint.textAlign = Paint.Align.CENTER; paint.isFakeBoldText = true; paint.textSize = 48f; paint.color = Color.parseColor("#FDE047")
+              canvas.drawText("🛍️ SWEET SHOP   🪙 $sweetCoins", wfS * 0.5f, hfS * 0.068f, paint)
+              val namesS = arrayOf("Choco Hole", "Rainbow Hole", "Cotton Hole", "Royal Crown", "Party Hat", "Space Helmet", "🇦🇷 Argentina", "🇧🇷 Brasil", "🇨🇱 Chile", "🇲🇽 México")
+              val pricesS = intArrayOf(100, 200, 300, 150, 250, 350, 500, 500, 500, 500)
+              for (idxS in 0 until 10) {
+                  val col = idxS % 2; val row = idxS / 2
+                  val cL = wfS * (0.06f + col * 0.46f); val cR = cL + wfS * 0.42f
+                  val cT = hfS * (0.095f + row * 0.152f); val cB = cT + hfS * 0.138f
+                  val cardR = RectF(cL, cT, cR, cB)
+                  val owned = (ownedMask and (1 shl idxS)) != 0
+                  val eq = (idxS < 3 && holeSkin == idxS + 1) || (idxS >= 3 && dogSkin == idxS - 2)
+                  paint.color = if (eq) Color.parseColor("#065F46") else Color.parseColor("#3B0764")
+                  canvas.drawRoundRect(cardR, 26f, 26f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = if (eq) 5f else 3f
+                  paint.color = if (eq) Color.parseColor("#34D399") else Color.parseColor("#F472B6")
+                  canvas.drawRoundRect(cardR, 26f, 26f, paint); paint.style = Paint.Style.FILL
+                  val icX = cardR.centerX(); val icY = cT + (cB - cT) * 0.36f
+                  if (idxS < 3) {
+                      drawAnimeBlackHole(canvas, icX, icY, 34f)
+                  } else {
+                      val pB = if (idxS in 3..5) bmpShopSkins[idxS - 3] else bmpPupHappy
+                      if (pB != null) canvas.drawBitmap(pB, null, RectF(icX - 38f, icY - 38f, icX + 38f, icY + 38f), paint)
+                      if (idxS >= 6) drawDogJersey(canvas, icX, icY, 38f, idxS - 2)
+                  }
+                  paint.textSize = 26f; paint.color = Color.WHITE
+                  canvas.drawText(namesS[idxS], cardR.centerX(), cB - 38f, paint)
+                  paint.textSize = 24f; paint.color = if (eq) Color.parseColor("#6EE7B7") else if (owned) Color.parseColor("#93C5FD") else Color.parseColor("#FDE047")
+                  val stL = if (eq) (if (isEs) "EQUIPADO" else "EQUIPPED") else if (owned) (if (isEs) "EQUIPAR" else "EQUIP") else "🪙 ${pricesS[idxS]}"
+                  canvas.drawText(stL, cardR.centerX(), cB - 11f, paint)
+              }
+              val bBackS = RectF(wfS * 0.22f, hfS * 0.875f, wfS * 0.78f, hfS * 0.945f)
+              paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(bBackS, 34f, 34f, paint)
+              paint.textSize = 38f; paint.color = Color.WHITE
+              canvas.drawText(if (isBn) "ফিরে যান" else if (isEs) "VOLVER" else "BACK", bBackS.centerX(), bBackS.centerY() + 13f, paint)
+              return
+          }'''
+          c = c.replace("if (screenState == 6) {", shop10_draw + "\n        if (screenState == 6) {", 1)
+
+          shop10_touch = 'if (screenState == 6 && event.action == MotionEvent.ACTION_DOWN) { val wfS = width.toFloat(); val hfS = height.toFloat(); if (event.y in (hfS * 0.875f)..(hfS * 0.945f)) { screenState = 0; invalidate(); return true }; val pricesS = intArrayOf(100, 200, 300, 150, 250, 350, 500, 500, 500, 500); for (idxS in 0 until 10) { val col = idxS % 2; val row = idxS / 2; val cL = wfS * (0.06f + col * 0.46f); val cR = cL + wfS * 0.42f; val cT = hfS * (0.095f + row * 0.152f); val cB = cT + hfS * 0.138f; if (event.x in cL..cR && event.y in cT..cB) { val owned = (ownedMask and (1 shl idxS)) != 0; if (owned) { if (idxS < 3) holeSkin = idxS + 1 else dogSkin = idxS - 2; sound.playBark(); saveShopData() } else if (sweetCoins >= pricesS[idxS]) { sweetCoins -= pricesS[idxS]; ownedMask = ownedMask or (1 shl idxS); if (idxS < 3) holeSkin = idxS + 1 else dogSkin = idxS - 2; sound.playClear(2); saveShopData() }; invalidate(); return true } }; return true }; '
+          c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + shop10_touch, 1)
 
           
           
