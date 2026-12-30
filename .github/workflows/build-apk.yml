@@ -549,6 +549,12 @@ jobs:
           # Actualizar el guardado automatico en cada punto ganado, cada linea limpiada y cada subida de nivel
           c = c.replace("score += 15", "score += 15; saveGameProgress()")
           c = c.replace("levelCutsceneTimer = 0f; level++;", "levelCutsceneTimer = 0f; level++; saveGameProgress();")
+
+
+          # Permitir guardar tambien al subir de nivel (screenState == 2) para que nunca quede trabado en Nivel 1
+          c = c.replace("if (screenState != 1 || (level == 1 && score == 0 && linesCleared == 0)) return", "if ((screenState != 1 && screenState != 2) || (level == 1 && score == 0 && linesCleared == 0)) return")
+          c = c.replace("level++; linesCleared = 0;", "level++; linesCleared = 0; saveGameProgress();")
+          
           
           open(p, "w").write(c)
           
