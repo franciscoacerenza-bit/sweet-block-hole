@@ -341,6 +341,55 @@ jobs:
           # 2. Arreglar boton EXIT en ambas copias de onTouchEvent (con o sin true) para volver al nivel de campana sin perder progreso
           c = re.sub(r'(event\.y\s*<\s*hfM\s*\*\s*0\.09f\)\s*\{\s*)(?:mgFromCampaign\s*=\s*false;\s*|mgElapsed\s*=\s*999f;\s*|forceExitMg\s*=\s*true;\s*)?(finishMinigame\([^)]*\))', r'\1forceExitMg = true; \2', c)
 
+          # PUNTO 2: Boton de Pausa (⏸) en el tablero + Toggle de Vibracion (📳) con guardado en SharedPreferences
+          c = c.replace(
+              "private var lastWarnSec = 6",
+              'private var vibEnabled = true\n    private var lastWarnSec = 6',
+              1
+          )
+          c = c.replace(
+              "private fun doVibrate(ms: Long) {",
+              "private fun doVibrate(ms: Long) {\n        if (!vibEnabled) return",
+              1
+          )
+
+          # Dibujar boton de Pausa (⏸) arriba a la izquierda en el tablero 2D + Overlay de Pausa con toggle de vibracion
+          pause_ui = """if (screenState == 1 && zoom3D < 0.2f) {
+              val wfP = width.toFloat(); val hfP = height.toFloat()
+              paint.reset(); paint.isAntiAlias = true; paint.style = Paint.Style.FILL
+              paint.color = Color.argb(190, 30, 12, 68)
+              canvas.drawCircle(wfP * 0.10f, hfP * 0.068f, 38f, paint)
+              paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f; paint.color = Color.parseColor("#F472B6")
+              canvas.drawCircle(wfP * 0.10f, hfP * 0.068f, 38f, paint)
+              paint.style = Paint.Style.FILL; paint.textAlign = Paint.Align.CENTER; paint.textSize = 36f; paint.color = Color.WHITE
+              canvas.drawText("⏸", wfP * 0.10f, hfP * 0.068f + 13f, paint)
+              if (pauseDialogOpen) {
+                  val isEs = (lang == 1)
+                  paint.color = Color.argb(205, 12, 5, 32); canvas.drawRect(0f, 0f, wfP, hfP, paint)
+                  val cardP = RectF(wfP * 0.10f, hfP * 0.28f, wfP * 0.90f, hfP * 0.72f)
+                  paint.color = Color.parseColor("#240B4C"); canvas.drawRoundRect(cardP, 42f, 42f, paint)
+                  paint.style = Paint.Style.STROKE; paint.strokeWidth = 6f; paint.color = Color.parseColor("#FACC15"); canvas.drawRoundRect(cardP, 42f, 42f, paint)
+                  paint.style = Paint.Style.FILL; paint.isFakeBoldText = true; paint.textSize = 56f; paint.color = Color.WHITE
+                  canvas.drawText(if (isEs) "PAUSA" else "PAUSED", wfP * 0.5f, hfP * 0.365f, paint)
+                  val btnVib = RectF(wfP * 0.18f, hfP * 0.41f, wfP * 0.82f, hfP * 0.49f)
+                  paint.color = if (vibEnabled) Color.parseColor("#0284C7") else Color.parseColor("#475569")
+                  canvas.drawRoundRect(btnVib, 30f, 30f, paint)
+                  paint.textSize = 34f; paint.color = Color.WHITE
+                  val vibTxt = if (isEs) (if (vibEnabled) "📳 VIBRACIÓN: SÍ" else "📴 VIBRACIÓN: NO") else (if (vibEnabled) "📳 HAPTICS: ON" else "📴 HAPTICS: OFF")
+                  canvas.drawText(vibTxt, btnVib.centerX(), btnVib.centerY() + 12f, paint)
+                  val btnCont = RectF(wfP * 0.18f, hfP * 0.515f, wfP * 0.82f, hfP * 0.595f)
+                  paint.color = Color.parseColor("#10B981"); canvas.drawRoundRect(btnCont, 30f, 30f, paint)
+                  paint.textSize = 36f; canvas.drawText(if (isEs) "CONTINUAR" else "RESUME", btnCont.centerX(), btnCont.centerY() + 13f, paint)
+                  val btnExitP = RectF(wfP * 0.18f, hfP * 0.62f, wfP * 0.82f, hfP * 0.70f)
+                  paint.color = Color.parseColor("#E11D48"); canvas.drawRoundRect(btnExitP, 30f, 30f, paint)
+                  canvas.drawText(if (isEs) "INICIO" else "HOME", btnExitP.centerX(), btnExitP.centerY() + 13f, paint)
+              }
+          }
+          """
+          c = c.replace("drawSparkles(canvas)", pause_ui + "\n        drawSparkles(canvas)", 1)
+
+          pause_touch = 'if (screenState == 1 && event.action == MotionEvent.ACTION_DOWN) { val wfP = width.toFloat(); val hfP = height.toFloat(); if (pauseDialogOpen) { if (event.x in (wfP * 0.18f)..(wfP * 0.82f)) { if (event.y in (hfP * 0.41f)..(hfP * 0.49f)) { vibEnabled = !vibEnabled; doVibrate(80L); invalidate(); return true }; if (event.y in (hfP * 0.515f)..(hfP * 0.595f)) { pauseDialogOpen = false; invalidate(); return true }; if (event.y in (hfP * 0.62f)..(hfP * 0.70f)) { pauseDialogOpen = false; screenState = 0; sound.bgmMode = 0; sound.startBgm(); invalidate(); return true } }; return true } else if (zoom3D < 0.2f && event.x < wfP * 0.18f && event.y < hfP * 0.12f) { pauseDialogOpen = true; sound.playBark(); invalidate(); return true } }; '
+          c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + pause_touch, 1)
           
           
           
