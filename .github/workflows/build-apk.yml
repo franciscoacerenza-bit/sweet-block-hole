@@ -546,6 +546,9 @@ jobs:
           c = c.replace("clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)", "if (screenState == 3 && loseCutsceneTimer > 0.2f) clearSavedRun(); if (screenState == 3) drawGameOverOverlay(canvas)")
           c = c.replace("if (screenState == 0 && showHowToPlay) {", quest_ui + "\n        if (screenState == 0 && showHowToPlay) {", 1)
           
+          # Actualizar el guardado automatico en cada punto ganado, cada linea limpiada y cada subida de nivel
+          c = c.replace("score += 15", "score += 15; saveGameProgress()")
+          c = c.replace("levelCutsceneTimer = 0f; level++;", "levelCutsceneTimer = 0f; level++; saveGameProgress();")
           
           open(p, "w").write(c)
           
