@@ -397,19 +397,16 @@ jobs:
           # 1. Mover el boton de Pausa (⏸) exactamente al lugar de EXIT arriba a la izquierda (sin tapar la grilla)
           c = c.replace("wfP * 0.10f, hfP * 0.115f", "wfP * 0.068f, hfP * 0.052f")
           c = c.replace("event.x < wfP * 0.18f && event.y in (hfP * 0.08f)..(hfP * 0.15f)", "event.x < wfP * 0.14f && event.y < hfP * 0.09f")
+          # 4 Idiomas activos: Español (no Castellano), English, Português y বাংলা (Bengali)
+          c = c.replace('"Castellano"', '"Español"').replace('"CASTELLANO"', '"ESPAÑOL"')
+          c = c.replace('private val isBn: Boolean get() = (lang == 2)', 'private val isBn: Boolean get() = (lang == 3)')
+          c = c.replace('val langNames = arrayOf("English", "Español", "Português", "Français")', 'val langNames = arrayOf("English", "Español", "Português", "বাংলা")')
+          c = c.replace('val langNames = arrayOf("EN", "ES", "PT", "FR")', 'val langNames = arrayOf("English", "Español", "Português", "বাংলা")')
+          c = c.replace('val langNames = arrayOf("English", "Castellano", "Português", "Français")', 'val langNames = arrayOf("English", "Español", "Português", "বাংলা")')
+          c = c.replace('"FR"', '"বাংলা"').replace('"Français"', '"বাংলা"')
+          c = c.replace('"JOUER"', '"খেলুন"').replace('"NIVEAU"', '"লেভেল"').replace('"LIGNES"', '"লাইন"').replace('"POINTS"', '"স্কোর"')
 
-          # 2. Cambiar Portugues por Bengali (বাংলা - Bangladesh) en los botones y textos principales
-          c = c.replace("private var animTime = 0f", "private val isBn: Boolean get() = (lang == 2)\n    private var animTime = 0f", 1)
           
-          c = c.replace('"Português"', '"বাংলা"').replace('"PT"', '"বাংলা"')
-          c = c.replace('"JOGAR"', '"খেলুন"').replace('"NÍVEL"', '"লেভেল"').replace('"LINHAS"', '"লাইন"').replace('"PONTOS"', '"স্কোর"')
-          
-          c = c.replace('if (isEs) "PAUSA" else "PAUSED"', 'if (isBn) "বিরতি" else if (isEs) "PAUSA" else "PAUSED"')
-          c = c.replace('if (isEs) "CONTINUAR" else "RESUME"', 'if (isBn) "চালিয়ে যান" else if (isEs) "CONTINUAR" else "RESUME"')
-          c = c.replace('if (isEs) "INICIO" else "HOME"', 'if (isBn) "হোম" else if (isEs) "INICIO" else "HOME"')
-          c = c.replace('if (isEs) "FIN DEL JUEGO" else "GAME OVER"', 'if (isBn) "গেম ওভার" else if (isEs) "FIN DEL JUEGO" else "GAME OVER"')
-          c = c.replace('if (isEs) "REINTENTAR" else "RETRY"', 'if (isBn) "আবার খেলুন" else if (isEs) "REINTENTAR" else "RETRY"')
-
           # PUNTO 1 (Parte A): Guardado automatico de partida + Contadores de Misiones Diarias
           save_quest_kt = '''private var showQuestsModal = false
               private var qCakesEaten = 0
