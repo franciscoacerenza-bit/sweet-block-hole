@@ -399,9 +399,11 @@ jobs:
           c = c.replace("event.x < wfP * 0.18f && event.y in (hfP * 0.08f)..(hfP * 0.15f)", "event.x < wfP * 0.14f && event.y < hfP * 0.09f")
 
           # 2. Cambiar Portugues por Bengali (বাংলা - Bangladesh) en los botones y textos principales
+          c = c.replace("private var animTime = 0f", "private val isBn: Boolean get() = (lang == 2)\n    private var animTime = 0f", 1)
+          
           c = c.replace('"Português"', '"বাংলা"').replace('"PT"', '"বাংলা"')
           c = c.replace('"JOGAR"', '"খেলুন"').replace('"NÍVEL"', '"লেভেল"').replace('"LINHAS"', '"লাইন"').replace('"PONTOS"', '"স্কোর"')
-          c = c.replace('val isEs = (lang == 1)', 'val isEs = (lang == 1); val isBn = (lang == 2)')
+          
           c = c.replace('if (isEs) "PAUSA" else "PAUSED"', 'if (isBn) "বিরতি" else if (isEs) "PAUSA" else "PAUSED"')
           c = c.replace('if (isEs) "CONTINUAR" else "RESUME"', 'if (isBn) "চালিয়ে যান" else if (isEs) "CONTINUAR" else "RESUME"')
           c = c.replace('if (isEs) "INICIO" else "HOME"', 'if (isBn) "হোম" else if (isEs) "INICIO" else "HOME"')
