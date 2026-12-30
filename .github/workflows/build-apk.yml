@@ -536,7 +536,12 @@ jobs:
           c = c.replace("drawSparkles(canvas)", quest_ui + "\n        drawSparkles(canvas)", 1)
           quest_touch = 'if (screenState == 0 && event.action == MotionEvent.ACTION_DOWN) { val wfQ = width.toFloat(); val hfQ = height.toFloat(); if (showQuestsModal) { if (event.y in (hfQ * 0.735f)..(hfQ * 0.80f)) { showQuestsModal = false; invalidate(); return true }; val qVals = intArrayOf(qCakesEaten, qFeversDone, qLinesDone); val qGoals = intArrayOf(25, 2, 5); for (qi in 0 until 3) { val rowT = hfQ * (0.30f + qi * 0.145f); val rowB = rowT + hfQ * 0.12f; if (event.x in (wfQ * 0.63f)..(wfQ * 0.86f) && event.y in rowT..rowB && qVals[qi] >= qGoals[qi] && (qClaimedMask and (1 shl qi)) == 0) { qClaimedMask = qClaimedMask or (1 shl qi); sweetCoins += 50; sound.playClear(2); saveDailyQuests(); try { context.getSharedPreferences("sbh_save", android.content.Context.MODE_PRIVATE).edit().putInt("coins", sweetCoins).apply() } catch (_: Exception) {}; invalidate(); return true } }; return true } else { if (event.x in (wfQ * 0.18f)..(wfQ * 0.32f) && event.y < hfQ * 0.14f) { loadDailyQuests(); showQuestsModal = true; sound.playBark(); invalidate(); return true }; if (hasSavedRun() && event.x in (wfQ * 0.18f)..(wfQ * 0.82f) && event.y in (hfQ * 0.675f)..(hfQ * 0.745f)) { sound.playBark(); resumeSavedRun(); return true } } }; '
           c = c.replace("override fun onTouchEvent(event: MotionEvent): Boolean {", "override fun onTouchEvent(event: MotionEvent): Boolean {\n        " + quest_touch, 1)
-          
+          # Garantizar autoguardado al colocar ficha, subir de nivel y salir por Pausa + posicionar boton CONTINUAR visible
+          c = c.replace("slots[draggingSlotIndex] = createRandomSlot()", "slots[draggingSlotIndex] = createRandomSlot(); saveGameProgress()")
+          c = c.replace("pauseDialogOpen = false; screenState = 0;", "saveGameProgress(); pauseDialogOpen = false; screenState = 0;")
+          c = c.replace("hfQ * 0.675f, wfQ * 0.82f, hfQ * 0.745f", "hfQ * 0.595f, wfQ * 0.82f, hfQ * 0.665f")
+          c = c.replace("hfQ * 0.675f)..(hfQ * 0.745f)", "hfQ * 0.595f)..(hfQ * 0.665f)")
+         
           
           
           open(p, "w").write(c)
