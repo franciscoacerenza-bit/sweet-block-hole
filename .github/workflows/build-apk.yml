@@ -551,6 +551,10 @@ jobs:
           # Permitir guardar tambien al subir de nivel (screenState == 2) para que nunca quede trabado en Nivel 1
           c = c.replace("if (screenState != 1 || (level == 1 && score == 0 && linesCleared == 0)) return", "if ((screenState != 1 && screenState != 2) || (level == 1 && score == 0 && linesCleared == 0)) return")
           c = c.replace("level++; linesCleared = 0;", "level++; linesCleared = 0; saveGameProgress();")
+          c = c.replace("private var animTime = 0f", "private val isBn: Boolean get() = (lang == 3)\n    private var animTime = 0f", 1)
+          
+
+
           
           
           open(p, "w").write(c)
