@@ -78,10 +78,13 @@ jobs:
               'if (mgWinner != 0) { if (event.action == MotionEvent.ACTION_DOWN && mgPopTimer <= 0.1f) finishMinigame(); return true }'
           )
           
-          # Candado absoluto en screenState: mientras mgFromCampaign sea true y mgScore < 250, NADIE puede cambiar screenState fuera de 5
-          c = c.replace("var screenState = 0", "var screenState = 0\n        set(value) { if (field == 5 && mgFromCampaign && mgActive != 0 && mgScore < 250 && value != 5) return; if (value == 1) moveTimer = maxMoveTime; field = value }")
-          c = c.replace("event.y < hfM * 0.09f) { finishMinigame();", "event.y < hfM * 0.09f) { mgFromCampaign = false; finishMinigame();")
-         
+
+          # Candado en screenState: solo bloquea cierres automaticos mientras estas jugando vivo (mgWinner == 0 && !forceExitMg)
+          c = c.replace("var screenState = 0", "var forceExitMg = false\n    var screenState = 0\n        set(value) { if (field == 5 && mgFromCampaign && mgActive != 0 && mgWinner == 0 && !forceExitMg && mgScore < 2500 && value != 5) return; if (value == 1) { forceExitMg = false; moveTimer = maxMoveTime }; field = value }")
+          c = c.replace("event.y < hfM * 0.09f) { mgFromCampaign = false; finishMinigame();", "event.y < hfM * 0.09f) { forceExitMg = true; finishMinigame();")
+          c = c.replace("event.y < hfM * 0.09f) { finishMinigame();", "event.y < hfM * 0.09f) { forceExitMg = true; finishMinigame();")
+
+          
           # 1. Subir meta de campana a 2500 PTS en candado, condicion y HUD
           c = c.replace("mgScore < 250", "mgScore < 2500")
           c = c.replace("mgScore >= 250", "mgScore >= 2500")
