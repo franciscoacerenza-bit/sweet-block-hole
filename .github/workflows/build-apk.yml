@@ -763,24 +763,25 @@ jobs:
             echo "==================================================================="
           fi
           python3 -c '
-          import glob, re
-          for gf in glob.glob("app/build.gradle*"):
-              txt = open(gf).read()
-              if "signingConfigs" not in txt:
-                  sign_block = """
-          signingConfigs {
-              release {
-                  storeFile file("../signing/release.jks")
-                  storePassword System.getenv("KEY_PASS")
-                  keyAlias "sweetblock"
-                  keyPassword System.getenv("KEY_PASS")
+          import re
+          gf = "app/build.gradle.kts"
+          txt = open(gf).read()
+          if "signingConfigs" not in txt:
+              sign_block = """
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("../signing/release.jks")
+                      storePassword = System.getenv("KEY_PASS")
+                      keyAlias = "sweetblock"
+                      keyPassword = System.getenv("KEY_PASS")
+                  }
               }
-          }
           """
-                  txt = txt.replace("buildTypes {", sign_block + "\n    buildTypes {", 1)
-                  txt = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", txt, count=1)
-                  open(gf, "w").write(txt)
+              txt = txt.replace("buildTypes {", sign_block + "\n    buildTypes {", 1)
+              txt = re.sub(r"(getByName\(\"release\"\)\s*\{|release\s*\{)", r"\1\n            signingConfig = signingConfigs.getByName(\"release\")", txt, count=1)
+              open(gf, "w").write(txt)
           '
+          
 
       - name: Build Signed Release AAB
         env:
