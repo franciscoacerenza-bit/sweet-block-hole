@@ -772,19 +772,6 @@ jobs:
               open(gf, "w").write(txt)
           EOF
           
-          
-
-      - name: Build Signed Release AAB
-        env:
-          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: gradle bundleRelease
-          
-
-      - name: Upload Signed AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: sweet-block-hole-release-aab
-          path: app/build/outputs/bundle/release/*.aab
       - name: Generate Play Store Graphics (512x512 Icon & 1024x500 Feature Banner)
         run: |
           mkdir -p store_graphics
@@ -824,6 +811,13 @@ jobs:
               p_im = pup.resize((310, 310), Image.LANCZOS)
               icon.alpha_composite(p_im, (18, 28))
           icon.convert("RGB").save("store_graphics/icono_512x512.png", "PNG")
+          # Reemplazar tambien el ic_launcher interno de la app para que se vea en el celular del jugador
+          for ic_path in glob.glob("app/src/main/res/mipmap*/ic_launcher*.png"):
+              sz_ic = Image.open(ic_path).size
+              icon.convert("RGBA").resize(sz_ic, Image.LANCZOS).save(ic_path, "PNG")
+          for xml_ic in glob.glob("app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml"):
+              os.remove(xml_ic)
+          
 
           # 2. Banner 1024x500 (Feature Graphic)
           ban = make_grad(1024, 500, (30, 11, 76), (131, 24, 67), (219, 39, 119))
@@ -849,7 +843,20 @@ jobs:
                       draw_b.text((512 + dx, y_pos + dy), line_txt, font=fnt_big, fill=(61, 10, 36), anchor="mm")
               draw_b.text((512, y_pos), line_txt, font=fnt_big, fill=fill_col, anchor="mm")
           ban.convert("RGB").save("store_graphics/banner_1024x500.png", "PNG")
-          EOF
+          EOF          
+
+      - name: Build Signed Release AAB
+        env:
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle bundleRelease
+          
+
+      - name: Upload Signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweet-block-hole-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+      
 
       - name: Upload Play Store Graphics
         uses: actions/upload-artifact@v4
