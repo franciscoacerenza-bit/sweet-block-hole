@@ -775,11 +775,10 @@ jobs:
       - name: Generate Play Store Graphics (512x512 Icon & 1024x500 Feature Banner)
         run: |
           mkdir -p store_graphics
-          python3 << 'EOF'
+          cat > make_gfx.py << 'EOF'
           import os, glob
-          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          from PIL import Image, ImageDraw, ImageFont
 
-          # Buscar los stickers reales generados durante el build
           imgs = {os.path.basename(p): Image.open(p).convert("RGBA") for p in glob.glob("app/src/main/res/drawable*/*.png")}
           pup = imgs.get("pup_happy.png") or next((v for k, v in imgs.items() if "pup" in k), None)
           hole = imgs.get("hole_idle.png") or next((v for k, v in imgs.items() if "hole" in k), None)
@@ -799,27 +798,22 @@ jobs:
                       px[x, y] = c
               return im
 
-          # 1. Icono 512x512
           icon = make_grad(512, 512, (46, 16, 101), (190, 24, 93), (251, 146, 60))
           draw_i = ImageDraw.Draw(icon)
           for sx, sy, sr in [(65, 70, 7), (440, 85, 9), (80, 430, 8), (455, 390, 6), (256, 48, 7)]:
               draw_i.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 255, 255, 210))
           if hole:
-              h_im = hole.resize((275, 275), Image.LANCZOS)
-              icon.alpha_composite(h_im, (215, 215))
+              icon.alpha_composite(hole.resize((275, 275), Image.LANCZOS), (215, 215))
           if pup:
-              p_im = pup.resize((310, 310), Image.LANCZOS)
-              icon.alpha_composite(p_im, (18, 28))
+              icon.alpha_composite(pup.resize((310, 310), Image.LANCZOS), (18, 28))
           icon.convert("RGB").save("store_graphics/icono_512x512.png", "PNG")
-          # Reemplazar tambien el ic_launcher interno de la app para que se vea en el celular del jugador
+
           for ic_path in glob.glob("app/src/main/res/mipmap*/ic_launcher*.png"):
               sz_ic = Image.open(ic_path).size
               icon.convert("RGBA").resize(sz_ic, Image.LANCZOS).save(ic_path, "PNG")
           for xml_ic in glob.glob("app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml"):
               os.remove(xml_ic)
-          
 
-          # 2. Banner 1024x500 (Feature Graphic)
           ban = make_grad(1024, 500, (30, 11, 76), (131, 24, 67), (219, 39, 119))
           draw_b = ImageDraw.Draw(ban)
           for idx in range(28):
@@ -828,11 +822,9 @@ jobs:
               sr = 5 if idx % 3 == 0 else 3
               draw_b.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 255, 255, 190))
           if hole:
-              bh = hole.resize((290, 290), Image.LANCZOS)
-              ban.alpha_composite(bh, (705, 145))
+              ban.alpha_composite(hole.resize((290, 290), Image.LANCZOS), (705, 145))
           if pup:
-              bp = pup.resize((320, 320), Image.LANCZOS)
-              ban.alpha_composite(bp, (24, 115))
+              ban.alpha_composite(pup.resize((320, 320), Image.LANCZOS), (24, 115))
           try:
               fnt_big = ImageFont.truetype("app/src/main/assets/bubble.ttf", 74)
           except Exception:
@@ -843,14 +835,11 @@ jobs:
                       draw_b.text((512 + dx, y_pos + dy), line_txt, font=fnt_big, fill=(61, 10, 36), anchor="mm")
               draw_b.text((512, y_pos), line_txt, font=fnt_big, fill=fill_col, anchor="mm")
           ban.convert("RGB").save("store_graphics/banner_1024x500.png", "PNG")
-          for ic_path in glob.glob("app/src/main/res/mipmap*/ic_launcher*.png"):
-              sz_ic = Image.open(ic_path).size
-              icon.convert("RGBA").resize(sz_ic, Image.LANCZOS).save(ic_path, "PNG")
-          for xml_ic in glob.glob("app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml"):
-              os.remove(xml_ic)
+          EOF
+          python3 -c 'import pathlib; p=pathlib.Path("make_gfx.py"); lines=p.read_text().splitlines(); ind=min(len(l)-len(l.lstrip()) for l in lines if l.strip()); p.write_text("\n".join(l[ind:] for l in lines))'
+          python3 make_gfx.py
+      
           
-          
-          EOF          
 
       - name: Build Signed Release AAB
         env:
