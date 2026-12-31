@@ -762,26 +762,16 @@ jobs:
             echo ""
             echo "==================================================================="
           fi
-          python3 -c '
-          import re
+          python3 << 'EOF'
           gf = "app/build.gradle.kts"
           txt = open(gf).read()
           if "signingConfigs" not in txt:
-              sign_block = """
-              signingConfigs {
-                  create("release") {
-                      storeFile = file("../signing/release.jks")
-                      storePassword = System.getenv("KEY_PASS")
-                      keyAlias = "sweetblock"
-                      keyPassword = System.getenv("KEY_PASS")
-                  }
-              }
-          """
-              txt = txt.replace("buildTypes {", sign_block + "\n    buildTypes {", 1)
+              sign_block = 'signingConfigs { create("release") { storeFile = file("../signing/release.jks"); storePassword = System.getenv("KEY_PASS"); keyAlias = "sweetblock"; keyPassword = System.getenv("KEY_PASS") } }; '
+              txt = txt.replace("buildTypes {", sign_block + "buildTypes {", 1)
               txt = txt.replace("isMinifyEnabled = false", 'signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = false', 1)
-          
               open(gf, "w").write(txt)
-          '
+          EOF
+          
           
 
       - name: Build Signed Release AAB
