@@ -747,7 +747,54 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Prepare Release Keystore & Gradle Signing
+        env:
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          KEY_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p signing
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > signing/release.jks
+          else
+            keytool -genkeypair -v -keystore signing/release.jks -alias sweetblock -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=FranSoft, OU=Games, O=FranSoft, L=Buenos Aires, S=Buenos Aires, C=AR"
+            echo "=== COPIA ESTE TEXTO BASE64 EN EL SECRETO SIGNING_KEYSTORE_BASE64 ==="
+            base64 -w 0 signing/release.jks
+            echo ""
+            echo "==================================================================="
+          fi
+          python3 -c '
+          import glob, re
+          for gf in glob.glob("app/build.gradle*"):
+              txt = open(gf).read()
+              if "signingConfigs" not in txt:
+                  sign_block = """
+          signingConfigs {
+              release {
+                  storeFile file("../signing/release.jks")
+                  storePassword System.getenv("KEY_PASS")
+                  keyAlias "sweetblock"
+                  keyPassword System.getenv("KEY_PASS")
+              }
+          }
+          """
+                  txt = txt.replace("buildTypes {", sign_block + "\n    buildTypes {", 1)
+                  txt = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", txt, count=1)
+                  open(gf, "w").write(txt)
+          '
+
+      - name: Build Signed Release AAB
+        env:
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease
+
+      - name: Upload Signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweet-block-hole-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          
       - name: Build Debug APK
+        
         run: gradle assembleDebug
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
