@@ -843,6 +843,13 @@ jobs:
                       draw_b.text((512 + dx, y_pos + dy), line_txt, font=fnt_big, fill=(61, 10, 36), anchor="mm")
               draw_b.text((512, y_pos), line_txt, font=fnt_big, fill=fill_col, anchor="mm")
           ban.convert("RGB").save("store_graphics/banner_1024x500.png", "PNG")
+          for ic_path in glob.glob("app/src/main/res/mipmap*/ic_launcher*.png"):
+              sz_ic = Image.open(ic_path).size
+              icon.convert("RGBA").resize(sz_ic, Image.LANCZOS).save(ic_path, "PNG")
+          for xml_ic in glob.glob("app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml"):
+              os.remove(xml_ic)
+          
+          
           EOF          
 
       - name: Build Signed Release AAB
