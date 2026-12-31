@@ -785,6 +785,78 @@ jobs:
         with:
           name: sweet-block-hole-release-aab
           path: app/build/outputs/bundle/release/*.aab
+      - name: Generate Play Store Graphics (512x512 Icon & 1024x500 Feature Banner)
+        run: |
+          mkdir -p store_graphics
+          python3 << 'EOF'
+          import os, glob
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+          # Buscar los stickers reales generados durante el build
+          imgs = {os.path.basename(p): Image.open(p).convert("RGBA") for p in glob.glob("app/src/main/res/drawable*/*.png")}
+          pup = imgs.get("pup_happy.png") or next((v for k, v in imgs.items() if "pup" in k), None)
+          hole = imgs.get("hole_idle.png") or next((v for k, v in imgs.items() if "hole" in k), None)
+
+          def make_grad(w, h, top_c, mid_c, bot_c):
+              im = Image.new("RGBA", (w, h))
+              px = im.load()
+              for y in range(h):
+                  t = y / max(1, h - 1)
+                  if t < 0.5:
+                      k = t * 2
+                      c = tuple(int(top_c[i] + (mid_c[i] - top_c[i]) * k) for i in range(3)) + (255,)
+                  else:
+                      k = (t - 0.5) * 2
+                      c = tuple(int(mid_c[i] + (bot_c[i] - mid_c[i]) * k) for i in range(3)) + (255,)
+                  for x in range(w):
+                      px[x, y] = c
+              return im
+
+          # 1. Icono 512x512
+          icon = make_grad(512, 512, (46, 16, 101), (190, 24, 93), (251, 146, 60))
+          draw_i = ImageDraw.Draw(icon)
+          for sx, sy, sr in [(65, 70, 7), (440, 85, 9), (80, 430, 8), (455, 390, 6), (256, 48, 7)]:
+              draw_i.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 255, 255, 210))
+          if hole:
+              h_im = hole.resize((275, 275), Image.LANCZOS)
+              icon.alpha_composite(h_im, (215, 215))
+          if pup:
+              p_im = pup.resize((310, 310), Image.LANCZOS)
+              icon.alpha_composite(p_im, (18, 28))
+          icon.convert("RGB").save("store_graphics/icono_512x512.png", "PNG")
+
+          # 2. Banner 1024x500 (Feature Graphic)
+          ban = make_grad(1024, 500, (30, 11, 76), (131, 24, 67), (219, 39, 119))
+          draw_b = ImageDraw.Draw(ban)
+          for idx in range(28):
+              sx = (idx * 73 + 29) % 980 + 20
+              sy = (idx * 47 + 19) % 460 + 20
+              sr = 5 if idx % 3 == 0 else 3
+              draw_b.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 255, 255, 190))
+          if hole:
+              bh = hole.resize((290, 290), Image.LANCZOS)
+              ban.alpha_composite(bh, (705, 145))
+          if pup:
+              bp = pup.resize((320, 320), Image.LANCZOS)
+              ban.alpha_composite(bp, (24, 115))
+          try:
+              fnt_big = ImageFont.truetype("app/src/main/assets/bubble.ttf", 74)
+          except Exception:
+              fnt_big = ImageFont.load_default()
+          for line_txt, y_pos, fill_col in [("SWEET", 145, (253, 224, 71)), ("BLOCK HOLE", 245, (125, 211, 252))]:
+              for dx in range(-5, 6):
+                  for dy in range(-5, 6):
+                      draw_b.text((512 + dx, y_pos + dy), line_txt, font=fnt_big, fill=(61, 10, 36), anchor="mm")
+              draw_b.text((512, y_pos), line_txt, font=fnt_big, fill=fill_col, anchor="mm")
+          ban.convert("RGB").save("store_graphics/banner_1024x500.png", "PNG")
+          EOF
+
+      - name: Upload Play Store Graphics
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-store-graphics
+          path: store_graphics/*.png
+          
           
       - name: Build Debug APK
         
